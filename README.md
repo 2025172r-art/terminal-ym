@@ -13,45 +13,44 @@ Render Static Siteで公開するCLASSROOMオンラインワールドです。
 
 ## 配信ファイル
 
-- `public/index.html`: gzip分割本体のローダー。復元後にメディア機能を読み込みます。
+- `public/index.html`: gzip分割本体のローダー。復元後に検索機能を読み込みます。
 - `public/classroom_payload.part-01.b64` 〜 `part-08.b64`: 既存CLASSROOM本体。
-- `public/classroom-config.js`: Google検索・YouTube API・Supabaseの公開設定。
-- `public/classroom-media.js`: Google Programmable Search Element、YouTube Data API v3検索、公式YouTube IFrame Player、映画館の再生状態共有。
+- `public/classroom-config.js`: Google Programmable Search Engineの検索エンジンID（cx）。
+- `public/classroom-media.js`: Google Programmable Search Elementによる検索画面。
 
-## メディア機能の初期設定
+## Google Programmable Search Engineの設定
 
-1. Google Programmable Search Engineを作成し、検索エンジンID（cx）を取得します。
-2. Google CloudでYouTube Data API v3を有効化し、APIキーを作成します。
-3. `public/classroom-config.js` の `GOOGLE_CSE_CX` と `YOUTUBE_API_KEY` を設定します。
-4. APIキーにはHTTPリファラー制限 `https://terminal-ym.onrender.com/*` と、API制限「YouTube Data API v3」の両方を設定します。
+1. [Programmable Search Engine](https://programmablesearchengine.google.com/) で検索エンジンを作成します。
+2. 検索対象をウェブ全体にする設定を有効にします（選択できる場合）。
+3. 検索エンジンID（cx）を取得します。
+4. `public/classroom-config.js` の `GOOGLE_CSE_CX` を取得したIDに置き換えます。
 5. GitHubのmainへCommitするとRenderが自動デプロイします。
 
-YouTube Data APIキーはブラウザーから使用するためHTML/JSと同様に利用者から見えます。必ずHTTPリファラー制限とAPI制限を設定してください。Service Role Key、秘密鍵、パスワードは絶対にこのファイルへ記載しないでください。
+例:
 
-### Google検索
+```js
+window.CLASSROOM_CONFIG = Object.freeze({
+  GOOGLE_CSE_CX: "YOUR_GOOGLE_CSE_ID"
+});
+```
 
-Google Programmable Search Elementを使用します。検索エンジンID（cx）が未設定の場合、メディア画面に設定案内が表示されます。
+検索エンジンID（cx）は公開情報です。Service Role Key、パスワード、秘密鍵は設定ファイルへ入れないでください。
 
-### YouTube動画検索・再生
+## CLASSROOMでの起動
 
-YouTube Data API v3の `search.list` を利用し、`type=video`、`safeSearch=strict`、`videoEmbeddable=true`、`videoSyndicated=true`、`regionCode=JP` で検索します。検索結果の再生は公式YouTube IFrame Player APIを使用します。埋め込み不可、年齢・地域・権利・投稿者設定などにより再生できない動画は再生できません。制限を回避しません。
-
-YouTube Data APIには日次クォータがあります。検索を連続実行しすぎないようにしてください。
-
-### 映画館のリアルタイム共有
-
-Supabase Realtimeの共有チャンネルに、動画ID・再生/一時停止・再生位置だけを送ります。チャット本文、メールアドレス、プロフィール情報は送信しません。現行チャンネルは公開ブロードキャストで、ログイン権限の境界としては使えません。動画の再生状態専用であり、チャットや個人情報を送らないでください。共有状態は永続保存ではなく、接続中のリアルタイム同期です。
+- メディア機能用の常時表示ランチャーはありません。
+- ゲーム内の「検索」「Google検索」「Search」ボタンを押すと、全画面の検索パネルが開きます。
+- ゲーム内から `document.dispatchEvent(new Event("classroom:open-search"))` を呼び出しても開けます。
+- `window.ClassroomMediaHub.openSearch()` でも開けます。
+- 閉じるボタンまたはESCキーで検索画面を閉じます。
 
 ## Supabase
 
-- プロジェクトURL: `https://cxnuodmwgjpyjmupimlp.supabase.co`
-- ブラウザー側にはPublishable Keyのみを使用します。
-- Service Role Keyを公開ディレクトリ、GitHub、クライアントJavaScriptに置かないでください。
-- 既存の管理者・家具設定SQLは `supabase/` を参照してください。
+既存ゲームのSupabase連携とデータベースは維持します。今回の検索機能だけではSupabaseへの追加変更は不要です。
 
 ## 注意
 
 - 静的サイトのためNode.jsサーバーは不要です。
 - ローダーは8個のBase64パーツを取得し、ブラウザーのDecompressionStreamで展開します。
 - HTTPSで公開してください。
-- 実機の複数端末・音声同期・YouTube APIクォータは公開後にテストしてください。
+- Google検索はGoogle側の検索エンジン設定と利用条件に従います。
