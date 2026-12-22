@@ -42,8 +42,9 @@
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     let html=await new Response(stream).text();
     if(!html.toLowerCase().includes('<!doctype html') && !html.toLowerCase().includes('<html')) throw new Error('ゲーム本体の形式が正しくありません。');
+    html = html.replace(/https?:\/\/(?:www\.)?onlineproxy\.eu\/?/gi, "#open-google-search");
     if(!html.includes('classroom-media.js')) {
-      const mediaScripts='\n<script src="./classroom-config.js?v=20261222-search-only"><\/script>\n<script src="./classroom-media.js?v=20261222-search-only"><\/script>\n';
+      const mediaScripts='\n<script src="./classroom-config.js?v=20261222-chat-search-v3"><\/script>\n<script src="./classroom-media.js?v=20261222-chat-search-v3"><\/script>\n';
       const bodyClose=html.toLowerCase().lastIndexOf('</body>');
       if(bodyClose>=0) html=html.slice(0,bodyClose)+mediaScripts+html.slice(bodyClose);
       else html+=mediaScripts;
