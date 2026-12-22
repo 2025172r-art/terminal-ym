@@ -1,0 +1,31 @@
+name: Export packed CLASSROOM source
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/export-classroom-source.yml"
+permissions:
+  contents: read
+  actions: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore latest HTML source
+        run: |
+          python - <<'PY'
+          import base64, gzip, pathlib
+          root = pathlib.Path("public")
+          chunks = [root / f"classroom_payload.part-{i:02d}.b64" for i in range(1, 9)]
+          packed = "".join(p.read_text(encoding="utf-8").strip() for p in chunks)
+          html = gzip.decompress(base64.b64decode(packed)).decode("utf-8")
+          pathlib.Path("classroom-latest.html").write_text(html, encoding="utf-8")
+          print("Restored HTML bytes:", len(html.encode("utf-8")))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: classroom-latest-html
+          path: classroom-latest.html
+          if-no-files-found: error
+          retention-days: 1
