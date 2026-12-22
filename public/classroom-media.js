@@ -73,16 +73,7 @@
     if (returnToMenu) document.dispatchEvent(new Event("classroom:return-terminal-menu"));
   }
 
-  function openYoutubePlayer(videoId, title) {
-    const id = String(videoId || "");
-    if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
-    playerTitle.textContent = String(title || "YouTube動画");
-    const origin = encodeURIComponent(window.location.origin);
-    playerFrame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) +
-      "?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=" + origin;
-    player.classList.add("open");
-    state.open = true;
-  }
+
 
   function clearRoot() {
     setup.hidden = true;
