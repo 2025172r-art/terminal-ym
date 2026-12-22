@@ -33,7 +33,7 @@
   panel.setAttribute("aria-label", "Google検索");
   panel.innerHTML =
     '<header class="cgs-header"><div class="cgs-title">CLASSROOM　／　GOOGLE SEARCH</div><button class="cgs-close" id="cgs-close" type="button" aria-label="閉じる">×</button></header>' +
-    '<div class="cgs-content"><div class="cgs-frame"><div class="cgs-setup" id="cgs-setup" hidden></div><div class="gcse-search"></div></div></div>';
+    '<div class="cgs-content"><div class="cgs-frame"><div class="cgs-setup" id="cgs-setup" hidden></div><div id="cgs-search-root"></div></div></div>';
   document.body.appendChild(panel);
 
   const closeButton = panel.querySelector("#cgs-close");
@@ -49,24 +49,68 @@
     const cx = String(config.GOOGLE_CSE_CX || "").trim();
     if (!cx || cx.startsWith("PASTE_")) {
       setup.hidden = false;
-      setup.textContent = "Google Programmable Search Engineの検索エンジンID（cx）が未設定です。作成後、public/classroom-config.js の GOOGLE_CSE_CX に設定してください。";
+      setup.textContent = "Google Programmable Search Engineの検索エンジンID（cx）が未設定です。検索結果を表示するには、Googleで検索エンジンを作成し、public/classroom-config.js の GOOGLE_CSE_CX にIDを設定してください。";
       return;
     }
     setup.hidden = true;
-    if (state.loaded || state.loading) return;
+    if (state.loaded) {
+      try {
+        const element = window.google && window.google.search && window.google.search.cse && window.google.search.cse.element;
+        if (element && element.go) element.go("cgs-search-root");
+      } catch (error) {
+        console.warn("Google Search refresh failed", error);
+      }
+      return;
+    }
+    if (state.loading) return;
     state.loading = true;
-    window.__gcse = window.__gcse || {};
-    window.__gcse.parsetags = "onload";
+
+    let rendered = false;
+    const renderSearch = () => {
+      if (rendered) return;
+      const element = window.google && window.google.search && window.google.search.cse && window.google.search.cse.element;
+      if (!element || typeof element.render !== "function") return;
+      try {
+        element.render({ div: "cgs-search-root", tag: "search" });
+        rendered = true;
+        state.loaded = true;
+        state.loading = false;
+      } catch (error) {
+        state.loading = false;
+        setup.hidden = false;
+        setup.textContent = "Google検索の初期化に失敗しました。検索エンジンID（cx）とGoogle側の設定を確認してください。";
+        console.error("Google CSE render failed", error);
+      }
+    };
+
+    window.__gcse = {
+      parsetags: "explicit",
+      initializationCallback: () => {
+        if (document.readyState === "complete") {
+          renderSearch();
+        } else if (window.google && window.google.setOnLoadCallback) {
+          window.google.setOnLoadCallback(renderSearch, true);
+        } else {
+          window.setTimeout(renderSearch, 0);
+        }
+      }
+    };
+
     const script = document.createElement("script");
     script.async = true;
     script.src = "https://cse.google.com/cse.js?cx=" + encodeURIComponent(cx);
-    script.onload = () => { state.loaded = true; state.loading = false; };
     script.onerror = () => {
       state.loading = false;
       setup.hidden = false;
-      setup.textContent = "Google検索を読み込めませんでした。検索エンジンIDとネットワーク接続を確認してください。";
+      setup.textContent = "Google検索を読み込めませんでした。インターネット接続と検索エンジンID（cx）を確認してください。";
     };
     document.head.appendChild(script);
+
+    window.setTimeout(() => {
+      if (!rendered && state.loading) {
+        renderSearch();
+      }
+    }, 1200);
   }
 
   function openSearch() {
