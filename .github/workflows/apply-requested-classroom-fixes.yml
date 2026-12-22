@@ -131,7 +131,7 @@ jobs:
               raise SystemExit("Payload split overflow")
           # Check every non-empty inline script parses before committing.
           import subprocess
-          scripts=re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>",html,re.I|re.S)
+          scripts=re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",html,re.I|re.S)
           checked=0
           for n,script in enumerate(scripts):
               if not script.strip(): continue
