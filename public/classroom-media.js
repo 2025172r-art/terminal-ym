@@ -238,7 +238,7 @@
     if (target.tagName !== "A" || !target.href) return false;
     let url;
     try { url = new URL(target.href, window.location.href); } catch (_) { return false; }
-    if (/(^|\.)onlineproxy\.eu$/i.test(url.hostname)) {
+    if (isLegacyProxyUrl(target.href) || target.getAttribute("href") === "#open-google-search") {
       event.preventDefault();
       event.stopPropagation();
       if (event.stopImmediatePropagation) event.stopImmediatePropagation();
@@ -251,7 +251,7 @@
   function isLegacyProxyUrl(value) {
     try {
       const parsed = new URL(String(value || ""), window.location.href);
-      return /(^|\.)onlineproxy\.eu$/i.test(parsed.hostname);
+      return parsed.hash === "#open-google-search" || /(^|\.)onlineproxy\.eu$/i.test(parsed.hostname);
     } catch (_) {
       return false;
     }
@@ -291,7 +291,7 @@
   window.open = function(url, target, features) {
     try {
       const parsed = new URL(String(url || ""), window.location.href);
-      if (/(^|\.)onlineproxy\.eu$/i.test(parsed.hostname)) {
+      if (isLegacyProxyUrl(url)) {
         openPanel("search");
         return null;
       }
@@ -306,7 +306,7 @@
     for (const frame of frames) {
       let parsed;
       try { parsed = new URL(frame.src, window.location.href); } catch (_) { continue; }
-      if (/(^|\.)onlineproxy\.eu$/i.test(parsed.hostname)) {
+      if (isLegacyProxyUrl(frame.src)) {
         frame.removeAttribute("src");
         frame.classList.add("classroom-legacy-search-replaced");
         frame.style.display = "none";
@@ -330,6 +330,13 @@
       return;
     }
   }, true);
+
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash === "#open-google-search") {
+      openPanel("search");
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  });
 
   document.addEventListener("classroom:open-chat", () => openChatPanel());
   document.addEventListener("DOMContentLoaded", collapseInitialChat);
