@@ -248,6 +248,45 @@
     return false;
   }
 
+  function isLegacyProxyUrl(value) {
+    try {
+      const parsed = new URL(String(value || ""), window.location.href);
+      return /(^|\.)onlineproxy\.eu$/i.test(parsed.hostname);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Stop legacy iframe assignments before the external page can load.
+  try {
+    const frameProto = window.HTMLIFrameElement && window.HTMLIFrameElement.prototype;
+    const srcDescriptor = frameProto && Object.getOwnPropertyDescriptor(frameProto, "src");
+    if (srcDescriptor && srcDescriptor.get && srcDescriptor.set && srcDescriptor.configurable) {
+      Object.defineProperty(frameProto, "src", {
+        configurable: true,
+        enumerable: srcDescriptor.enumerable,
+        get: srcDescriptor.get,
+        set(value) {
+          if (isLegacyProxyUrl(value)) {
+            openPanel("search");
+            return;
+          }
+          return srcDescriptor.set.call(this, value);
+        }
+      });
+    }
+    const nativeSetAttribute = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function(name, value) {
+      if (this instanceof HTMLIFrameElement && String(name).toLowerCase() === "src" && isLegacyProxyUrl(value)) {
+        openPanel("search");
+        return;
+      }
+      return nativeSetAttribute.call(this, name, value);
+    };
+  } catch (error) {
+    console.warn("Legacy search iframe interception unavailable", error);
+  }
+
   const nativeWindowOpen = window.open.bind(window);
   window.open = function(url, target, features) {
     try {
