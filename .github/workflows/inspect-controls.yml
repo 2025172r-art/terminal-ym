@@ -1,0 +1,33 @@
+name: Inspect classroom controls
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-controls.yml"
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and inspect controls
+        run: |
+          python - <<'PY'
+          import base64,gzip,glob,re
+          packed=''.join(open(p).read().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')))
+          s=gzip.decompress(base64.b64decode(packed)).decode()
+          print('FUNCTIONS')
+          for m in re.finditer(r'(?:async\\s+)?function\\s+([\\w$]+)\\s*\\(',s):
+            name=m.group(1)
+            if any(k in name.lower() for k in ['room','world','seat','chair','camera','move','enter','spawn','player','update','animate','pointer','key','init','join','switch']):
+              print(name,m.start())
+          terms=['addEventListener(\'keydown\'','addEventListener("keydown"','state.seatedAt','state.yaw','function buildWorld','function buildRoom','state.room=','state.room =','game1','activeRoom','localStorage','lastPosition']
+          for term in terms:
+            starts=[]; pos=0
+            while True:
+              i=s.find(term,pos)
+              if i<0: break
+              starts.append(i);pos=i+len(term)
+            print('\\nTERM',repr(term),'COUNT',len(starts))
+            for i in starts[:10]:
+              print('---',i,'---')
+              print(s[max(0,i-900):min(len(s),i+1700)].replace('\\n',' ')[:2400])
+          PY
