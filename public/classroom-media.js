@@ -18,10 +18,14 @@
     "#classroom-google-search .cgs-content{min-height:0;flex:1 1 auto;overflow:auto;padding:clamp(10px,2vw,24px);overscroll-behavior:contain}",
     "#classroom-google-search .cgs-frame{width:min(1120px,100%);min-height:100%;margin:0 auto;padding:clamp(10px,2vw,22px);border:1px solid #dbe3dd;border-radius:15px;background:#fff;box-shadow:0 5px 24px #203b3210}",
     "#classroom-google-search .cgs-setup{margin:0 0 14px;padding:12px 14px;border:1px solid #e7c98d;border-radius:10px;background:#fff5df;color:#604719;line-height:1.55}",
-    "#classroom-google-search .gcse-search,#classroom-google-search .gsc-control-cse{width:100%!important;border:0!important;padding:0!important;background:transparent!important}",
-    "#classroom-google-search .gsc-control-cse{font-family:system-ui,sans-serif!important}",
-    "#classroom-google-search .gsc-input-box,#classroom-google-search .gsc-search-button-v2{min-height:38px;border-radius:8px!important}",
-    "#classroom-google-search .gsc-webResult.gsc-result{padding:12px 4px!important}",
+    "#classroom-google-search .cgs-form{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}",
+    "#classroom-google-search .cgs-input{flex:1 1 220px;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #cbd8d1;border-radius:10px;font:inherit;color:#183336;background:#fff}",
+    "#classroom-google-search .cgs-button,#classroom-google-search .cgs-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px solid #b6cbc0;border-radius:10px;background:#e8f1eb;color:#204d4b;font:700 13px system-ui,sans-serif;text-decoration:none;cursor:pointer}",
+    "#classroom-google-search .cgs-note{padding:10px 12px;margin:10px 0;border:1px solid #d6e2da;border-radius:10px;background:#f2f7f3;color:#3f5752;line-height:1.55}",
+    "#classroom-google-search .cgs-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}",
+    "#classroom-google-search .cgs-video{display:block;overflow:hidden;border:1px solid #dbe5df;border-radius:12px;background:#fff;color:#1c3032;text-decoration:none}",
+    "#classroom-google-search .cgs-video img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e8eeea}",
+    "#classroom-google-search .cgs-video span{display:block;padding:9px 10px;font-weight:650;line-height:1.4}",
     "@media(max-width:650px){#classroom-google-search .cgs-content{padding:7px}#classroom-google-search .cgs-frame{padding:9px;border-radius:10px}}"
   ].join("\n");
   document.head.appendChild(style);
@@ -45,79 +49,187 @@
     if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
   }
 
-  function loadSearchEngine() {
-    const cx = String(config.GOOGLE_CSE_CX || "").trim();
-    if (!cx || cx.startsWith("PASTE_")) {
-      setup.hidden = false;
-      setup.textContent = "Google Programmable Search Engineの検索エンジンID（cx）が未設定です。検索結果を表示するには、Googleで検索エンジンを作成し、public/classroom-config.js の GOOGLE_CSE_CX にIDを設定してください。";
-      return;
-    }
+  function clearRoot() {
     setup.hidden = true;
-    if (state.loaded) {
-      try {
-        const element = window.google && window.google.search && window.google.search.cse && window.google.search.cse.element;
-        if (element && element.go) element.go("cgs-search-root");
-      } catch (error) {
-        console.warn("Google Search refresh failed", error);
-      }
-      return;
-    }
-    if (state.loading) return;
-    state.loading = true;
+    const root = panel.querySelector("#cgs-search-root");
+    root.replaceChildren();
+    return root;
+  }
 
-    let rendered = false;
-    const renderSearch = () => {
-      if (rendered) return;
-      const element = window.google && window.google.search && window.google.search.cse && window.google.search.cse.element;
-      if (!element || typeof element.render !== "function") return;
-      try {
-        element.render({ div: "cgs-search-root", tag: "search" });
-        rendered = true;
-        state.loaded = true;
-        state.loading = false;
-      } catch (error) {
-        state.loading = false;
-        setup.hidden = false;
-        setup.textContent = "Google検索の初期化に失敗しました。検索エンジンID（cx）とGoogle側の設定を確認してください。";
-        console.error("Google CSE render failed", error);
-      }
-    };
+  function makeInput(placeholder) {
+    const input = document.createElement("input");
+    input.className = "cgs-input";
+    input.type = "search";
+    input.placeholder = placeholder;
+    input.autocomplete = "off";
+    input.maxLength = 100;
+    return input;
+  }
 
-    window.__gcse = {
-      parsetags: "explicit",
-      initializationCallback: () => {
-        if (document.readyState === "complete") {
-          renderSearch();
-        } else if (window.google && window.google.setOnLoadCallback) {
-          window.google.setOnLoadCallback(renderSearch, true);
-        } else {
-          window.setTimeout(renderSearch, 0);
-        }
-      }
-    };
-
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = "https://cse.google.com/cse.js?cx=" + encodeURIComponent(cx);
-    script.onerror = () => {
-      state.loading = false;
-      setup.hidden = false;
-      setup.textContent = "Google検索を読み込めませんでした。インターネット接続と検索エンジンID（cx）を確認してください。";
-    };
-    document.head.appendChild(script);
-
-    window.setTimeout(() => {
-      if (!rendered && state.loading) {
-        renderSearch();
-      }
-    }, 1200);
+  function makeLink(label, url) {
+    const a = document.createElement("a");
+    a.className = "cgs-link";
+    a.textContent = label;
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
   }
 
   function openSearch() {
     if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+    state.mode = "web";
+    panel.querySelector(".cgs-title").textContent = "CLASSROOM ／ WEB SEARCH";
+    panel.setAttribute("aria-label", "ウェブ検索");
     panel.classList.add("open");
     state.open = true;
-    loadSearchEngine();
+    const root = clearRoot();
+    const form = document.createElement("form");
+    form.className = "cgs-form";
+    const input = makeInput("検索する言葉を入力…");
+    const submit = document.createElement("button");
+    submit.className = "cgs-button";
+    submit.type = "submit";
+    submit.textContent = "Googleで検索";
+    const engine = document.createElement("select");
+    engine.className = "cgs-input";
+    engine.style.flex = "0 1 180px";
+    [["google","Google"],["bing","Bing"],["duck","DuckDuckGo"]].forEach(([v,t]) => {
+      const option = document.createElement("option");
+      option.value = v;
+      option.textContent = t;
+      engine.appendChild(option);
+    });
+    engine.addEventListener("change", () => {
+      submit.textContent = engine.value === "google" ? "Googleで検索" : engine.value === "bing" ? "Bingで検索" : "DuckDuckGoで検索";
+    });
+    form.append(input, engine, submit);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      const encoded = encodeURIComponent(q);
+      const urls = {
+        google: "https://www.google.com/search?q=" + encoded,
+        bing: "https://www.bing.com/search?q=" + encoded,
+        duck: "https://duckduckgo.com/?q=" + encoded
+      };
+      window.open(urls[engine.value] || urls.google, "_blank", "noopener,noreferrer");
+    });
+    const note = document.createElement("div");
+    note.className = "cgs-note";
+    note.textContent = "Programmable Search Engineを使わない検索画面です。Googleが学校のネットワークで制限されている場合は、検索先をBingまたはDuckDuckGoへ切り替えてください。";
+    root.append(form, note);
+    input.focus({preventScroll:true});
+  }
+
+  function openYoutubeSearch() {
+    if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+    state.mode = "youtube";
+    panel.querySelector(".cgs-title").textContent = "CLASSROOM ／ YOUTUBE SEARCH";
+    panel.setAttribute("aria-label", "YouTube動画検索");
+    panel.classList.add("open");
+    state.open = true;
+    const root = clearRoot();
+    const form = document.createElement("form");
+    form.className = "cgs-form";
+    const input = makeInput("YouTube動画を検索…");
+    const button = document.createElement("button");
+    button.className = "cgs-button";
+    button.type = "submit";
+    button.textContent = "動画を検索";
+    form.append(input, button);
+    const note = document.createElement("div");
+    note.className = "cgs-note";
+    note.textContent = "GAS経由でYouTubeの検索結果を表示します。";
+    const results = document.createElement("div");
+    results.className = "cgs-results";
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      searchYoutube(input.value, results, note);
+    });
+    root.append(form, note, results);
+    input.focus({preventScroll:true});
+  }
+
+  function searchYoutube(query, results, note) {
+    const q = String(query || "").trim().slice(0, 100);
+    if (!q) {
+      note.textContent = "検索ワードを入力してください。";
+      return;
+    }
+    const endpoint = String(config.GAS_YOUTUBE_SEARCH_URL || "").trim();
+    if (!endpoint || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(endpoint)) {
+      note.textContent = "GASのウェブアプリURL（https://script.google.com/macros/s/.../exec）がまだ設定されていません。YouTubeで直接検索できます。";
+      note.appendChild(document.createTextNode(" "));
+      note.appendChild(makeLink("YouTubeで検索", "https://www.youtube.com/results?search_query=" + encodeURIComponent(q)));
+      return;
+    }
+    results.replaceChildren();
+    note.textContent = "YouTubeを検索しています…";
+    const callback = "__classroomYouTubeCallback_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
+    let finished = false;
+    const script = document.createElement("script");
+    const cleanup = () => {
+      finished = true;
+      window.clearTimeout(timer);
+      script.remove();
+      try { delete window[callback]; } catch (_) { window[callback] = undefined; }
+    };
+    const timer = window.setTimeout(() => {
+      if (finished) return;
+      cleanup();
+      note.textContent = "GASへの接続がタイムアウトしました。デプロイURLとアクセス権限を確認してください。";
+    }, 15000);
+    window[callback] = payload => {
+      if (finished) return;
+      cleanup();
+      if (Array.isArray(payload)) payload = {ok:true, videos:payload};
+      if (!payload || payload.ok !== true || !Array.isArray(payload.videos)) {
+        note.textContent = (payload && payload.error) || "YouTube検索に失敗しました。GASのYouTubeサービス設定を確認してください。";
+        return;
+      }
+      note.textContent = "「" + q + "」の検索結果：" + payload.videos.length + "件";
+      payload.videos.forEach(video => {
+        if (!video || !video.videoId) return;
+        const a = document.createElement("a");
+        a.className = "cgs-video";
+        a.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(video.videoId);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        const img = document.createElement("img");
+        try {
+          const thumbnail = new URL(String(video.thumbnail || ""));
+          if (thumbnail.protocol === "https:") img.src = thumbnail.href;
+        } catch (_) {}
+        img.alt = "";
+        img.loading = "lazy";
+        const title = document.createElement("span");
+        title.textContent = String(video.title || "YouTube動画");
+        a.append(img, title);
+        results.appendChild(a);
+      });
+    };
+    script.onerror = () => {
+      if (finished) return;
+      cleanup();
+      note.textContent = "GASを読み込めませんでした。デプロイURL・公開範囲・ネットワーク制限を確認してください。";
+    };
+    const separator = endpoint.includes("?") ? "&" : "?";
+    script.src = endpoint + separator + "q=" + encodeURIComponent(q) + "&callback=" + encodeURIComponent(callback) + "&_=" + Date.now();
+    document.head.appendChild(script);
+  }
+
+  function closeSearch() {
+    panel.classList.remove("open");
+    state.open = false;
+    state.mode = "closed";
+    if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+  }
+
+  function openPanel(mode) {
+    if (mode === "youtube" || mode === "video") return openYoutubeSearch();
+    return openSearch();
   }
 
   function looksLikeSearchControl(target) {
@@ -138,6 +250,8 @@
 
   closeButton.addEventListener("click", closeSearch);
   document.addEventListener("classroom:open-search", openSearch);
+  document.addEventListener("classroom:open-youtube-search", openYoutubeSearch);
+  document.addEventListener("classroom:close-media", closeSearch);
   document.addEventListener("click", (event) => {
     if (!looksLikeSearchControl(event.target)) return;
     event.preventDefault();
@@ -404,7 +518,9 @@
   window.ClassroomMediaHub = Object.freeze({
     open: openSearch,
     openSearch: openSearch,
+    openYoutubeSearch: openYoutubeSearch,
     close: closeSearch
   });
   window.openClassroomGoogleSearch = openSearch;
+  window.openClassroomYoutubeSearch = openYoutubeSearch;
 })();
