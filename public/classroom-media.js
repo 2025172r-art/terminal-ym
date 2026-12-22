@@ -108,6 +108,197 @@
     }
   });
 
+
+  // Chat panel visibility controller: hiding never deletes messages or local DOM.
+  const chatState = { panel: null, observer: null };
+  const chatStyle = document.createElement("style");
+  chatStyle.id = "classroom-chat-visibility-style";
+  chatStyle.textContent = [
+    ".classroom-chat-collapsed{display:none!important;visibility:hidden!important;pointer-events:none!important}",
+    ".classroom-chat-panel-managed{position:relative!important}",
+    ".classroom-chat-close{position:absolute!important;top:8px!important;right:8px!important;z-index:2147483000!important;width:30px!important;height:30px!important;border:1px solid #9db6b0!important;border-radius:8px!important;background:#234b4d!important;color:#fff!important;font:20px/1 system-ui,sans-serif!important;cursor:pointer!important;display:grid!important;place-items:center!important}"
+  ].join("\n");
+  document.head.appendChild(chatStyle);
+
+  function textOf(el) {
+    if (!el) return "";
+    const cls = typeof el.className === "string" ? el.className : "";
+    return [
+      el.id || "", cls, el.getAttribute && (el.getAttribute("aria-label") || ""),
+      el.getAttribute && (el.getAttribute("data-panel") || "")
+    ].join(" ").toLowerCase();
+  }
+
+  function visibleElement(el) {
+    if (!el || !el.isConnected) return false;
+    const rect = el.getBoundingClientRect();
+    const style = window.getComputedStyle(el);
+    return rect.width > 120 && rect.height > 80 &&
+      style.display !== "none" && style.visibility !== "hidden";
+  }
+
+  function containsChatComposer(el) {
+    return !!el.querySelector('textarea,input:not([type="hidden"]):not([type="button"]):not([type="submit"]),[contenteditable="true"],[role="textbox"]');
+  }
+
+  function chatPanelCandidates() {
+    const selector = [
+      '[id*="chat" i]','[class*="chat" i]','[aria-label*="chat" i]',
+      '[id*="チャット"]','[class*="チャット"]','[aria-label*="チャット"]',
+      '[id*="message" i]','[class*="message" i]',
+      '[aria-label*="メッセージ"]'
+    ].join(",");
+    return Array.from(document.querySelectorAll(selector))
+      .filter(el => containsChatComposer(el) && visibleElement(el))
+      .sort((a,b) => {
+        const ar=a.getBoundingClientRect(), br=b.getBoundingClientRect();
+        return (br.width*br.height)-(ar.width*ar.height);
+      });
+  }
+
+  function getChatPanel() {
+    if (chatState.panel && chatState.panel.isConnected) return chatState.panel;
+    const candidate = chatPanelCandidates()[0];
+    if (!candidate) return null;
+    let root = candidate;
+    for (let parent=candidate.parentElement; parent && parent !== document.body; parent=parent.parentElement) {
+      const markerText = textOf(parent);
+      const parentRect = parent.getBoundingClientRect();
+      const isChatMarked = /(chat|message|チャット|メッセージ)/i.test(markerText);
+      const isFloating = ["fixed","absolute"].includes(window.getComputedStyle(parent).position);
+      const largeEnough = parentRect.width >= 230 && parentRect.height >= 150;
+      if (containsChatComposer(parent) && largeEnough && (isChatMarked || isFloating)) root=parent;
+      if (parent === document.body) break;
+    }
+    chatState.panel = root;
+    return root;
+  }
+
+  function ensureChatCloseButton(panelEl) {
+    if (!panelEl || panelEl.querySelector(":scope > .classroom-chat-close")) return;
+    panelEl.classList.add("classroom-chat-panel-managed");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "classroom-chat-close";
+    close.textContent = "×";
+    close.setAttribute("aria-label","チャットを閉じる");
+    close.title = "チャットを閉じる";
+    close.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      panelEl.classList.add("classroom-chat-collapsed");
+    });
+    panelEl.appendChild(close);
+  }
+
+  function collapseInitialChat() {
+    const panelEl = getChatPanel();
+    if (!panelEl) return;
+    ensureChatCloseButton(panelEl);
+    if (!panelEl.dataset.classroomChatInitialized) {
+      panelEl.dataset.classroomChatInitialized = "1";
+      panelEl.classList.add("classroom-chat-collapsed");
+    }
+  }
+
+  function openChatPanel() {
+    const panelEl = getChatPanel();
+    if (!panelEl) return false;
+    ensureChatCloseButton(panelEl);
+    panelEl.classList.remove("classroom-chat-collapsed");
+    return true;
+  }
+
+  function isChatLauncher(el) {
+    if (!el || panel.contains(el)) return false;
+    const label = [
+      el.getAttribute("aria-label") || "",
+      el.getAttribute("title") || "",
+      el.textContent || "",
+      el.getAttribute("data-action") || ""
+    ].join(" ").replace(/\s+/g," ").trim();
+    return /(チャット|メッセージ|open chat|show chat|chat)/i.test(label) &&
+      !/(閉じる|close)/i.test(label);
+  }
+
+  function interceptLegacySearchClick(event) {
+    const anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+    if (!anchor) return false;
+    let url;
+    try { url = new URL(anchor.href, window.location.href); } catch (_) { return false; }
+    if (/(^|\.)onlineproxy\.eu$/i.test(url.hostname)) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      openPanel("search");
+      return true;
+    }
+    return false;
+  }
+
+  const nativeWindowOpen = window.open.bind(window);
+  window.open = function(url, target, features) {
+    try {
+      const parsed = new URL(String(url || ""), window.location.href);
+      if (/(^|\.)onlineproxy\.eu$/i.test(parsed.hostname)) {
+        openPanel("search");
+        return null;
+      }
+    } catch (_) {}
+    return nativeWindowOpen(url, target, features);
+  };
+
+  function watchLegacyIframes(root) {
+    const frames = [];
+    if (root && root.matches && root.matches("iframe[src]")) frames.push(root);
+    if (root && root.querySelectorAll) frames.push(...root.querySelectorAll("iframe[src]"));
+    for (const frame of frames) {
+      let parsed;
+      try { parsed = new URL(frame.src, window.location.href); } catch (_) { continue; }
+      if (/(^|\.)onlineproxy\.eu$/i.test(parsed.hostname)) {
+        frame.removeAttribute("src");
+        frame.classList.add("classroom-legacy-search-replaced");
+        frame.style.display = "none";
+        openPanel("search");
+      }
+    }
+  }
+
+  document.addEventListener("click", event => {
+    if (interceptLegacySearchClick(event)) return;
+    const target = event.target && event.target.closest
+      ? event.target.closest('button,[role="button"],[data-action],a') : null;
+    if (target && isChatLauncher(target)) {
+      window.setTimeout(() => {
+        const candidates=chatPanelCandidates();
+        if (candidates.length) {
+          chatState.panel=null;
+          openChatPanel();
+        }
+      }, 80);
+      return;
+    }
+  }, true);
+
+  document.addEventListener("classroom:open-chat", () => openChatPanel());
+  document.addEventListener("DOMContentLoaded", collapseInitialChat);
+  window.setTimeout(collapseInitialChat, 0);
+  window.setTimeout(collapseInitialChat, 500);
+
+  if (window.MutationObserver && document.body) {
+    chatState.observer = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType === 1) watchLegacyIframes(node);
+        }
+      }
+      if (!chatState.panel || !chatState.panel.isConnected) chatState.panel=null;
+      collapseInitialChat();
+    });
+    chatState.observer.observe(document.body,{childList:true,subtree:true});
+  }
+  watchLegacyIframes(document);
+
   window.ClassroomMediaHub = Object.freeze({
     open: openSearch,
     openSearch: openSearch,
