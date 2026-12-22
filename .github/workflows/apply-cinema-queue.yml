@@ -369,18 +369,17 @@ jobs:
           )
 
           # Replace old shared play/pause and direct state-write listeners with queue controls.
-          pattern = re.compile(
-              r"\\$\\('cinema-choose-file'\\)\\.addEventListener\\('click'.*?\\$\\('cinema-video'\\)\\.addEventListener\\('error',\\(\\)=>toast\\('映画館の動画を読み込めませんでした。ファイル形式を確認してください。'\\)\\);",
-              re.S
-          )
-          replacement = """$('cinema-choose-file').addEventListener('click',()=>$('cinema-file').click());
+          event_start = html.index("function bindEvents") if "function bindEvents" in html else html.index("function setupEvents") if "function setupEvents" in html else html.index("$('cinema-choose-file').addEventListener('click'")
+          old_start = html.index("$('cinema-choose-file').addEventListener('click'", event_start)
+          old_end = html.index("$('pc-emergency-toggle').addEventListener", old_start)
+          new_events = """$('cinema-choose-file').addEventListener('click',()=>$('cinema-file').click());
           $('cinema-file').addEventListener('change',e=>{const f=e.target.files?.[0];$('cinema-file-name').textContent=f?f.name:'ファイル未選択';renderCinemaQueue();});
           $('cinema-share').addEventListener('click',()=>uploadCinemaFile($('cinema-file').files?.[0]));
           $('cinema-audio-unlock').addEventListener('click',unlockCinemaAudio);
           $('cinema-video').addEventListener('ended',finishCinemaPlayback);
-          $('cinema-video').addEventListener('error',()=>toast('映画館の動画を読み込めませんでした。ファイル形式を確認してください。'));"""
-          html,n=pattern.subn(lambda _:replacement,html,count=1)
-          if n!=1: raise RuntimeError(f"cinema event listeners replacement count: {n}")
+          $('cinema-video').addEventListener('error',()=>toast('映画館の動画を読み込めませんでした。ファイル形式を確認してください。'));
+          """
+          html=html[:old_start]+new_events+html[old_end:]
 
           # Listen to both queue changes and shared playback changes. A cleared row
           # also removes the previous projector texture for every connected client.
@@ -423,7 +422,7 @@ jobs:
           source=source.replace("20261222-gas-youtube-v6","20261222-cinema-fifo-queue-v8")
           idx.write_text(source,encoding="utf-8")
 
-          scripts=re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>",html,re.I)
+          scripts=re.findall(r"<script[^>]*>(.*?)</script>",html,re.I|re.S)
           if not scripts: raise RuntimeError("No inline app script found")
           Path("/tmp/classroom-app.js").write_text(scripts[-1],encoding="utf-8")
           print("Patched CLASSROOM HTML bytes:",len(html),"Base64 payload:",len(out),"fragments:",len(limits))
