@@ -313,7 +313,7 @@
       if (!state.supabaseClient) state.supabaseClient = window.supabase.createClient(url, key);
       const channelName = String(cfg.THEATER_CHANNEL || "classroom-global-theater");
       state.theaterChannel = state.supabaseClient.channel(channelName, {
-        config: { broadcast: { self: false } }
+        config: { private: true, broadcast: { self: false } }
       });
       state.theaterChannel.on("broadcast", { event: "theater" }, ({ payload }) => {
         if (!payload || payload.senderId === state.clientId) return;
