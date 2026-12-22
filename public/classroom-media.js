@@ -540,6 +540,14 @@
     if (target.tagName !== "A" || !target.href) return false;
     let url;
     try { url = new URL(target.href, window.location.href); } catch (_) { return false; }
+    const videoId = extractYoutubeVideoId(url.href);
+    if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      openYoutubePlayer(videoId, label || "YouTube動画");
+      return true;
+    }
     if (isSearchEngineUrl(url)) {
       event.preventDefault();
       event.stopPropagation();
@@ -561,7 +569,7 @@
     const host = String(url && url.hostname || "").toLowerCase().replace(/^www\./, "");
     return /(^|\.)google\.[a-z.]+$/.test(host) || host === "bing.com" || host.endsWith(".bing.com") ||
       host === "duckduckgo.com" || host.endsWith(".duckduckgo.com") ||
-      host === "search.yahoo.com" || host === "search.brave.com" || host === "yandex.com" || host.endsWith(".yandex.com");
+      host === "search.yahoo.com" || host === "search.yahoo.co.jp" || host.endsWith(".yahoo.co.jp") || host === "search.brave.com" || host === "yandex.com" || host.endsWith(".yandex.com");
   }
 
   function isLegacyProxyUrl(value) {
