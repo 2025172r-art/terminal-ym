@@ -1,0 +1,45 @@
+name: Inspect CLASSROOM source sections
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-classroom-source.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source excerpts
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64,gzip,re
+          root=Path("public")
+          data="".join((root/f"classroom_payload.part-{i:02d}.b64").read_text().strip() for i in range(1,9))
+          html=gzip.decompress(base64.b64decode(data)).decode()
+          pats=[
+            r"function\s+\w*(?:seat|sit|stand|camera|view)\w*\s*\([^)]*\)\s*\{",
+            r"function\s+\w*(?:detail|sidebar|panel|chat)\w*\s*\([^)]*\)\s*\{",
+            r"function\s+\w*(?:pointer|crosshair|reticle|raycast)\w*\s*\([^)]*\)\s*\{",
+            r"function\s+\w*(?:launchComputer|closePC|raycastClick)\s*\([^)]*\)\s*\{",
+            r"function\s+trackPresence\s*\([^)]*\)\s*\{",
+            r"function\s+setupWorldChannel\s*\([^)]*\)\s*\{",
+            r"function\s+initWorld\s*\([^)]*\)\s*\{",
+          ]
+          seen=set()
+          for pat in pats:
+            for m in re.finditer(pat,html,re.I):
+              pos=m.start()
+              key=(pat, pos)
+              if key in seen: continue
+              seen.add(key)
+              print("\\n===== MATCH",pat,"AT",pos,"=====")
+              print(html[max(0,pos-300):min(len(html),pos+4500)])
+          for needle in ["詳細","DETAIL","chat","crosshair","reticle","座る","setSeated","camera.position","camera.lookAt","controls.target"]:
+            inds=[m.start() for m in re.finditer(re.escape(needle),html,re.I)][:4]
+            for pos in inds:
+              print("\\n===== NEEDLE",needle,"AT",pos,"=====")
+              print(html[max(0,pos-250):min(len(html),pos+1000)])
+          PY
