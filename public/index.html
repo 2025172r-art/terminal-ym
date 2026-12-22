@@ -18,7 +18,7 @@
 <main>
   <h1>２年B組（2026年度）</h1>
   <p id="status">オンラインワールドを準備しています…</p>
-  <progress id="progress" max="7" value="0"></progress>
+  <progress id="progress" max="8" value="0"></progress>
   <p id="error" role="alert"></p>
 </main>
 <script>
@@ -31,7 +31,7 @@
     const paths=Array.from({length:8},(_,i)=>'./classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
     const parts=[];
     for(let i=0;i<paths.length;i++){
-      const response=await fetch(paths[i],{cache:'force-cache'});
+      const response=await fetch(paths[i],{cache:'no-cache'});
       if(!response.ok) throw new Error('本体データを取得できません: '+paths[i]+' ('+response.status+')');
       parts.push((await response.text()).trim());
       progress.value=i+1;
@@ -40,8 +40,14 @@
     const binary=atob(parts.join('').replace(/\s+/g,''));
     const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const html=await new Response(stream).text();
+    let html=await new Response(stream).text();
     if(!html.toLowerCase().includes('<!doctype html') && !html.toLowerCase().includes('<html')) throw new Error('ゲーム本体の形式が正しくありません。');
+    if(!html.includes('classroom-media.js')) {
+      const mediaScripts='\n<script src="./classroom-config.js?v=20261222"><\/script>\n<script src="./classroom-media.js?v=20261222"><\/script>\n';
+      const bodyClose=html.toLowerCase().lastIndexOf('</body>');
+      if(bodyClose>=0) html=html.slice(0,bodyClose)+mediaScripts+html.slice(bodyClose);
+      else html+=mediaScripts;
+    }
     document.open();
     document.write(html);
     document.close();
