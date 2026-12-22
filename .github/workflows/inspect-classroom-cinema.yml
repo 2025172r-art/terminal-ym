@@ -1,0 +1,25 @@
+name: Inspect CLASSROOM cinema implementation
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-classroom-cinema.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64,gzip,re
+          d=Path("public"); b="".join((d/f"classroom_payload.part-{i:02d}.b64").read_text().strip() for i in range(1,9)); h=gzip.decompress(base64.b64decode(b)).decode()
+          terms=["function projectToScreen","function updateCinemaScreenOverlay","function applyCinemaVideoState","function getCinemaSignedUrl","function loadCinemaState","function saveCinemaState","function shareCinema","cinema-video","cinema-texture","cinema-screen","projector","function enterBuildMode","developerMode","whitespace_is_admin","cinema-share","cinema-play"]
+          for term in terms:
+            found=0
+            for m in list(re.finditer(re.escape(term),h,re.I))[:4]:
+              i=m.start(); found+=1
+              print("\\n===== "+term+" #"+str(found)+" @"+str(i)+" =====\\n"+h[max(0,i-500):min(len(h),i+3500)])
+          PY
