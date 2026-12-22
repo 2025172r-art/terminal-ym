@@ -230,6 +230,21 @@
     document.head.appendChild(script);
   }
 
+  function extractYoutubeVideoId(value) {
+    try {
+      const url = new URL(String(value || ""), window.location.href);
+      const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+      if (host === "youtu.be") return (url.pathname.split("/").filter(Boolean)[0] || "").slice(0, 11);
+      if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+        const queryId = url.searchParams.get("v");
+        if (queryId) return queryId.slice(0, 11);
+        const match = url.pathname.match(/^\\/(?:embed|shorts|live|v)\\/([A-Za-z0-9_-]{11})(?:[/?#]|$)/);
+        if (match) return match[1];
+      }
+    } catch (_) {}
+    return "";
+  }
+
   function openYoutubePlayer(videoId, title) {
     const id = String(videoId || "");
     if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
@@ -327,11 +342,23 @@
       /^(検索|google検索|google search|search)$/i.test(label);
   }
 
+  // Keep YouTube watch/short links inside CLASSROOM even when legacy UI creates anchors.
+  document.addEventListener("click", event => {
+    const link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+    if (!link || panel.contains(link)) return;
+    const videoId = extractYoutubeVideoId(link.href);
+    if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    openYoutubePlayer(videoId, link.textContent || "YouTube動画");
+  }, true);
+
   closeButton.addEventListener("click", () => closeSearch(true));
   playerClose.addEventListener("click", () => closeSearch(true));
   document.addEventListener("classroom:open-search", openSearch);
   document.addEventListener("classroom:open-youtube-search", openYoutubeSearch);
-  document.addEventListener("classroom:close-media", () => closeSearch(false));
+  document.addEventListener("classroom:close-media", () => closeSearch(true));
   document.addEventListener("click", (event) => {
     if (!looksLikeSearchControl(event.target)) return;
     event.preventDefault();
@@ -528,6 +555,11 @@
   const nativeWindowOpen = window.open.bind(window);
   window.open = function(url, target, features) {
     try {
+      const videoId = extractYoutubeVideoId(url);
+      if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+        openYoutubePlayer(videoId, "YouTube動画");
+        return null;
+      }
       const parsed = new URL(String(url || ""), window.location.href);
       if (isLegacyProxyUrl(url)) {
         openPanel("search");
