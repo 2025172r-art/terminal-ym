@@ -1,0 +1,25 @@
+name: Inspect room and persistence blocks
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-room-state.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract room and persistence logic
+        run: |
+          python - <<'PY'
+          import base64,gzip,re
+          from pathlib import Path
+          h=gzip.decompress(base64.b64decode(''.join(Path(f'public/classroom_payload.part-{i:02d}.b64').read_text().strip() for i in range(1,10)))).decode('utf-8','replace')
+          for p in ['function isInsideRoom1','function buildWorld','function buildGameRoom','function createWorld','function buildRoom1','function buildScene','function setSeated','function standUp','function animate','enableDeveloperMode()','function bindUI','state.camera.position.set','function init']:
+              ms=list(re.finditer(re.escape(p),h,re.I))
+              print('\\n###',p,'count',len(ms))
+              for m in ms[:3]:
+                  a=max(0,m.start()-250);b=min(len(h),m.end()+950)
+                  print(h[a:b].replace('\\n',' ')[:1300])
+          PY
