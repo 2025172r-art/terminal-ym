@@ -8,28 +8,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract relevant source
+      - name: Print Room 01 detail
         run: |
           python - <<'PY'
           import base64,gzip
           from pathlib import Path
-          src=gzip.decompress(base64.b64decode(''.join(Path(f'public/classroom_payload.part-{i:02d}.b64').read_text().strip() for i in range(1,10)))).decode('utf-8','replace')
-          terms=['function registerSeat','function setSeated','function standUp','function updateMovement','function onKeyDown','function onKeyUp','function animate','function verifyAdminForPrivilegedMode','async function enableDeveloperMode','function createWorld','function isInsideRoom1','addRoomShell(','WORKSPACE // 01','room1PlantIndex']
-          for term in terms:
-            print('\\n##',term)
-            start=0; count=0
-            while True:
-              i=src.find(term,start)
-              if i<0 or count>=3: break
-              print('--- offset',i,'---')
-              print(src[max(0,i-320):min(len(src),i+2200)])
-              start=i+len(term);count+=1
-          print('\\n## room1 area around all game1 occurrences')
-          start=0; count=0
-          while True:
-            i=src.find("'game1'",start)
-            if i<0 or count>=12: break
-            print('--- offset',i,'---')
-            print(src[max(0,i-650):min(len(src),i+1100)])
-            start=i+6;count+=1
+          s=gzip.decompress(base64.b64decode(''.join(Path(f'public/classroom_payload.part-{i:02d}.b64').read_text().strip() for i in range(1,10)))).decode('utf-8','replace')
+          a=s.find('const pcCabinet=mat(')
+          b=s.find("addTextSign(world,'WORKSPACE // 01'",a)
+          print('CABINET',a,'WORKSPACE',b)
+          print(s[a:b+500])
           PY
