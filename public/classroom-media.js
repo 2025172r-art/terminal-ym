@@ -115,7 +115,6 @@
   chatStyle.id = "classroom-chat-visibility-style";
   chatStyle.textContent = [
     ".classroom-chat-collapsed{display:none!important;visibility:hidden!important;pointer-events:none!important}",
-    ".classroom-chat-panel-managed{position:relative!important}",
     ".classroom-chat-close{position:absolute!important;top:8px!important;right:8px!important;z-index:2147483000!important;width:30px!important;height:30px!important;border:1px solid #9db6b0!important;border-radius:8px!important;background:#234b4d!important;color:#fff!important;font:20px/1 system-ui,sans-serif!important;cursor:pointer!important;display:grid!important;place-items:center!important}"
   ].join("\n");
   document.head.appendChild(chatStyle);
@@ -177,6 +176,7 @@
   function ensureChatCloseButton(panelEl) {
     if (!panelEl || panelEl.querySelector(":scope > .classroom-chat-close")) return;
     panelEl.classList.add("classroom-chat-panel-managed");
+    if (window.getComputedStyle(panelEl).position === "static") panelEl.style.position = "relative";
     const close = document.createElement("button");
     close.type = "button";
     close.className = "classroom-chat-close";
