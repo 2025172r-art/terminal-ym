@@ -1,5 +1,4 @@
 /* Public browser-side configuration. */
 window.CLASSROOM_CONFIG = Object.freeze({
-  // Paste the current Apps Script Web App URL ending in /exec here.
-  GAS_YOUTUBE_SEARCH_URL: ""
+  GAS_YOUTUBE_SEARCH_URL: "https://script.google.com/macros/s/AKfycbyPKrB-zBun_0CEEz2ea5LAaeQbz0G2rEe4B2EiVc99fzYyEnwcQ2NBRFe-WMvjUSmeTQ/exec"
 });
