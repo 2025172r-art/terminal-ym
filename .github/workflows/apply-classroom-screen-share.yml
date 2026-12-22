@@ -1,0 +1,233 @@
+name: Apply CLASSROOM screen share and UI refinements
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/apply-classroom-screen-share.yml"
+permissions:
+  contents: write
+jobs:
+  patch-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch CLASSROOM source, validate and rebuild
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64, gzip, re
+
+          root=Path("public")
+          parts=[root/f"classroom_payload.part-{i:02d}.b64" for i in range(1,9)]
+          packed="".join(p.read_text(encoding="ascii").strip() for p in parts)
+          html=gzip.decompress(base64.b64decode(packed)).decode("utf-8")
+
+          def once(old,new,label):
+              global html
+              n=html.count(old)
+              if n!=1: raise RuntimeError(f"{label}: expected one match, got {n}")
+              html=html.replace(old,new,1)
+
+          # Add a Minecraft-like, tiny black center aiming dot.
+          once('<canvas id="world" aria-label="3Dオンラインワールド"></canvas>',
+               '<canvas id="world" aria-label="3Dオンラインワールド"></canvas>\n<div id="classroom-aim-dot" aria-hidden="true"></div>',
+               "world canvas")
+          once('</head>',
+               '<style>#classroom-aim-dot{position:fixed;left:50%;top:50%;width:4px;height:4px;transform:translate(-50%,-50%);border-radius:50%;background:#101010;box-shadow:0 0 1px 1px #ffffffa0;pointer-events:none;z-index:30}</style>\n</head>',
+               "aim dot style")
+
+          # Add a Chat launcher to the Details menu. The existing media controller
+          # handles opening and the top-right X close button.
+          once('<button id="menu-profile">👤 プロフィール</button>',
+               '<button id="menu-profile">👤 プロフィール</button>\n  <button id="menu-chat">💬 チャット</button>',
+               "details chat menu item")
+          once("$('details-button').addEventListener('click',()=>{const m=$('profile-menu');m.classList.toggle('show');$('details-button').setAttribute('aria-expanded',m.classList.contains('show')?'true':'false');});",
+               "$('details-button').addEventListener('click',()=>{const m=$('profile-menu');m.classList.toggle('show');$('details-button').setAttribute('aria-expanded',m.classList.contains('show')?'true':'false');});\n  $('menu-chat').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('details-button').setAttribute('aria-expanded','false');document.dispatchEvent(new Event('classroom:open-chat'));});",
+               "details chat event")
+
+          # Seat camera at the seated avatar's eye position, not 2.35m behind the chair.
+          once("const yaw=seat.yaw;state.yaw=yaw;state.pitch=-.18;\n    state.camera.position.set(seat.x+Math.sin(yaw)*2.35,2.12,seat.z+Math.cos(yaw)*2.35);state.camera.rotation.set(state.pitch,state.yaw,0);",
+               "const yaw=seat.yaw;state.yaw=yaw;state.pitch=-.05;\n    state.camera.position.set(seat.x,Math.max(1.25,(seat.avatarYOffset||0)+1.3),seat.z);state.camera.rotation.set(state.pitch,state.yaw,0);",
+               "seated camera")
+          
+          # Extend the PC window with consent-based screen sharing controls and a viewer.
+          once('    <iframe id="pc-frame" title="YMcfaft" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; gamepad; clipboard-read; clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"></iframe>',
+               '    <div id="pc-share-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#172c32;color:#fff"><button id="pc-share-start" class="ui-btn primary" type="button">画面配信を開始</button><button id="pc-share-stop" class="ui-btn" type="button" style="display:none">配信を停止</button><span id="pc-share-status" style="font-size:12px">配信はオフです。開始するとブラウザーの共有選択画面が開きます。</span></div>\n    <video id="pc-spectator-video" autoplay playsinline muted style="display:none;width:100%;height:min(72vh,760px);min-height:260px;object-fit:contain;background:#05090b"></video>\n    <iframe id="pc-frame" title="YMcfaft" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; gamepad; clipboard-read; clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"></iframe>',
+               "PC share controls")
+          once('同じゲームサーバー／ワールドに接続した場合に観戦できます。この画面では操作できません。',
+               '配信者が画面共有を開始すると、ここにリアルタイム映像が表示されます。',
+               "spectator message")
+
+          # Extend app state for peer-to-peer WebRTC.
+          once("activeGameStation:null, pcSpectating:false,",
+               "activeGameStation:null, pcSpectating:false, pcShareStream:null, pcShareStation:null, pcPeers:new Map(), pcViewerPeer:null, pcViewerHost:null,",
+               "PC share state")
+
+          # Add a broadcast listener for WebRTC signalling.
+          once(".on('broadcast',{event:'door_state'},({payload})=>{if(payload&&typeof payload.open==='boolean'){applyDoorState(payload.door_id,payload.open);state.doorSyncInitialized=true;}})",
+               ".on('broadcast',{event:'door_state'},({payload})=>{if(payload&&typeof payload.open==='boolean'){applyDoorState(payload.door_id,payload.open);state.doorSyncInitialized=true;}})\n    .on('broadcast',{event:'pc_signal'},({payload})=>handlePcSignal(payload))",
+               "PC signalling subscription")
+
+          # Advertise sharing only after the user explicitly starts browser screen capture.
+          once("pc_mode:state.pcSpectating?'spectator':(state.activeGameStation?'player':null),updated_at:",
+               "pc_mode:state.pcSpectating?'spectator':(state.activeGameStation?'player':null),pc_share_active:Boolean(state.pcShareStream),updated_at:",
+               "share presence flag")
+
+          marker="function launchComputer(station,spectator=false,occupant=null){"
+          if html.count(marker)!=1: raise RuntimeError("launchComputer marker mismatch")
+          rtc=r"""
+          function sendPcSignal(to,data){
+            if(!state.worldChannel||!state.user)return;
+            state.worldChannel.send({type:'broadcast',event:'pc_signal',payload:{...data,from:state.user.id,to:to||null,station_id:String(data.station_id??state.pcShareStation??state.activeGameStation?.id??state.pcViewerStation??'')}});
+          }
+          function closePcPeer(peer){try{peer?.close();}catch(_){}}
+          async function createPcHostPeer(viewerId,stationId){
+            if(!state.pcShareStream||!state.worldChannel)return;
+            const key=String(viewerId);if(state.pcPeers.has(key))closePcPeer(state.pcPeers.get(key));
+            const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+            state.pcPeers.set(key,pc);
+            state.pcShareStream.getTracks().forEach(track=>pc.addTrack(track,state.pcShareStream));
+            pc.onicecandidate=e=>{if(e.candidate)sendPcSignal(key,{kind:'ice',candidate:e.candidate,station_id:String(stationId)});};
+            pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)){closePcPeer(pc);if(state.pcPeers.get(key)===pc)state.pcPeers.delete(key);}};
+            const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+            sendPcSignal(key,{kind:'offer',description:pc.localDescription,station_id:String(stationId)});
+          }
+          async function startPcShare(){
+            if(!state.activeGameStation||state.pcSpectating)return;
+            if(!navigator.mediaDevices?.getDisplayMedia){toast('このブラウザーでは画面共有を利用できません。');return;}
+            try{
+              const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:30}},audio:false});
+              state.pcShareStream=stream;state.pcShareStation=String(state.activeGameStation.id);
+              $('pc-share-start').style.display='none';$('pc-share-stop').style.display='inline-flex';
+              $('pc-share-status').textContent='画面を配信中です。共有中のタブ／ウィンドウに注意してください。';
+              stream.getVideoTracks()[0].addEventListener('ended',stopPcShare,{once:true});
+              await trackPresence(true);
+              sendPcSignal(null,{kind:'share_started',station_id:state.pcShareStation});
+              toast('画面共有を開始しました。');
+            }catch(error){$('pc-share-status').textContent='画面共有は開始されませんでした。';if(error?.name!=='NotAllowedError')toast('画面共有を開始できませんでした：'+(error?.message||error));}
+          }
+          async function stopPcShare(){
+            const station=state.pcShareStation;
+            const stream=state.pcShareStream;
+            state.pcShareStream=null;state.pcShareStation=null;
+            if(stream)stream.getTracks().forEach(t=>{try{t.stop();}catch(_){}});
+            for(const pc of state.pcPeers.values())closePcPeer(pc);
+            state.pcPeers.clear();
+            if(station)sendPcSignal(null,{kind:'share_stopped',station_id:station});
+            const start=$('pc-share-start'),stop=$('pc-share-stop'),status=$('pc-share-status');
+            if(start)start.style.display=state.pcSpectating?'none':'inline-flex';
+            if(stop)stop.style.display='none';
+            if(status)status.textContent='配信はオフです。開始するとブラウザーの共有選択画面が開きます。';
+            await trackPresence(true);
+          }
+          async function handlePcSignal(payload){
+            if(!payload||!state.user||payload.from===state.user.id)return;
+            if(payload.to&&payload.to!==state.user.id)return;
+            const stationId=String(payload.station_id||'');
+            if(payload.kind==='share_started'&&state.pcSpectating&&String(state.pcViewerStation)===stationId&&payload.from===state.pcViewerHost){
+              sendPcSignal(payload.from,{kind:'watch_request',station_id:stationId});return;
+            }
+            if(payload.kind==='watch_request'&&state.pcShareStream&&String(state.pcShareStation)===stationId){
+              await createPcHostPeer(payload.from,stationId);return;
+            }
+            if(payload.kind==='share_stopped'&&state.pcSpectating&&String(state.pcViewerStation)===stationId&&payload.from===state.pcViewerHost){
+              if(state.pcViewerPeer){closePcPeer(state.pcViewerPeer);state.pcViewerPeer=null;}
+              $('pc-spectator-video').srcObject=null;$('pc-spectator-video').style.display='none';
+              $('pc-share-status').textContent='配信者が画面共有を停止しました。';return;
+            }
+            if(payload.kind==='offer'&&state.pcSpectating&&String(state.pcViewerStation)===stationId&&payload.from===state.pcViewerHost){
+              if(state.pcViewerPeer)closePcPeer(state.pcViewerPeer);
+              const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});state.pcViewerPeer=pc;
+              pc.ontrack=e=>{const video=$('pc-spectator-video');video.srcObject=e.streams[0];video.style.display='block';video.play().catch(()=>{$('pc-share-status').textContent='映像を表示するには動画をクリックしてください。';});};
+              pc.onicecandidate=e=>{if(e.candidate)sendPcSignal(payload.from,{kind:'ice',candidate:e.candidate,station_id:stationId});};
+              pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState))$('pc-share-status').textContent='配信への接続が切れました。';};
+              await pc.setRemoteDescription(payload.description);
+              const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+              sendPcSignal(payload.from,{kind:'answer',description:pc.localDescription,station_id:stationId});return;
+            }
+            if(payload.kind==='answer'&&state.pcPeers.has(String(payload.from))){
+              const pc=state.pcPeers.get(String(payload.from));if(pc.signalingState==='have-local-offer')await pc.setRemoteDescription(payload.description);return;
+            }
+            if(payload.kind==='ice'&&payload.candidate){
+              const peer=state.pcSpectating?state.pcViewerPeer:state.pcPeers.get(String(payload.from));
+              if(peer)try{await peer.addIceCandidate(payload.candidate);}catch(error){console.warn('PC ICE candidate',error);}
+            }
+          }
+          """
+          html=html.replace(marker,rtc+marker,1)
+
+          # Replace PC launch/close to switch between local game iframe and remote live video.
+          start=html.index("function launchComputer(station,spectator=false,occupant=null){")
+          end=html.index("function raycastClick(ev){",start)
+          old=html[start:end]
+          if "function closePC()" not in old: raise RuntimeError("PC close function not in expected block")
+          new=r"""
+          function launchComputer(station,spectator=false,occupant=null){
+            exitWorldPointerLock();state.activeGameStation=spectator?null:station;state.pcSpectating=Boolean(spectator);
+            state.pcViewerStation=spectator?String(station.id):null;state.pcViewerHost=spectator?occupant?.user_id:null;
+            $('pc-window-title').textContent='PC-'+String(station.id).padStart(2,'0')+' · '+(spectator?'リアルタイム観戦':'YMcfaft');
+            $('pc-spectator-note').style.display=spectator?'block':'none';
+            $('pc-spectator-name').textContent=spectator?(occupant?.display_name||occupant?.handle||'ほかのプレイヤー')+' の画面を観戦中':' ';
+            $('pc-share-controls').style.display='flex';
+            $('pc-share-start').style.display=spectator?'none':(state.pcShareStream?'none':'inline-flex');
+            $('pc-share-stop').style.display=(!spectator&&state.pcShareStream)?'inline-flex':'none';
+            $('pc-share-status').textContent=spectator?'配信者の画面共有を待っています…':(state.pcShareStream?'画面を配信中です。':'配信はオフです。');
+            const frame=$('pc-frame'),video=$('pc-spectator-video');
+            if(spectator){frame.src='about:blank';frame.style.display='none';video.style.display='none';video.srcObject=null;}
+            else{video.style.display='none';video.srcObject=null;frame.style.display='block';frame.style.pointerEvents='auto';frame.src=REMOTE_GAME_URL;}
+            $('pc-open-new').href=REMOTE_GAME_URL;$('pc-app-modal').classList.add('show');trackPresence(true);
+            if(spectator&&occupant?.user_id)sendPcSignal(occupant.user_id,{kind:'watch_request',station_id:String(station.id)});
+          }
+          function closePC(){
+            if(state.pcSpectating&&state.pcViewerPeer){closePcPeer(state.pcViewerPeer);state.pcViewerPeer=null;}
+            if(state.pcShareStream)stopPcShare();
+            $('pc-frame').src='about:blank';$('pc-frame').style.pointerEvents='auto';$('pc-frame').style.display='block';
+            $('pc-spectator-video').srcObject=null;$('pc-spectator-video').style.display='none';
+            $('pc-spectator-note').style.display='none';$('pc-app-modal').classList.remove('show');
+            state.activeGameStation=null;state.pcSpectating=false;state.pcViewerStation=null;state.pcViewerHost=null;trackPresence(true);
+          }
+          """
+          html=html[:start]+new+html[end:]
+
+          # Bind share buttons once the DOM and declarations are available.
+          once("function raycastClick(ev){",
+               "$('pc-share-start').addEventListener('click',startPcShare);$('pc-share-stop').addEventListener('click',stopPcShare);\nfunction raycastClick(ev){",
+               "PC share button handlers")
+
+          # Update camera if server presence refresh releases a seat: no stale seated pose.
+          # Keep the existing close-X chat visibility logic; add a top menu launcher above.
+
+          # Remove temporary inspection workflows.
+          for p in [Path(".github/workflows/inspect-classroom-source.yml"),Path(".github/workflows/inspect-classroom-ui.yml"),Path(".github/workflows/apply-classroom-screen-share.yml")]:
+              if p.exists(): p.unlink()
+
+          out=base64.b64encode(gzip.compress(html.encode("utf-8"),compresslevel=9,mtime=0)).decode("ascii")
+          limits=[10000]+[8000]*7
+          if len(out)>sum(limits): raise RuntimeError(f"Payload too large: {len(out)}")
+          offset=0
+          for i,limit in enumerate(limits,1):
+              (root/f"classroom_payload.part-{i:02d}.b64").write_text(out[offset:offset+limit],encoding="ascii")
+              offset+=limit
+
+          # Bump loader cache token so all browsers fetch the updated fragments.
+          idx=root/"index.html"; source=idx.read_text(encoding="utf-8")
+          m=re.search(r"20261222-[a-z0-9-]+",source)
+          if not m: raise RuntimeError("Loader cache token not found")
+          source=source[:m.start()]+"20261222-screen-share-chat-seat-dot-v7"+source[m.end():]
+          idx.write_text(source,encoding="utf-8")
+
+          # Ensure the main inline app script parses.
+          scripts=re.findall(r"<script\b[^>]*>([\s\S]*?)</script>",html,re.I)
+          if not scripts: raise RuntimeError("No inline scripts found")
+          Path("/tmp/classroom-app.js").write_text(scripts[-1],encoding="utf-8")
+          print("Patched HTML bytes:",len(html),"Base64 bytes:",len(out),"scripts:",len(scripts))
+          PY
+          node --check /tmp/classroom-app.js
+      - name: Commit rebuilt site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classroom_payload.part-*.b64 public/index.html .github/workflows/inspect-classroom-source.yml .github/workflows/inspect-classroom-ui.yml .github/workflows/apply-classroom-screen-share.yml
+          git commit -m "Add consent-based live PC screen sharing and chat UI"
+          git push
