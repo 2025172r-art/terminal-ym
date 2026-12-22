@@ -1,4 +1,4 @@
-name: Inspect CLASSROOM chat and detail UI
+name: Inspect CLASSROOM controls and realtime setup
 on:
   push:
     branches: [main]
@@ -11,21 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode and inspect
-        run: |
+      - run: |
           python - <<'PY'
           from pathlib import Path
-          import base64,gzip,re
-          root=Path("public")
-          b="".join((root/f"classroom_payload.part-{i:02d}.b64").read_text().strip() for i in range(1,9))
+          import base64,gzip
+          b="".join((Path("public")/f"classroom_payload.part-{i:02d}.b64").read_text().strip() for i in range(1,9))
           h=gzip.decompress(base64.b64decode(b)).decode()
-          terms=["詳細","チャット","chat-panel","chatPanel","chat-toggle","chatToggle","function trackPresence","worldChannel","pc-spectator-note","function closePC","function launchComputer","function raycastClick","terminal-pc-choices"]
-          for term in terms:
-            print("\n===== TERM",term,"COUNT",h.count(term),"=====")
-            pos=0
-            for n in range(min(4,h.count(term))):
-              pos=h.find(term,pos)
-              if pos<0: break
-              print(h[max(0,pos-650):min(len(h),pos+1100)].replace("\n"," ")[:1800])
-              pos+=len(term)
+          for term in ["details-button","collapse-chat","chat-dock","createClient","channel('whitespace-world'","channel(\"whitespace-world\"","presenceState","worldChannel =","worldChannel=","function initWorld","function bindUI","close-pc-app"]:
+            print("\\n=== "+term+" ===")
+            p=0
+            for _ in range(3):
+              p=h.find(term,p)
+              if p<0:break
+              print(h[max(0,p-500):p+900].replace("\\n"," "))
+              p+=len(term)
           PY
