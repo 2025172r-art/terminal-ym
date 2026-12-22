@@ -16,7 +16,8 @@
     clientId: "viewer-" + Math.random().toString(36).slice(2),
     theaterLeaderId: null,
     applyingRemote: false,
-    progressTimer: null
+    progressTimer: null,
+    pendingRemoteAction: null
   };
 
   const css = [
@@ -167,7 +168,13 @@
         },
         events: {
           onReady: function (event) {
-            if (autoplay) event.target.playVideo();
+            if (state.pendingRemoteAction) {
+              const pending = state.pendingRemoteAction;
+              state.pendingRemoteAction = null;
+              setTimeout(() => handleRemoteTheater(pending), 0);
+            } else if (autoplay) {
+              event.target.playVideo();
+            }
           },
           onStateChange: function (event) {
             onLocalPlayerState(event.data);
@@ -342,7 +349,10 @@
       state.currentVideoId = payload.videoId;
       setPlayerVideo(payload.videoId, false);
     }
-    if (!state.player) return;
+    if (!state.player) {
+      state.pendingRemoteAction = payload;
+      return;
+    }
     state.applyingRemote = true;
     try {
       if (payload.action === "play") {
@@ -376,6 +386,7 @@
       return;
     }
     await connectTheater();
+    await new Promise((resolve) => setTimeout(resolve, 700));
     state.theaterLeaderId = state.clientId;
     sendTheater("video", { videoId: state.currentVideoId });
     sendTheater("play", { videoId: state.currentVideoId, time: safeCurrentTime() });
