@@ -16,9 +16,9 @@ Render Static Site で公開するCLASSROOMオンラインワールドです。
 ## 配信ファイル
 
 - `public/index.html`: 起動ローダー
-- `public/classroom_payload.part-01.b64` 〜 `part-07.b64`: gzip圧縮された本体HTMLのBase64分割データ
+- `public/classroom_payload.part-01.b64` 〜 `part-08.b64`: gzip圧縮された本体HTMLのBase64分割データ
 
-起動ローダーが7ファイルを取得し、ブラウザーのDecompressionStream APIで復元して本体を表示します。古いブラウザーでDecompressionStreamが利用できない場合は、最新版ブラウザーを使用してください。
+起動ローダーが8ファイルを取得し、ブラウザーのDecompressionStream APIで復元して本体を表示します。古いブラウザーでDecompressionStreamが利用できない場合は、最新版ブラウザーを使用してください。
 
 ## Supabase SQL
 
