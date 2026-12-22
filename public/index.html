@@ -37,7 +37,7 @@
       progress.value=i+1;
     }
     status.textContent='ゲーム本体を展開しています…';
-    const binary=atob(parts.join('').replace(/\\s+/g,''));
+    const binary=atob(parts.join('').replace(/\s+/g,''));
     const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     const html=await new Response(stream).text();
