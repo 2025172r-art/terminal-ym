@@ -18,7 +18,7 @@ jobs:
           d=Path("public")
           b="".join((d/f"classroom_payload.part-{i:02d}.b64").read_text().strip() for i in range(1,10))
           h=gzip.decompress(base64.b64decode(b)).decode()
-          terms=["cinSeatMat","cinBackMat","function buildChair","chairMat","seatMat","buildTool==='chair'","case 'chair'","type==='chair'","type === 'chair'","addBox(g,1.48"]
+          terms=["cinSeatMat","cinBackMat","function buildChair","function createChair","function addBuildableParts","function buildSofa","buildChair(","createChair(","addBuildableParts(","chairMat","seatMat","buildTool==='chair'","case 'chair'","type==='chair'","type === 'chair'","addBox(g,1.48"]
           for term in terms:
             print("\\n===== "+term+" =====")
             for m in list(re.finditer(re.escape(term),h,re.I))[:8]:
