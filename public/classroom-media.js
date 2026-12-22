@@ -222,10 +222,22 @@
   }
 
   function interceptLegacySearchClick(event) {
-    const anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
-    if (!anchor) return false;
+    const target = event.target && event.target.closest
+      ? event.target.closest('a[href],button,[role="button"],[data-action]') : null;
+    if (!target || panel.contains(target)) return false;
+    const action = String(target.getAttribute("data-action") || "").trim().toLowerCase();
+    const label = String(target.getAttribute("aria-label") || target.getAttribute("title") || target.textContent || "").replace(/\s+/g," ").trim();
+    const isSearchButton = action === "open-search" || action === "google-search" || /^(検索|google検索|google search|search)$/i.test(label);
+    if (isSearchButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      openPanel("search");
+      return true;
+    }
+    if (target.tagName !== "A" || !target.href) return false;
     let url;
-    try { url = new URL(anchor.href, window.location.href); } catch (_) { return false; }
+    try { url = new URL(target.href, window.location.href); } catch (_) { return false; }
     if (/(^|\.)onlineproxy\.eu$/i.test(url.hostname)) {
       event.preventDefault();
       event.stopPropagation();
@@ -270,11 +282,11 @@
       ? event.target.closest('button,[role="button"],[data-action],a') : null;
     if (target && isChatLauncher(target)) {
       window.setTimeout(() => {
-        const candidates=chatPanelCandidates();
-        if (candidates.length) {
-          chatState.panel=null;
-          openChatPanel();
+        if (!chatState.panel || !chatState.panel.isConnected) {
+          const candidates=chatPanelCandidates();
+          if (candidates.length) chatState.panel=candidates[0];
         }
+        openChatPanel();
       }, 80);
       return;
     }
