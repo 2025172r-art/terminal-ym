@@ -1,0 +1,140 @@
+name: Apply CLASSROOM interaction and media updates
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/apply-classroom-updates.yml"
+permissions:
+  contents: write
+jobs:
+  patch-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch source and rebuild compressed payload
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64, gzip, re
+
+          root = Path("public")
+          parts = [root / f"classroom_payload.part-{i:02d}.b64" for i in range(1, 9)]
+          packed = "".join(p.read_text(encoding="ascii").strip() for p in parts)
+          html = gzip.decompress(base64.b64decode(packed)).decode("utf-8")
+
+          def once(old, new, label):
+              global html
+              count = html.count(old)
+              if count != 1:
+                  raise RuntimeError(f"{label}: expected one source match, got {count}")
+              html = html.replace(old, new, 1)
+
+          m = list(re.finditer(r'(</div>\s*<iframe id="pc-frame")', html))
+          if len(m) != 1:
+              raise RuntimeError(f"PC iframe insertion point count: {len(m)}")
+          html = html[:m[0].start()] + '<div id="pc-spectator-note" class="notice" style="display:none;margin:8px 12px 0"><strong>観戦表示</strong> · <span id="pc-spectator-name"></span> がこのPCを使用中です。同じゲームサーバー／ワールドに接続した場合に観戦できます。この画面では操作できません。</div>\n    ' + html[m[0].start():]
+
+          once("activeTerminalPC:null, buildables:new Map()", "activeTerminalPC:null, activeGameStation:null, pcSpectating:false, buildables:new Map()", "PC presence state")
+          once(
+              "avatar_y:Number(state.seatedAt?.avatarYOffset||state.jumpHeight||0),updated_at:new Date().toISOString()",
+              "avatar_y:Number(state.seatedAt?.avatarYOffset||state.jumpHeight||0),pc_station_id:state.activeGameStation?String(state.activeGameStation.id):null,pc_mode:state.pcSpectating?'spectator':(state.activeGameStation?'player':null),updated_at:new Date().toISOString()",
+              "PC presence metadata"
+          )
+
+          start = html.index("function launchComputer(station)")
+          end = html.index("// ---- Server-authorized, persistent world building ----", start)
+          new_block = r"""
+          function findOtherPCOccupant(station){
+            if(!state.worldChannel||!state.worldChannel.presenceState)return null;
+            const all=state.worldChannel.presenceState()||{};
+            return Object.values(all).flat().find(p=>p&&p.user_id!==state.user?.id&&p.pc_mode==='player'&&String(p.pc_station_id)===String(station.id))||null;
+          }
+          function launchComputer(station,spectator=false,occupant=null){
+            exitWorldPointerLock();state.activeGameStation=spectator?null:station;state.pcSpectating=Boolean(spectator);
+            $('pc-window-title').textContent='PC-'+String(station.id).padStart(2,'0')+' · '+(spectator?'観戦':'YMcfaft');
+            $('pc-spectator-note').style.display=spectator?'block':'none';
+            $('pc-spectator-name').textContent=spectator?(occupant?.display_name||occupant?.handle||'ほかのプレイヤー')+' のプレイを観戦中':' ';
+            const frame=$('pc-frame');frame.style.pointerEvents=spectator?'none':'auto';frame.src=REMOTE_GAME_URL;
+            $('pc-open-new').href=REMOTE_GAME_URL;$('pc-app-modal').classList.add('show');trackPresence(true);
+          }
+          function closePC(){
+            $('pc-frame').src='about:blank';$('pc-frame').style.pointerEvents='auto';$('pc-spectator-note').style.display='none';
+            $('pc-app-modal').classList.remove('show');state.activeGameStation=null;state.pcSpectating=false;trackPresence(true);
+          }
+          function raycastClick(ev){
+            if(state.buildMode){handleBuildModeClick(ev);return;}
+            if($('emergency-overlay').classList.contains('show'))return;if($('pc-app-modal').classList.contains('show'))return;
+            const rect=$('world').getBoundingClientRect();if(document.pointerLockElement===$('world'))state.pointer.set(0,0);else state.pointer.set((ev.clientX-rect.left)/rect.width*2-1,-((ev.clientY-rect.top)/rect.height)*2+1);state.raycaster.setFromCamera(state.pointer,state.camera);
+            const doorHits=state.raycaster.intersectObjects(state.doorMeshes.map(d=>d.leaf),false);if(doorHits.length){const door=state.doorMeshes.find(d=>d.leaf===doorHits[0].object);if(!door)return;if(!door.active){toast('ROOM '+String(door.index).padStart(2,'0')+' は準備中です。');return;}toggleDoor(door);return;}
+            if(state.room==='terminal'&&state.terminalPCs?.length){
+              const groups=state.terminalPCs.map(p=>p.group).filter(Boolean);const hits=state.raycaster.intersectObjects(groups,true);
+              if(hits.length){let node=hits[0].object,station=null;while(node&&!station){station=state.terminalPCs.find(p=>p.group===node)||null;node=node.parent;}if(station){openTerminalPc(station);return;}}
+            }
+            // Make every visible part of a chair/sofa/cinema seat clickable.
+            const seatGroups=[...new Set(state.seats.filter(x=>x.group?.visible).map(x=>x.group))];
+            const seatHits=state.raycaster.intersectObjects(seatGroups,true);
+            if(seatHits.length){
+              const hit=seatHits[0];let group=hit.object;while(group&&!seatGroups.includes(group))group=group.parent;
+              const seats=state.seats.filter(x=>x.group===group);
+              const seat=seats.sort((a,b)=>Math.hypot(a.x-hit.point.x,a.z-hit.point.z)-Math.hypot(b.x-hit.point.x,b.z-hit.point.z))[0];
+              if(seat){const owner=state.seatClaims.get(seat.id);if(owner&&owner!==state.user?.id){toast('この席は使用中です。');return;}setSeated(seat);return;}
+            }
+            if(state.room==='game1'){
+              const groups=state.stations.map(p=>p.group).filter(Boolean);const objects=state.stations.flatMap(p=>[p.screen,p.monitor].filter(Boolean));
+              const hits=state.raycaster.intersectObjects([...groups,...objects],true);
+              if(hits.length){let node=hits[0].object,station=null;while(node&&!station){station=state.stations.find(p=>p.group===node||p.screen===node||p.monitor===node)||null;node=node.parent;}if(station){const occupant=findOtherPCOccupant(station);launchComputer(station,Boolean(occupant),occupant);return;}}
+            }
+            if(state.seatedAt)standUp();
+          }
+          """
+          html = html[:start] + new_block + html[end:]
+
+          pat = r"function openTerminalWebsite\(kind\)\{[^}]*\}"
+          replacement = """function openTerminalWebsite(kind){
+            $('terminal-pc-choices').style.display='none';$('terminal-local-video').style.display='none';$('terminal-pc-frame').style.display='none';
+            $('terminal-pc-title').textContent=kind==='search'?'TERMINAL PC · WEB SEARCH':'TERMINAL PC · YOUTUBE SEARCH';$('terminal-pc-open-tab').style.display='none';
+            document.dispatchEvent(new CustomEvent(kind==='video'?'classroom:open-youtube-search':'classroom:open-search'));
+          }"""
+          html, n = re.subn(pat, lambda _: replacement, html, count=1)
+          if n != 1: raise RuntimeError("openTerminalWebsite replacement failed")
+
+          once("function showTerminalPcChooser(){", "function showTerminalPcChooser(){ document.dispatchEvent(new Event('classroom:close-media'));", "close media on chooser")
+          once("function closeTerminalPc(){", "function closeTerminalPc(){ document.dispatchEvent(new Event('classroom:close-media'));", "close media on terminal close")
+          html, n = re.subn(r'(#pc-fallback\{[^}]+\})', r'\1#pc-spectator-note{font-size:11px;line-height:1.5;flex:0 0 auto}', html, count=1)
+          if n != 1: raise RuntimeError("spectator CSS insertion failed")
+
+          out = base64.b64encode(gzip.compress(html.encode("utf-8"), compresslevel=9, mtime=0)).decode("ascii")
+          limits = [10000] + [8000] * 7
+          if len(out) > sum(limits):
+              raise RuntimeError(f"Payload too large for eight parts: {len(out)}")
+          offset = 0
+          for i, limit in enumerate(limits, 1):
+              chunk = out[offset:offset+limit]
+              offset += len(chunk)
+              (root / f"classroom_payload.part-{i:02d}.b64").write_text(chunk, encoding="ascii")
+
+          config = '''/* Public browser-side configuration. */
+          window.CLASSROOM_CONFIG = Object.freeze({
+            // Paste the current Apps Script Web App URL ending in /exec here.
+            GAS_YOUTUBE_SEARCH_URL: ""
+          });
+          '''
+          (root / "classroom-config.js").write_text(config, encoding="utf-8")
+
+          index_path = root / "index.html"
+          index = index_path.read_text(encoding="utf-8")
+          if "20261222-search-explicit-v5" not in index:
+              raise RuntimeError("Loader cache version not found")
+          index_path.write_text(index.replace("20261222-search-explicit-v5", "20261222-gas-youtube-v6"), encoding="utf-8")
+
+          Path(".github/workflows/apply-classroom-updates.yml").unlink()
+          print("Patched CLASSROOM HTML:", len(html), "bytes; compressed Base64:", len(out))
+          PY
+      - name: Commit and push rebuilt site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classroom_payload.part-*.b64 public/classroom-config.js public/index.html .github/workflows/apply-classroom-updates.yml
+          git commit -m "Update CLASSROOM chairs, PC access, and media search"
+          git push
