@@ -31,11 +31,8 @@ jobs:
 
           # Add a Minecraft-like, tiny black center aiming dot.
           once('<canvas id="world" aria-label="3Dオンラインワールド"></canvas>',
-               '<canvas id="world" aria-label="3Dオンラインワールド"></canvas>\n<div id="classroom-aim-dot" aria-hidden="true"></div>',
+               '<canvas id="world" aria-label="3Dオンラインワールド"></canvas>\n<style>#classroom-aim-dot{position:fixed;left:50%;top:50%;width:4px;height:4px;transform:translate(-50%,-50%);border-radius:50%;background:#101010;box-shadow:0 0 1px 1px #ffffffa0;pointer-events:none;z-index:30}</style>\n<div id="classroom-aim-dot" aria-hidden="true"></div>',
                "world canvas")
-          once('</head>',
-               '<style>#classroom-aim-dot{position:fixed;left:50%;top:50%;width:4px;height:4px;transform:translate(-50%,-50%);border-radius:50%;background:#101010;box-shadow:0 0 1px 1px #ffffffa0;pointer-events:none;z-index:30}</style>\n</head>',
-               "aim dot style")
 
           # Add a Chat launcher to the Details menu. The existing media controller
           # handles opening and the top-right X close button.
