@@ -1,96 +1,85 @@
-# ２年B組（2026年度） - Classroom
+# CLASSROOM セットアップガイド（Render / Google検索 / YouTube）
 
-Google Classroom風のタイトルを持つ、単一HTMLの3Dオンラインワールドです。GitHubへ置き、RenderのStatic Siteとして公開します。
+## 1. Render
 
-## リポジトリ構成
+サービスはStatic Siteです。
 
-```text
-CLASSROOM_2B_2026_Render/
-├── public/
-│   └── index.html
-├── supabase/
-│   ├── CLASSROOM_ADMIN_SETUP.sql
-│   ├── classroom_world_object_surfaces.sql
-│   └── classroom_build_overlap_guard.sql
-├── .gitignore
-└── README.md
+- Repository: `2025172r-art/terminal-ym`
+- Branch: `main`
+- Root Directory: 空欄
+- Build Command: `echo "No build step required"`
+- Publish Directory: `public`
+- Auto-Deploy: On Commit
+
+公開URL: `https://terminal-ym.onrender.com`
+
+## 2. Google Programmable Search Engine
+
+1. [Programmable Search Engine](https://programmablesearchengine.google.com/) を開きます。
+2. 新しい検索エンジンを作成します。
+3. ウェブ全体を検索対象にする設定を選べる場合は必要に応じて有効にします。
+4. 検索エンジンID（cx）をコピーします。
+5. GitHubの `public/classroom-config.js` を開き、`GOOGLE_CSE_CX` に貼り付けます。
+
+例:
+
+```js
+GOOGLE_CSE_CX: "YOUR_CSE_ID"
 ```
 
-Renderが配信するのは `public/` の中だけです。Supabase用SQLは `supabase/` に置き、公開ディレクトリには含めません。
+検索エンジンIDは秘密情報ではありません。
 
-## GitHubへアップロード
+## 3. YouTube Data API v3
 
-1. GitHubで新しいリポジトリを作成します。チャットやメールアドレスを扱うため、**Private**を推奨します。
-2. このZIPをダウンロードして解凍します。
-3. 解凍した `CLASSROOM_2B_2026_Render` の中にある `public`、`supabase`、`.gitignore`、`README.md` を、GitHubリポジトリのルートへアップロードします。GitHubの **Add file → Upload files** からファイルまたはフォルダーをドラッグ＆ドロップできます。
-4. `public/index.html` というパスになっていることを確認し、`main` ブランチへCommitします。
+1. [Google Cloud Console](https://console.cloud.google.com/) でプロジェクトを選択または作成します。
+2. [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) を有効にします。
+3. APIとサービス → 認証情報 → 認証情報を作成 → APIキー、の順でAPIキーを作ります。
+4. APIキーのアプリケーション制限を「ウェブサイト」にします。
+5. HTTPリファラーに `https://terminal-ym.onrender.com/*` を登録します。
+6. API制限を「キーを制限」にして、YouTube Data API v3だけを許可します。
+7. GitHubの `public/classroom-config.js` の `YOUTUBE_API_KEY` に貼り付けます。
 
-## Renderで公開
+例:
 
-1. Render Dashboardを開き、**New + → Static Site** を選択します。
-2. GitHubアカウントを接続し、今作成したリポジトリを選択します。
-3. 次の値を設定します。
+```js
+YOUTUBE_API_KEY: "YOUR_RESTRICTED_API_KEY"
+```
 
-| Render項目 | 設定値 |
-|---|---|
-| Name | `classroom-2b-2026` など任意 |
-| Branch | `main` |
-| Root Directory | 空欄（リポジトリのルート） |
-| Build Command | `echo "No build step required"` |
-| Publish Directory | `public` |
-| Auto-Deploy | On Commit / Yes |
+このキーはブラウザーで利用するため、利用者から確認できます。リファラー制限とAPI制限を必ず設定してください。Service Role Key、パスワード、秘密鍵は絶対に貼り付けないでください。
 
-4. **Create Static Site** を押してDeployします。成功すると `https://<service-name>.onrender.com` のURLが発行されます。
-5. `main` ブランチへCommitを追加すると、Renderが自動で再Deployします。
+### 検索・再生の仕様
 
-このプロジェクトはHTML/CSS/JavaScriptをそのまま配信するため、Node.jsのWeb ServiceやStart Commandは不要です。
+- Data API v3 `search.list` で動画を検索します。
+- `safeSearch=strict` を指定します。
+- `videoEmbeddable=true` と `videoSyndicated=true` で埋め込み可能な動画に絞ります。
+- 実際の再生にはYouTube公式IFrame Player APIを使います。
+- 投稿者が埋め込みを無効にした動画、年齢・地域制限などがある動画は再生できない場合があります。これらの制限は回避しません。
+- YouTube Data APIには日次クォータがあります。検索を大量に繰り返さないでください。
 
-## Supabase Authの設定
+## 4. Supabaseと映画館同期
 
-このアプリは、メールアドレスへ届く確認リンク（Magic Link）で登録します。公開後、Renderから発行された実際のURLを使って次を設定します。
+設定ファイルには既存プロジェクトのURLとPublishable Keyを設定済みです。
 
-1. Supabase Dashboard → **Authentication → URL Configuration** を開きます。
-2. **Site URL** を `https://<service-name>.onrender.com` に設定します。
-3. **Redirect URLs** に次を追加します。
-   - `https://<service-name>.onrender.com/`
-   - `https://<service-name>.onrender.com/**`
-4. **Authentication → Sign In / Providers → Email** でEmailログインとメール確認を有効にします。
-5. ブラウザーで登録したときは、確認メールのリンクを同じブラウザープロファイルで開いてください。
+映画館同期はSupabase Realtimeの公開ブロードキャストを使用し、次の情報のみ共有します。
 
-許可リストにRender URLを入れないと、確認後にアプリへ戻れないことがあります。
+- YouTube動画ID
+- 再生・一時停止
+- 再生位置
 
-## データベースと管理者設定
+チャット、メールアドレス、プロフィールなどの個人情報は送信しません。公開チャンネルのため、ログイン認可の仕組みではありません。動画再生状態以外の情報は送らないでください。同期はリアルタイムのみで、履歴の永続保存ではありません。
 
-この会話で接続したSupabaseプロジェクトには、アプリのテーブル、RLS、Realtime、Storage、家具の `placement_surface` / `support_object_key` カラム、およびサーバー側の重なり防止トリガーを適用済みです。同じプロジェクトを使う場合、`classroom_world_object_surfaces.sql` と `classroom_build_overlap_guard.sql` を再実行する必要はありません。
+## 5. 変更の公開
 
-別のSupabaseプロジェクトを新規に使う場合は、この2つのSQLだけではアプリ全体の初期スキーマを作れません。先にアプリ本体のテーブル・RLS・Realtime・Storageのセットアップが必要です。その後 `classroom_world_object_surfaces.sql`、続いて `classroom_build_overlap_guard.sql` をSQL Editorで実行してください。
+1. GitHubで `public/classroom-config.js` を編集します。
+2. Commit changesを実行します。
+3. Renderが自動デプロイするのを待ちます。
+4. `https://terminal-ym.onrender.com` を再読み込みします。
+5. 左下の「メディア」を開き、Google検索と動画検索をテストします。
 
-管理者アカウントを建築モードで使う場合：
+## 6. トラブルシューティング
 
-1. アプリで自分のメールアドレスを使って初回登録を完了します。
-2. Supabase Dashboard → **SQL Editor** で `supabase/CLASSROOM_ADMIN_SETUP.sql` を開きます。
-3. `ADMIN_EMAIL@example.com` を自分が管理するアカウントのメールアドレスへ置き換えて実行します。
-4. アプリに戻って再読み込みし、管理者権限が反映されたことを確認します。
-
-このSQLは実行したメールアカウントへ管理者権限を付与します。信頼できる管理者のアドレス以外を指定しないでください。
-
-## 建築モード
-
-- 回転はスライダー（0.1度刻み）と数値入力（小数点以下4桁まで）で0〜359.999度を指定できます。90度刻みではありません。
-- 床をクリックすると `placement_surface = 'floor'` で保存します。
-- 机の天板をクリックすると `placement_surface = 'desk'` と、その机の `support_object_key` を保存します。
-- 椅子・ソファー・机は床専用です。PC・テレビ・植物・置物は机上にも置けます。
-- 配置、移動、回転、拡大縮小時に回転を考慮した矩形（OBB/SAT）衝突判定を行い、重なっている場合は保存しません。設置面は床またはクリックした机の天板として保存し、机の上の物は同じ机の上だけで重なり判定します。固定設備は3D境界箱で追加判定し、Supabaseにも同じ床面・同じ机上の重なりと天板範囲を確認するトリガーを設け、同時保存もロックで直列化します。
-- 机の上に物がある間は、机の移動・回転・サイズ変更・削除をできません。先に机上の物を移動または削除してください。
-- 家具配置はSupabaseへ保存され、他の参加者へRealtimeで同期します。
-
-## セキュリティとプライバシー
-
-- `public/index.html` に含まれるSupabase Publishable Keyはブラウザー用です。これは `service_role` / Secret Keyではありません。
-- **Supabase Service Role Key、Secret Key、メールパスワードをHTMLやGitHubへ絶対に置かないでください。**
-- メールアドレス、プロフィール、チャットを扱います。学校・保護者など必要な管理者の承認と、参加者への説明を確認してから公開してください。
-- 端末ひも付けはブラウザープロファイル単位です。ブラウザーデータやサイトデータを消すと、管理者による端末ひも付けの解除・再登録が必要になる場合があります。物理端末を暗号学的に識別する仕組みではありません。
-
-## 検査状況
-
-JavaScript構文、HTML ID重複、直接参照するDOM IDの存在を静的検査済みです。Chromiumでの3D実機操作、複数端末同時編集、メール確認フローの実機テストは未実施です。公開前にテスト用アカウントで確認してください。
+- Google検索に設定案内が出る: `GOOGLE_CSE_CX` が未設定か、IDが誤っています。
+- YouTube APIキーエラー: YouTube Data API v3が有効か、HTTPリファラーとAPI制限を確認します。
+- quotaExceeded: Google Cloud Consoleでクォータを確認します。
+- 動画が再生されない: その動画の埋め込み許可・年齢・地域・投稿者設定などを確認し、別の埋め込み可能な動画を選びます。
+- 映画館で同期されない: ログインセッション、Supabase Realtimeへの接続、ブラウザーのネットワーク制限を確認します。音声の自動再生はブラウザーが制限することがあるため、各端末で一度再生操作が必要な場合があります。
