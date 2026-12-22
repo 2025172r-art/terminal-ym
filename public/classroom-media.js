@@ -154,6 +154,7 @@
 
   function openYoutubeSearch() {
     if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+    stopWebViewer();
     state.mode = "youtube";
     panel.querySelector(".cgs-title").textContent = "CLASSROOM ／ YOUTUBE SEARCH";
     panel.setAttribute("aria-label", "YouTube動画検索");
@@ -557,8 +558,8 @@
   }
 
   function isSearchEngineUrl(url) {
-    const host = String(url && url.hostname || "").toLowerCase().replace(/^www\\./, "");
-    return /(^|\\.)google\\.[a-z.]+$/.test(host) || host === "bing.com" || host.endsWith(".bing.com") ||
+    const host = String(url && url.hostname || "").toLowerCase().replace(/^www\./, "");
+    return /(^|\.)google\.[a-z.]+$/.test(host) || host === "bing.com" || host.endsWith(".bing.com") ||
       host === "duckduckgo.com" || host.endsWith(".duckduckgo.com") ||
       host === "search.yahoo.com" || host === "search.brave.com" || host === "yandex.com" || host.endsWith(".yandex.com");
   }
