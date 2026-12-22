@@ -410,6 +410,20 @@
 
   document.addEventListener("classroom:open-search", () => openPanel("search"));
   document.addEventListener("classroom:open-videos", () => openPanel("video"));
+  document.addEventListener("click", (event) => {
+    const target = event.target && event.target.closest ? event.target.closest('button,[role="button"],[data-action]') : null;
+    if (!target) return;
+    const label = String(target.getAttribute("data-action") || target.getAttribute("aria-label") || target.textContent || "").replace(/\\s+/g, " ").trim();
+    if (/^(検索|Google検索|Search)$/i.test(label)) {
+      event.preventDefault();
+      event.stopPropagation();
+      openPanel("search");
+    } else if (/^(動画|動画サイト|YouTube|Video)$/i.test(label)) {
+      event.preventDefault();
+      event.stopPropagation();
+      openPanel("video");
+    }
+  }, true);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && panel.classList.contains("open")) closePanel();
   });
