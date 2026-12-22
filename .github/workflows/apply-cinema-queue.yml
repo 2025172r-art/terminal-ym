@@ -388,7 +388,14 @@ jobs:
           once(old_state_listener,new_state_listener,"cinema queue realtime subscriptions")
 
           # Load current position and the whole active list on every client on join.
-          once("await loadWorldDoorState();await loadCinemaState();", "await loadWorldDoorState();await loadCinemaQueue();await loadCinemaState();", "initial cinema queue load")
+          sub_start = html.index("function subscribeWorld(){")
+          sub_end = html.index("async function applyRemoteBuildObject", sub_start)
+          sub_block = html[sub_start:sub_end]
+          old_load = "await loadWorldDoorState();await loadCinemaState();"
+          if sub_block.count(old_load) != 1:
+              raise RuntimeError(f"subscribeWorld initial cinema load match count: {sub_block.count(old_load)}")
+          sub_block = sub_block.replace(old_load, "await loadWorldDoorState();await loadCinemaQueue();await loadCinemaState();", 1)
+          html = html[:sub_start] + sub_block + html[sub_end:]
 
           # Remove old temporary inspection workflows and this one-shot workflow.
           for p in [
