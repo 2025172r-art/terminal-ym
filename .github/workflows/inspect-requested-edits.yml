@@ -8,31 +8,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source sections
+      - name: Extract relevant source
         run: |
           python - <<'PY'
-          import base64,gzip,re
+          import base64,gzip
           from pathlib import Path
           src=gzip.decompress(base64.b64decode(''.join(Path(f'public/classroom_payload.part-{i:02d}.b64').read_text().strip() for i in range(1,10)))).decode('utf-8','replace')
-          print('SOURCE_LENGTH',len(src))
-          terms=[
-           'function registerSeat','function setSeated','function standUp','function updateMovement','function onKeyDown','function onKeyUp','function animate','function verifyAdminForPrivilegedMode','async function enableDeveloperMode','function createWorld','function isInsideRoom1','addRoomShell(world','WORKSPACE // 01','room1PlantIndex'
-          ]
+          terms=['function registerSeat','function setSeated','function standUp','function updateMovement','function onKeyDown','function onKeyUp','function animate','function verifyAdminForPrivilegedMode','async function enableDeveloperMode','function createWorld','function isInsideRoom1','addRoomShell(','WORKSPACE // 01','room1PlantIndex']
           for term in terms:
-            positions=[]; start=0
+            print('\\n##',term)
+            start=0; count=0
             while True:
               i=src.find(term,start)
-              if i<0: break
-              positions.append(i); start=i+len(term)
-            print('\\n##',term,'count',len(positions))
-            for i in positions[:3]:
-              a=max(0,i-350); b=min(len(src),i+3200)
+              if i<0 or count>=3: break
               print('--- offset',i,'---')
-              print(src[a:b])
-          print('\\n## all addRoomShell calls')
-          for m in re.finditer(r'addRoomShell\\(world[^;]{0,220}',src):
-            print(m.group(0))
-          print('\\n## game1 construction contexts')
-          for m in list(re.finditer('game1',src,re.I))[-15:]:
-            i=m.start(); print('---',i,'---'); print(src[max(0,i-480):min(len(src),i+1150)])
+              print(src[max(0,i-320):min(len(src),i+2200)])
+              start=i+len(term);count+=1
+          print('\\n## room1 area around all game1 occurrences')
+          start=0; count=0
+          while True:
+            i=src.find("'game1'",start)
+            if i<0 or count>=12: break
+            print('--- offset',i,'---')
+            print(src[max(0,i-650):min(len(src),i+1100)])
+            start=i+6;count+=1
           PY
