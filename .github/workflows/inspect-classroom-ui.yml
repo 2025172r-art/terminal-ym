@@ -1,0 +1,22 @@
+name: Inspect CLASSROOM PC and UI markup
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-classroom-ui.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64,gzip
+          d=Path("public"); b="".join((d/f"classroom_payload.part-{i:02d}.b64").read_text().strip() for i in range(1,9)); h=gzip.decompress(base64.b64decode(b)).decode()
+          for n in ['<div id="pc-app-modal">','<div id="profile-menu"','function subscribeWorld(){','function launchComputer(station','function closePC()','function renderLoop','function animate','id="world"']:
+              i=h.find(n)
+              if i>=0: print("\\n===== "+n+" =====\\n"+h[i:i+3800])
+          PY
