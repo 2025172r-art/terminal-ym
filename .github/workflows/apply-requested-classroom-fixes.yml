@@ -1,0 +1,151 @@
+name: Apply requested CLASSROOM improvements
+on:
+  push:
+    paths:
+      - ".github/workflows/apply-requested-classroom-fixes.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch classroom source and validate
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64, gzip, glob, re
+          from pathlib import Path
+          paths = [Path(f"public/classroom_payload.part-{i:02d}.b64") for i in range(1,10)]
+          packed = "".join(p.read_text(encoding="utf-8").strip() for p in paths)
+          html = gzip.decompress(base64.b64decode(packed)).decode("utf-8")
+          def replace_once(old, new, label):
+              global html
+              n = html.count(old)
+              if n != 1:
+                  raise SystemExit(f"{label}: expected one anchor, found {n}")
+              html = html.replace(old, new, 1)
+              print("PATCHED", label)
+          # Expand Room 01 (YMcraft) while keeping its doorway connected to the terminal.
+          replace_once("addRoomShell(world,-18,-28,16,24,6,true,false);",
+                       "addRoomShell(world,-18,-35,32,38,6,true,false);",
+                       "expand Room 01 shell")
+          replace_once("function isInsideRoom1(x,z){return x>-25.4&&x<-10.5&&z<-16&&z>-39.7;}",
+                       "function isInsideRoom1(x,z){return x>-33.7&&x<-2.3&&z<-16&&z>-53.7;}",
+                       "expand Room 01 movement bounds")
+          replace_once("function roomForPosition(x,z){if(z<-16&&x>-25.5&&x<-10.4)return 'game1';if(z>=16&&z<65)return 'cinema';return 'terminal';}",
+                       "function roomForPosition(x,z){if(z<-16&&z>-54.2&&x>-34.2&&x<-1.8)return 'game1';if(z>=16&&z<65)return 'cinema';return 'terminal';}",
+                       "expand Room 01 buildable registry bounds")
+          # Remove the decorative back cabinet / lounge sofa / two spare chairs;
+          # six existing YMcraft PC workstations remain as six of the 30 seats.
+          a = html.find("  const pcCabinet=mat(")
+          b = html.find("  addTextSign(world,'WORKSPACE // 01'", a)
+          if a < 0 or b < 0 or b <= a:
+              raise SystemExit("Room 01 back lounge block not found")
+          html = html[:a] + html[b:]
+          # Add 24 desk-and-chair places (6 columns × 4 rows), for 30 seats total
+          # when combined with the six existing interactive PC stations.
+          anchor = "  addTextSign(world,'WORKSPACE // 01'"
+          desks = """  // 24 additional student desk/chair places + the six interactive PC seats = 30 Room 01 seats.
+            const room1DeskMat=mat(0x967453,.62,.12),room1LegMat=mat(0x737d83,.44,.42);
+            const room1SeatColumns=[-30,-25,-20,-15,-10,-5],room1SeatRows=[-38,-42,-46,-50];
+            let room1ExtraSeatIndex=0;
+            for(const z of room1SeatRows)for(const x of room1SeatColumns){
+              const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);world.add(deskGroup);
+              const top=addBox(deskGroup,2.6,.14,1.15,0,.96,0,room1DeskMat);top.userData.placementSurface='desk';
+              for(const sx of [-1,1])for(const sz of [-.43,.43])addBox(deskGroup,.1,.9,.1,sx,.44,sz,room1LegMat);
+              const placeId=String(++room1ExtraSeatIndex).padStart(2,'0');
+              registerBuildable(deskGroup,'builtin:desk:game1:extra-'+placeId,'desk','game1');
+              deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[2.72,1.25];
+              const chair=buildChair(world,x,z+1.65,Math.PI);registerChair(chair,'room1-extra-chair-'+placeId);
+            }
+          """
+          replace_once(anchor, desks + anchor, "add 24 additional Room 01 places")
+          replace_once("addTextSign(world,'YMcfaft',-18,5.25,-39.85,0,3.2,.55,'#f2e6d2','#24585d');",
+                       "addTextSign(world,'YMcfaft',-18,5.25,-53.82,0,3.2,.55,'#f2e6d2','#24585d');",
+                       "move YMcraft sign to expanded back wall")
+          replace_once("[[-24.7,-37.2],[-11.3,-37.2]]",
+                       "[[-32.2,-19.2],[-3.8,-19.2]]",
+                       "move Room 01 plants to front corners")
+          # Seated A/D turning: the key handler already records A/D; apply a continuous
+          # 2.2 rad/s yaw while seated and use that yaw for the avatar and stand-up.
+          replace_once("if(!state.seatedAt)return;const old=state.seatedAt,yaw=old.yaw;",
+                       "if(!state.seatedAt)return;const old=state.seatedAt,yaw=state.yaw;",
+                       "preserve seated rotation when standing")
+          replace_once("function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-(animate.last||now))/1000);animate.last=now;if(!state.emergencyVisible){updateMovement(dt);updateJump(dt);}state.camera.rotation.order='YXZ';",
+                       "function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-(animate.last||now))/1000);animate.last=now;if(!state.emergencyVisible){updateMovement(dt);updateJump(dt);if(state.seatedAt){const turn=(state.keys.has('d')?1:0)-(state.keys.has('a')?1:0);if(turn)state.yaw+=turn*2.2*dt;}}if(now-(state.lastPositionSaveAt||0)>800){state.lastPositionSaveAt=now;saveLastPosition();}state.camera.rotation.order='YXZ';",
+                       "smooth seated A/D rotation and periodic position save")
+          replace_once("state.playerAvatar.rotation.y=state.seatedAt.yaw;",
+                       "state.playerAvatar.rotation.y=state.yaw;",
+                       "rotate seated avatar with camera")
+          # Remember last location on this browser/device, including when the page closes.
+          save_helper = """function saveLastPosition(){
+            if(!state.camera)return;
+            const p=state.camera.position;
+            try{localStorage.setItem('classroom-last-position-v1',JSON.stringify({
+              x:Number(p.x.toFixed(3)),z:Number(p.z.toFixed(3)),yaw:Number(state.yaw.toFixed(4)),
+              pitch:Number(state.pitch.toFixed(4)),savedAt:Date.now()
+            }));}catch(error){console.warn('last position save unavailable',error);}
+          }
+          """
+          replace_once("function animate(now){",
+                       save_helper + "function animate(now){",
+                       "add local position save helper")
+          camera_old = "  const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);camera.position.set(0,1.68,6.5);state.camera=camera;"
+          camera_new = """  const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);camera.position.set(0,1.68,6.5);state.camera=camera;
+            try{
+              const saved=JSON.parse(localStorage.getItem('classroom-last-position-v1')||'null');
+              if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.z)&&
+                (isInsideRoom1(saved.x,saved.z)||isInsideTerminal(saved.x,saved.z)||isInsideCinema(saved.x,saved.z))){
+                camera.position.set(saved.x,1.68,saved.z);
+                state.yaw=Number.isFinite(saved.yaw)?saved.yaw:0;
+                state.pitch=Number.isFinite(saved.pitch)?Math.max(-1.15,Math.min(1.15,saved.pitch)):0;
+              }
+            }catch(error){console.warn('last position restore unavailable',error);}
+            state.room=isInsideRoom1(camera.position.x,camera.position.z)?'game1':isInsideCinema(camera.position.x,camera.position.z)?'cinema':'terminal';
+            $('cinema-hud').classList.toggle('show',state.room==='cinema');"""
+          replace_once(camera_old,camera_new,"restore previous position on re-entry")
+          replace_once("addEventListener('blur',clearKeys);",
+                       "addEventListener('blur',clearKeys);addEventListener('pagehide',saveLastPosition);addEventListener('beforeunload',saveLastPosition);",
+                       "save position when leaving page")
+          # Cache-bust the loader so clients receive the new media and game files.
+          index_path=Path("public/index.html")
+          index=index_path.read_text(encoding="utf-8")
+          if "20261222-inapp-video-chair-fabric-v11" not in index:
+              raise SystemExit("Expected cache token v11 was not found in public/index.html")
+          index=index.replace("20261222-inapp-video-chair-fabric-v11","20261223-classroom-media-room1-30-seats-v12")
+          index_path.write_text(index,encoding="utf-8")
+          # Verify the final room source has the intended 30 place registrations.
+          assert "room1-extra-chair-" in html
+          assert "room1SeatRows=[-38,-42,-46,-50]" in html
+          # Repack to the loader's fixed nine-part layout.
+          encoded=base64.b64encode(gzip.compress(html.encode("utf-8"),compresslevel=9,mtime=0)).decode("ascii")
+          sizes=[10000]+[8000]*8
+          if len(encoded)>sum(sizes):
+              raise SystemExit(f"Compressed payload too large for nine files: {len(encoded)} chars")
+          pos=0
+          for path,size in zip(paths,sizes):
+              path.write_text(encoded[pos:pos+size],encoding="utf-8")
+              pos+=size
+          if pos<len(encoded):
+              raise SystemExit("Payload split overflow")
+          # Check every non-empty inline script parses before committing.
+          import subprocess
+          scripts=re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>",html,re.I|re.S)
+          checked=0
+          for n,script in enumerate(scripts):
+              if not script.strip(): continue
+              temp=Path(f"/tmp/classroom-inline-{n}.js")
+              temp.write_text(script,encoding="utf-8")
+              subprocess.run(["node","--check",str(temp)],check=True)
+              checked+=1
+          print("PATCH_OK html_bytes",len(html),"encoded_chars",len(encoded),"inline_scripts_checked",checked)
+          print("ROOM1 bounds: x -33.7..-2.3; z -53.7..-16; seats: 6 existing PC + 24 new desk/chair = 30")
+          PY
+      - name: Commit and push patched payload
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classroom_payload.part-*.b64 public/index.html
+          git commit -m "Expand YMcraft room and improve classroom movement"
+          git push
