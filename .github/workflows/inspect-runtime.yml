@@ -1,0 +1,29 @@
+name: Inspect classroom runtime source
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-runtime.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and inspect bundled HTML
+        run: |
+          python - <<'PY'
+          import base64,gzip,re
+          from pathlib import Path
+          data=''.join(Path(f'public/classroom_payload.part-{i:02d}.b64').read_text().strip() for i in range(1,10))
+          html=gzip.decompress(base64.b64decode(data)).decode('utf-8','replace')
+          print('HTML_LENGTH',len(html))
+          pats=['buildChair','YMcraft','YM Craft','room1','room-1','seat','localStorage','spawn','developer','devMode','keydown']
+          for pat in pats:
+              matches=list(re.finditer(re.escape(pat),html,re.I))
+              print('\\n###',pat,'matches',len(matches))
+              for m in matches[:4]:
+                  a=max(0,m.start()-500); b=min(len(html),m.end()+900)
+                  print(html[a:b].replace('\\n',' ')[:1450])
+          PY
