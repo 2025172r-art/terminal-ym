@@ -28,7 +28,7 @@
   const error=document.getElementById('error');
   try{
     if(!('DecompressionStream' in window)) throw new Error('このブラウザーはgzip復元に対応していません。最新版のChrome、Edge、Firefox、Safariをご利用ください。');
-    const paths=Array.from({length:7},(_,i)=>'./classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+    const paths=Array.from({length:8},(_,i)=>'./classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
     const parts=[];
     for(let i=0;i<paths.length;i++){
       const response=await fetch(paths[i],{cache:'force-cache'});
