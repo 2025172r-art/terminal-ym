@@ -1,4 +1,4 @@
-name: Inspect classroom build controls
+name: Inspect classroom build implementation
 on:
   push:
     paths:
@@ -8,26 +8,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode and inspect build mode
+      - name: Decode and print exact implementation sections
         run: |
           python - <<'PY'
-          import base64,gzip,glob,re
+          import base64,gzip,glob
           paths=sorted(glob.glob('public/classroom_payload.part-*.b64'))
           html=gzip.decompress(base64.b64decode(''.join(open(p).read().strip() for p in paths))).decode()
-          print('HTML_BYTES',len(html),'PARTS',len(paths))
-          patterns=[
-            'buildMode','build mode','建築モード','建築','配置モード','placement',
-            'buildable','deleteMode','delete','削除','remove','transform',
-            'pointerLock','requestPointerLock','exitPointerLock','raycaster',
-            'selectedBuild','selectedItem','drag','mousemove','pointermove',
-            'mousemove','mousedown','mouseup','keydown','addBox','buildChair',
-            'YMcraft','YMcfaft','isInsideRoom1','addRoomShell'
-          ]
-          for pat in patterns:
-            hits=list(re.finditer(re.escape(pat),html,re.I))
-            print('\\n===',pat,'HITS',len(hits),'===')
-            for m in hits[:6]:
-              a=max(0,m.start()-450); b=min(len(html),m.end()+850)
-              print('--- offset',m.start(),'---')
-              print(html[a:b].replace('\\n',' ')[:1500])
+          def section(label,start,end=None,limit=9000):
+              a=html.find(start)
+              if a<0:
+                  print('\\n###',label,'START_NOT_FOUND',start);return
+              b=html.find(end,a+len(start)) if end else min(len(html),a+limit)
+              if b<0 or b-a>limit:b=min(len(html),a+limit)
+              print('\\n###',label,'RANGE',a,b,'\\n'+html[a:b])
+          section('BUILD PANEL','<div id="build-mode-panel"','<div id="emergency-overlay"',6000)
+          section('BUILD ENTRY AND SURFACE','async function enterBuildMode()','async function persistBuildable(',9000)
+          section('BUILD CLICK','async function handleBuildModeClick(','async function deleteSelectedBuildable(',9000)
+          section('BUILD DELETE AND ROTATION','async function deleteSelectedBuildable(','function updateBuildPanel(',5000)
+          section('BUILD PANEL LOGIC','function updateBuildPanel(','async function verifyAdminForPrivilegedMode(',3500)
+          section('POINTER INPUT','function onPointerDown(','function setupInput(',4500)
+          section('ANIMATION LOOP','function animate(','function onResize(',3500)
+          section('ROOM DOOR BUILDERS','function buildDoor(','function buildWorld(',6000)
+          section('ROOM SHELL','function addRoomShell(','function buildDoor(',3000)
+          section('GAME1 BUILD','addRoomShell(world,-18,-35','// Cinema doorway',5000)
           PY
