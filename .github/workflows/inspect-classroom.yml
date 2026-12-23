@@ -1,4 +1,4 @@
-name: Inspect classroom source
+name: Inspect classroom build controls
 on:
   push:
     paths:
@@ -8,24 +8,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode and inspect
+      - name: Decode and inspect build mode
         run: |
           python - <<'PY'
-          import base64, gzip, glob, re
+          import base64,gzip,glob,re
           paths=sorted(glob.glob('public/classroom_payload.part-*.b64'))
-          packed=''.join(open(p,encoding='utf-8').read().strip() for p in paths)
-          html=gzip.decompress(base64.b64decode(packed)).decode('utf-8')
+          html=gzip.decompress(base64.b64decode(''.join(open(p).read().strip() for p in paths))).decode()
           print('HTML_BYTES',len(html),'PARTS',len(paths))
           patterns=[
-            r'YMcraft',r'buildChair',r'function\\s+update',r'keydown',
-            r'localStorage',r'spawn',r'position',r'chair',r'camera',
-            r'room1',r'room\\s*1',r'30'
+            'buildMode','build mode','建築モード','建築','配置モード','placement',
+            'buildable','deleteMode','delete','削除','remove','transform',
+            'pointerLock','requestPointerLock','exitPointerLock','raycaster',
+            'selectedBuild','selectedItem','drag','mousemove','pointermove',
+            'mousemove','mousedown','mouseup','keydown','addBox','buildChair',
+            'YMcraft','YMcfaft','isInsideRoom1','addRoomShell'
           ]
           for pat in patterns:
-            hits=list(re.finditer(pat,html,re.I))
+            hits=list(re.finditer(re.escape(pat),html,re.I))
             print('\\n===',pat,'HITS',len(hits),'===')
-            for m in hits[:8]:
-              a=max(0,m.start()-650); b=min(len(html),m.end()+1100)
+            for m in hits[:6]:
+              a=max(0,m.start()-450); b=min(len(html),m.end()+850)
               print('--- offset',m.start(),'---')
-              print(html[a:b].replace('\\n',' ')[:1900])
+              print(html[a:b].replace('\\n',' ')[:1500])
           PY
