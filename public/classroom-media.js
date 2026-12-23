@@ -268,12 +268,12 @@
   function extractYoutubeVideoId(value) {
     try {
       const url = new URL(String(value || ""), window.location.href);
-      const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
       if (host === "youtu.be") return (url.pathname.split("/").filter(Boolean)[0] || "").slice(0, 11);
       if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
         const queryId = url.searchParams.get("v");
         if (queryId) return queryId.slice(0, 11);
-        const match = url.pathname.match(/^\\/(?:embed|shorts|live|v)\\/([A-Za-z0-9_-]{11})(?:[/?#]|$)/);
+        const match = url.pathname.match(/^\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]{11})(?:[/?#]|$)/);
         if (match) return match[1];
       }
     } catch (_) {}
