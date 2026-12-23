@@ -1,4 +1,4 @@
-name: Inspect classroom UI wiring
+name: Inspect build button event handlers
 on:
   push:
     paths:
@@ -8,23 +8,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print control wiring
+      - name: Locate build event handlers
         run: |
           python - <<'PY'
           import base64,gzip,glob,re
           paths=sorted(glob.glob('public/classroom_payload.part-*.b64'))
           html=gzip.decompress(base64.b64decode(''.join(open(p).read().strip() for p in paths))).decode()
-          def show(label,start,end=None,lim=5000):
-              a=html.find(start)
-              if a<0: print('\\n###',label,'NOT_FOUND');return
-              b=html.find(end,a+len(start)) if end else min(len(html),a+lim)
-              if b<0 or b-a>lim:b=min(len(html),a+lim)
-              print('\\n###',label,'\\n'+html[a:b])
-          show('KEYDOWN','function onKeyDown(','function onKeyUp(',2600)
-          show('BUTTON WIRES',"$('menu-build-mode')","function onResize(",6000)
-          show('BUILD UI CSS','#build-mode-panel','#emergency-overlay',4500)
-          for pat in ['crosshair','reticle','aim-dot','center-dot','cursor-dot','world-pointer-locked']:
-              hits=list(re.finditer(re.escape(pat),html,re.I))
-              print('\\n### FIND',pat,'COUNT',len(hits))
-              for m in hits[:8]: print(html[max(0,m.start()-140):min(len(html),m.end()+220)].replace('\\n',' '))
+          ids=['build-exit','build-delete-tool','build-select-tool','build-grow-tool','build-shrink-tool','build-rotation-range','menu-build-mode']
+          for term in ids:
+              hits=[m.start() for m in re.finditer(re.escape(term),html)]
+              print('\\n###',term,'COUNT',len(hits))
+              for i in hits:
+                  print('---',i,'---\\n',html[max(0,i-320):min(len(html),i+650)])
           PY
