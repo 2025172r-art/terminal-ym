@@ -111,9 +111,9 @@ jobs:
           # Cache-bust the loader so clients receive the new media and game files.
           index_path=Path("public/index.html")
           index=index_path.read_text(encoding="utf-8")
-          if "20261223-classroom-media-room1-30-seats-v13" not in index:
+          if "20261223-classroom-media-room1-30-seats-v12" not in index:
               raise SystemExit("Expected cache token v12 was not found in public/index.html")
-          index=index.replace("20261223-classroom-media-room1-30-seats-v13","20261223-classroom-media-room1-30-seats-v13")
+          index=index.replace("20261223-classroom-media-room1-30-seats-v12","20261223-classroom-media-room1-30-seats-v13")
           index_path.write_text(index,encoding="utf-8")
           # Verify the final room source has the intended 30 place registrations.
           assert "room1-extra-chair-" in html
