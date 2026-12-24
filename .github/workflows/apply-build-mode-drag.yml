@@ -212,7 +212,8 @@ jobs:
           # Prevent the legacy click-to-teleport path; only the pointer drag handler moves objects.
           replace_once(
               "const point=surfaceHit.point,room=roomForPosition(point.x,point.z);",
-              "const point=surfaceHit.point,room=roomForPosition(point.x,point.z);\\n  if(state.buildAction==='select'){toast('選択・移動モード：家具を直接ドラッグしてください。');return;}",
+              """const point=surfaceHit.point,room=roomForPosition(point.x,point.z);
+          if(state.buildAction==='select'){toast('選択・移動モード：家具を直接ドラッグしてください。');return;}""",
               "disable legacy click-to-teleport"
           )
 
