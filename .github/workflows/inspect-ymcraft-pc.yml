@@ -30,16 +30,19 @@ jobs:
               print("PATCHED",label)
 
           old_choices="""    <div id="terminal-pc-choices">
-      <button id="terminal-search-choice" class="ui-btn soft">🔎 検索</button>
-      <button id="terminal-video-choice" class="ui-btn primary">▶ 動画</button>
-      <button id="terminal-local-video-choice" class="ui-btn">この端末の動画ファイル</button>
-    </div>"""
+                <button id="terminal-search-choice" class="ui-btn soft">🔎 検索</button>
+                <button id="terminal-video-choice" class="ui-btn primary">▶ 動画</button>
+                <button id="terminal-local-video-choice" class="ui-btn">この端末の動画ファイル</button>
+              </div>"""
+          # Normalize the block's indentation for the exact HTML source text.
+          old_choices=old_choices.replace("                <button","      <button").replace("              </div>","    </div>")
           new_choices="""    <div id="terminal-pc-choices">
-      <button id="terminal-game-choice" class="ui-btn primary">🎮 YMcraftをプレイ</button>
-      <button id="terminal-search-choice" class="ui-btn soft">🔎 検索</button>
-      <button id="terminal-video-choice" class="ui-btn soft">▶ 動画</button>
-      <button id="terminal-local-video-choice" class="ui-btn">この端末の動画ファイル</button>
-    </div>"""
+                <button id="terminal-game-choice" class="ui-btn primary">🎮 YMcraftをプレイ</button>
+                <button id="terminal-search-choice" class="ui-btn soft">🔎 検索</button>
+                <button id="terminal-video-choice" class="ui-btn soft">▶ 動画</button>
+                <button id="terminal-local-video-choice" class="ui-btn">この端末の動画ファイル</button>
+              </div>"""
+          new_choices=new_choices.replace("                <button","      <button").replace("              </div>","    </div>")
           replace_once(old_choices,new_choices,"add YMcraft button to terminal PC menu")
 
           old_listener="$('terminal-search-choice').addEventListener('click',()=>openTerminalWebsite('search'));"
