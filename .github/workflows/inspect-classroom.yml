@@ -1,4 +1,4 @@
-name: Inspect seated camera and chair rotation code
+name: Inspect seat registration and player rotation
 on:
   push:
     paths:
@@ -8,16 +8,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Locate seated movement and chair references
+      - name: Inspect seat functions and camera updates
         run: |
           python - <<'PY'
           import base64,gzip,glob,re
           s=gzip.decompress(base64.b64decode(''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
-          terms=['function sitOnSeat','async function sitOnSeat','function enterSeat','async function enterSeat','function handleSeat','state.seatedAt=','seatedAt.group','seatedAt.yaw','seat.group.rotation','seat.yaw','function updateSeated','function updateSeat','function onKeyDown','function updateMovement','function releaseSeat']
+          terms=['function registerSeat','function registerChair','registerSeat(','registerChair(','function setSeated','function onPointerMove','function onKeyDown','function updateCamera','function renderLoop','function animate','function frame','state.camera.rotation','state.playerAvatar.rotation.y']
           for term in terms:
             hits=[m.start() for m in re.finditer(re.escape(term),s)]
             print('\\n###',term,'HITS',len(hits))
-            for i in hits[:10]:
+            for i in hits[:8]:
               print('---',i,'---')
-              print(s[max(0,i-950):min(len(s),i+2100)].replace('\\n',' ')[:2800])
+              print(s[max(0,i-550):min(len(s),i+1550)].replace('\\n',' ')[:2200])
           PY
