@@ -14,17 +14,11 @@ jobs:
         run: |
           node <<'NODE'
           const fs=require('fs'),zlib=require('zlib');
-          let b='';
-          for(let i=1;i<=9;i++) b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
-          const html=zlib.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
-          const terms=[/負け犬/g,/犬/g,/ふちゅう/g,/府中/g,/fuchu/ig,/emote/ig,/emotion/ig,/taunt/ig,/walk/ig,/walking/ig,/idle/ig,/positionSkinFrame/g,/updateRemoteAvatars/g];
-          for(const re of terms){
-            const ms=[...html.matchAll(re)];
-            console.log('\\n### '+re+' COUNT '+ms.length);
-            for(const m of ms.slice(0,12)){
-              const a=Math.max(0,m.index-420),e=Math.min(html.length,m.index+680);
-              console.log('--- '+m.index+' ---\\n'+html.slice(a,e).replace(/\\n{3,}/g,'\\n\\n'));
-            }
+          let b='';for(let i=1;i<=9;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=zlib.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          const show=(label,p,n=4800)=>{console.log('\\n### '+label+' @'+p+'\\n'+h.slice(Math.max(0,p-700),Math.min(h.length,p+n)));};
+          for(const re of [/function [\\w$]*(?:Person|Avatar|Player|Pose|Walk|Run|Emoji|Emote|Action|Animat)[\\w$]*\\s*\\(/ig,/function [\\w$]+\\s*\\([^)]*\\)\\s*\\{/g,/\\b(?:leg|arm|foot|feet|limb|pose|emoji|walk|stride|step|swing)\\b/ig,/エモート|感情|ポーズ|歩行|歩く|負け犬|負け犬/g]){
+            const ms=[...h.matchAll(re)];console.log('\\n### MATCH '+re+' COUNT '+ms.length);
+            for(const m of ms.slice(0,25))show(String(m[0]),m.index, re.source.startsWith('function')?2800:850);
           }
-          console.log('\\n### HTML_LENGTH '+html.length);
           NODE
