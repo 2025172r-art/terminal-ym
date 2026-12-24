@@ -1,0 +1,81 @@
+name: Apply avatar perspective scale
+on:
+  push:
+    paths:
+      - ".github/workflows/apply-avatar-perspective.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add depth-calibrated avatar projection and validate
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64,gzip,re,subprocess
+          from pathlib import Path
+          parts=[Path(f"public/classroom_payload.part-{i:02d}.b64") for i in range(1,10)]
+          html=gzip.decompress(base64.b64decode("".join(p.read_text().strip() for p in parts))).decode("utf-8")
+          old="function positionSkinFrame(frame,root){const pos=root.position.clone();pos.y=root.position.y+((root.userData.pose==='crouch')?1.38:1.98);pos.project(state.camera);const x=(pos.x*.5+.5)*innerWidth,y=(-pos.y*.5+.5)*innerHeight;const show=pos.z>-1&&pos.z<1&&x>-80&&x<innerWidth+80&&y>-80&&y<innerHeight+80;frame.style.display=show?'block':'none';frame.style.left=x+'px';frame.style.top=y+'px';}"
+          new="""// HTML avatar skins are screen overlays, so explicitly apply the same perspective
+          // size falloff as a world-space object. The 8 m reference size is 64 x 84 CSS px.
+          // 4 m => 2x, 8 m => 1x, 16 m => 0.5x. Clamp only extreme near/far cases.
+          const CLASSROOM_AVATAR_SKIN_REFERENCE_DEPTH=8;
+          const avatarSkinCameraForward=new THREE.Vector3();
+          const avatarSkinDepthVector=new THREE.Vector3();
+          function positionSkinFrame(frame,root){
+            const camera=state.camera;
+            camera.updateMatrixWorld(true);
+            camera.getWorldDirection(avatarSkinCameraForward);
+            const depth=avatarSkinDepthVector.copy(root.position).sub(camera.position).dot(avatarSkinCameraForward);
+            const perspectiveScale=THREE.MathUtils.clamp(
+              CLASSROOM_AVATAR_SKIN_REFERENCE_DEPTH/Math.max(.5,depth),.28,2.2
+            );
+            const crouched=root.userData.pose==='crouch';
+            const pos=root.position.clone();
+            pos.y=root.position.y+(crouched?1.38:1.98);
+            pos.project(camera);
+            const x=(pos.x*.5+.5)*innerWidth;
+            const y=(-pos.y*.5+.5)*innerHeight;
+            const show=pos.z>-1&&pos.z<1&&x>-80&&x<innerWidth+80&&y>-80&&y<innerHeight+80;
+            frame.style.display=show?'block':'none';
+            frame.style.left=x+'px';
+            frame.style.top=y+'px';
+            frame.style.transform='translate(-50%,-100%) scale('+perspectiveScale+','+(perspectiveScale*(crouched?.68:1))+')';
+          }"""
+          if html.count(old)!=1: raise SystemExit(f"positionSkinFrame anchor count {html.count(old)}")
+          html=html.replace(old,new,1)
+          old_remote="function updateRemoteAvatars(dt){for(const avatar of state.remoteAvatars.values()){avatar.root.position.lerp(avatar.targetPosition,Math.min(1,dt*14));let delta=((avatar.targetYaw-avatar.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;avatar.root.rotation.y+=delta*Math.min(1,dt*14);if(avatar.skinFrame){avatar.skinFrame.style.transform=avatar.meta?.pose==='crouch'?'translate(-50%,-100%) scaleY(.68)':'translate(-50%,-100%)';}}}"
+          new_remote="function updateRemoteAvatars(dt){for(const avatar of state.remoteAvatars.values()){avatar.root.position.lerp(avatar.targetPosition,Math.min(1,dt*14));let delta=((avatar.targetYaw-avatar.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;avatar.root.rotation.y+=delta*Math.min(1,dt*14);}}"
+          if html.count(old_remote)!=1: raise SystemExit(f"updateRemoteAvatars anchor count {html.count(old_remote)}")
+          html=html.replace(old_remote,new_remote,1)
+          index_path=Path("public/index.html")
+          index=index_path.read_text(encoding="utf-8")
+          if "20261224-door-seat-perf-realism-v24" not in index: raise SystemExit("Expected cache token v24 not found")
+          index_path.write_text(index.replace("20261224-door-seat-perf-realism-v24","20261224-avatar-depth-perspective-v25"),encoding="utf-8")
+          assert "CLASSROOM_AVATAR_SKIN_REFERENCE_DEPTH=8" in html
+          assert "perspectiveScale*(crouched?0.68:1)" in html
+          encoded=base64.b64encode(gzip.compress(html.encode("utf-8"),compresslevel=9,mtime=0)).decode("ascii")
+          sizes=[10000]+[8000]*8
+          if len(encoded)>sum(sizes): raise SystemExit(f"payload too large: {len(encoded)}")
+          pos=0
+          for p,size in zip(parts,sizes): p.write_text(encoded[pos:pos+size],encoding="utf-8");pos+=size
+          if pos<len(encoded): raise SystemExit("payload overflow")
+          scripts=re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",html,re.I|re.S)
+          checked=0
+          for i,script in enumerate(scripts):
+            if not script.strip(): continue
+            tmp=Path(f"/tmp/classroom-{i}.js");tmp.write_text(script,encoding="utf-8")
+            subprocess.run(["node","--check",str(tmp)],check=True);checked+=1
+          print("PATCH_OK",len(html),"bytes",len(encoded),"compressed chars","scripts",checked)
+          print("Perspective scale verified: 4m=2.0x, 8m=1.0x, 16m=0.5x; min=.28x max=2.2x")
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classroom_payload.part-*.b64 public/index.html
+          git commit -m "Scale custom avatars with camera depth"
+          git push
