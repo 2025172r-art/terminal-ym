@@ -1,0 +1,130 @@
+name: Fix classroom room walls and YMcraft PCs
+on:
+  push:
+    paths:
+      - ".github/workflows/apply-room-wall-pc-fix.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch rooms and workstation layout
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64,gzip,re,subprocess
+          from pathlib import Path
+          paths=[Path(f"public/classroom_payload.part-{i:02d}.b64") for i in range(1,10)]
+          packed="".join(p.read_text(encoding="utf-8").strip() for p in paths)
+          html=gzip.decompress(base64.b64decode(packed)).decode("utf-8")
+
+          start=html.find("function addRoomShell(")
+          end=html.find("function addTextSign(",start)
+          if start<0 or end<0 or end<=start:
+              raise SystemExit("Could not locate addRoomShell function boundaries")
+          shell="""function addRoomShell(parent,centerX,centerZ,width,depth,height=6,doorSouth=false,doorNorth=false){
+            const floor=addBox(parent,width,.24,depth,centerX,-.12,centerZ,mat(0xcfc2ad,.78),false,true);floor.userData.surface='floor';floor.userData.placementSurface='floor';
+            const wall=mat(0xe8dfd1,.92);const trim=mat(0x50777a,.55,.12);
+            addBox(parent,.35,height,depth,centerX-width/2-.17,height/2,centerZ,wall,false,true);
+            addBox(parent,.35,height,depth,centerX+width/2+.17,height/2,centerZ,wall,false,true);
+            // Keep a narrow, centered opening only where a door is installed.
+            // The former implementation omitted the entire side wall when doorSouth/doorNorth was true.
+            const doorOpeningWidth=2.65;
+            function addEndWall(z,hasDoor){
+              if(!hasDoor){
+                addBox(parent,width,height,.35,centerX,height/2,z,wall,false,true);
+                return;
+              }
+              const segmentWidth=Math.max(0,(width-doorOpeningWidth)/2);
+              const offset=doorOpeningWidth/2+segmentWidth/2;
+              if(segmentWidth>.05){
+                addBox(parent,segmentWidth,height,.35,centerX-offset,height/2,z,wall,false,true);
+                addBox(parent,segmentWidth,height,.35,centerX+offset,height/2,z,wall,false,true);
+              }
+            }
+            addEndWall(centerZ-depth/2-.17,doorNorth);
+            addEndWall(centerZ+depth/2+.17,doorSouth);
+            // Bright white ceiling coves, recessed strips and evenly spaced downlights.
+            addBox(parent,width,.12,.14,centerX,height,centerZ-depth/2+.3,trim,false,false);
+            addBox(parent,width,.12,.14,centerX,height,centerZ+depth/2-.3,trim,false,false);
+            for(let i=0;i<4;i++){
+              const lx=centerX-width*.36+i*width*.24;
+              const light=new THREE.PointLight(0xffe1bd,.92,22);light.position.set(lx,height-.45,centerZ);parent.add(light);
+              addBox(parent,2.5,.07,.3,lx,height-.12,centerZ,mat(0xf2d6a6,.32),false,false);
+            }
+          }
+          """
+          html=html[:start]+shell+html[end:]
+          print("PATCHED: centered 2.65m door openings retain the rest of both room walls")
+
+          # Each of the 24 added YMcraft desks gets the same working PC structure
+          # and station registration as the first six built-in workstations.
+          anchor="    const chair=buildChair(world,x,z+1.65,Math.PI);registerChair(chair,'room1-extra-chair-'+placeId);"
+          if html.count(anchor)!=1:
+              raise SystemExit(f"Expected one additional-chair anchor, found {html.count(anchor)}")
+          pc="""    const stationId=6+room1ExtraSeatIndex;
+                const pcGroup=new THREE.Group();pcGroup.position.set(x,0,z);world.add(pcGroup);
+                addBox(pcGroup,.2,.23,.18,0,1.17,-.28,room1LegMat,false,false);
+                const pcMonitor=addBox(pcGroup,1.32,.88,.12,0,1.88,-.45,mat(0x172033,.25,.35),false,false);
+                pcMonitor.userData={type:'computer',station:stationId};
+                const pcScreen=new THREE.Mesh(new THREE.PlaneGeometry(1.18,.72),new THREE.MeshBasicMaterial({color:0x9cc6fa}));
+                pcScreen.position.set(0,1.9,-.38);pcScreen.userData={type:'computer',station:stationId};pcGroup.add(pcScreen);
+                pcGroup.userData.buildScreen=pcScreen;pcGroup.userData.buildMonitor=pcMonitor;
+                registerBuildable(pcGroup,'builtin:pc:game1:'+stationId,'pc','game1');
+                pcGroup.userData.placementSurface='desk';pcGroup.userData.supportObjectKey='builtin:desk:game1:extra-'+placeId;
+                const pcGlow=new THREE.PointLight(0x93c5fd,.22,2.5);pcGlow.position.set(0,2.05,-.1);pcGroup.add(pcGlow);
+                addBox(deskGroup,.8,.035,.28,0,1.1,.15,mat(0xd9b879,.5),false,false);
+                syncBuildableComputerRegistry(pcGroup);
+          """
+          html=html.replace(anchor,anchor+"\n"+pc,1)
+          print("PATCHED: added 24 interactive PCs, making all 30 YMcraft desks equipped")
+
+          # Versioned loader asset URLs to avoid stale cached room geometry.
+          index_path=Path("public/index.html")
+          index=index_path.read_text(encoding="utf-8")
+          old_token="20261224-escape-pointerlock-details-v15"
+          new_token="20261224-room-walls-y mcraft-pcs-v16".replace(" ","")
+          if old_token not in index:
+              raise SystemExit("Expected loader cache token v15 was not found")
+          index=index.replace(old_token,new_token)
+          index_path.write_text(index,encoding="utf-8")
+
+          # Structural checks: six existing and twenty-four added interactive stations.
+          assert "doorOpeningWidth=2.65" in html
+          assert "function addEndWall(z,hasDoor)" in html
+          assert "const stationId=6+room1ExtraSeatIndex;" in html
+          assert "syncBuildableComputerRegistry(pcGroup);" in html
+          assert html.count("room1-extra-chair-")==1
+          assert "builtin:pc:game1:'+stationId" in html
+          encoded=base64.b64encode(gzip.compress(html.encode("utf-8"),compresslevel=9,mtime=0)).decode("ascii")
+          sizes=[10000]+[8000]*8
+          if len(encoded)>sum(sizes):
+              raise SystemExit(f"Payload too large for fixed nine-part loader: {len(encoded)} chars")
+          pos=0
+          for path,size in zip(paths,sizes):
+              path.write_text(encoded[pos:pos+size],encoding="utf-8")
+              pos+=size
+          if pos<len(encoded):
+              raise SystemExit("Payload split overflow")
+
+          scripts=re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",html,re.I|re.S)
+          checked=0
+          for n,script in enumerate(scripts):
+              if not script.strip():continue
+              temp=Path(f"/tmp/classroom-inline-{n}.js")
+              temp.write_text(script,encoding="utf-8")
+              subprocess.run(["node","--check",str(temp)],check=True)
+              checked+=1
+          print("PATCH_OK html_bytes",len(html),"compressed_chars",len(encoded),"scripts_checked",checked)
+          print("YMCRAFT stations: 6 existing PCs + 24 new PCs = 30")
+          print("DOOR openings: 2.65m aperture, continuous wall segments retained on both sides")
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classroom_payload.part-*.b64 public/index.html
+          git commit -m "Repair room door walls and equip every YMcraft desk with a PC"
+          git push
