@@ -1,4 +1,4 @@
-name: Inspect CLASSROOM doors, seating and performance
+name: Inspect CLASSROOM repair regions
 on:
   push:
     paths:
@@ -10,19 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect source regions
+      - name: Print exact implementation blocks
         run: |
           python - <<'PY'
           import base64,gzip,glob,re
           s=gzip.decompress(base64.b64decode(''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
-          terms=['function addRoomShell','function buildDoor','function isInsideRoom1','function roomForPosition','function registerSeat','function registerChair','function registerSofa','座席が設定されていません','state.seats.length','function sit','function trySit','function animate','renderer.shadowMap.enabled','setPixelRatio','new THREE.WebGLRenderer','function movePlayer','function updateMovement','doorMeshes','wallMeshes','collision']
-          for term in terms:
+          targets=['function addRoomShell','function buildDoor','function buildWorldColliders','function updateMovement','function registerChair','function registerSeat','claim_whitespace_seat','function animate','function setSeated']
+          for term in targets:
+            i=s.find(term)
+            print('\\n===== '+term+' @ '+str(i)+' =====')
+            if i>=0:
+              end=s.find('\\nfunction ',i+len(term))
+              if end<0 or end-i>9000: end=min(len(s),i+6500)
+              print(s[i:end][:6500])
+          for term in ['座席が設定','isSeat','state.seats.find','state.seats.filter','state.seats.length']:
             hits=[m.start() for m in re.finditer(re.escape(term),s,re.I)]
-            print('\\n###',term,'HITS',len(hits))
-            for i in hits[:5]:
-              print('---',i,'---')
-              print(s[max(0,i-450):min(len(s),i+1700)].replace('\\n',' ')[:2200])
-          print('\\n### COUNTS')
-          for term in ['new THREE.Mesh(','new THREE.BoxGeometry(','castShadow=true','receiveShadow=true','state.seats.push','registerChair(']:
-            print(term,s.count(term))
+            print('\\n===== MATCH '+term+' '+str(hits[:10])+' =====')
+            for i in hits[:4]: print(s[max(0,i-500):min(len(s),i+900)])
           PY
