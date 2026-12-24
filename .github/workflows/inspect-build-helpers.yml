@@ -1,0 +1,23 @@
+name: Inspect CLASSROOM build helpers
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-build-helpers.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print placement and persistence helpers
+        run: |
+          python - <<'PY'
+          import base64,gzip,glob
+          s=gzip.decompress(base64.b64decode(''.join(open(p).read().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
+          terms=['function placeGroupOnSurface','function validateBuildPlacement','async function persistBuildable','function refreshBuildableSeats','async function deleteSelectedBuildable','function handleBuildModeClick(ev)']
+          for term in terms:
+            i=s.find(term)
+            print('\\n###',term,'INDEX',i)
+            if i>=0: print(s[i:i+5000])
+          PY
