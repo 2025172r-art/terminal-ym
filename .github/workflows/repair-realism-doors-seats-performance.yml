@@ -1,0 +1,335 @@
+name: Improve realism, align room doors, repair YMcraft seats and reduce load
+on:
+  push:
+    paths:
+      - ".github/workflows/repair-realism-doors-seats-performance.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch packed classroom and validate
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64,gzip,glob,re,subprocess
+          from pathlib import Path
+          parts=[Path(f"public/classroom_payload.part-{i:02d}.b64") for i in range(1,10)]
+          packed="".join(p.read_text(encoding="utf-8").strip() for p in parts)
+          html=gzip.decompress(base64.b64decode(packed)).decode("utf-8")
+
+          def replace_once(old,new,label):
+              global html
+              n=html.count(old)
+              if n!=1: raise SystemExit(f"{label}: expected one anchor, found {n}")
+              html=html.replace(old,new,1)
+              print("PATCHED",label)
+
+          texture_helpers = r"""
+          let classroomRoomTextureCache=null;
+          function getClassroomRoomTextures(){
+            if(classroomRoomTextureCache)return classroomRoomTextureCache;
+            const makeTexture=(width,height,draw,repeatX=1,repeatY=1,color=true)=>{
+              const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+              const ctx=canvas.getContext('2d');draw(ctx,width,height);
+              const texture=new THREE.CanvasTexture(canvas);
+              if(color)texture.colorSpace=THREE.SRGBColorSpace;
+              texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.RepeatWrapping;
+              texture.repeat.set(repeatX,repeatY);
+              texture.anisotropy=Math.min(4,state.renderer?.capabilities?.getMaxAnisotropy?.()||2);
+              texture.needsUpdate=true;return texture;
+            };
+            const floor=makeTexture(256,256,(ctx,w,h)=>{
+              ctx.fillStyle='#d5cbbb';ctx.fillRect(0,0,w,h);
+              const cell=64;
+              for(let y=0;y<h;y+=cell)for(let x=0;x<w;x+=cell){
+                const v=Math.abs(((x/cell*7+y/cell*11)%5));
+                ctx.fillStyle=['#ded7ca','#d3cabc','#e3dbce','#d0c7b8','#dad2c5'][v];
+                ctx.fillRect(x+1,y+1,cell-2,cell-2);
+                ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;
+                ctx.beginPath();ctx.moveTo(x+7,y+cell*.28);ctx.bezierCurveTo(x+18,y+cell*.18,x+38,y+cell*.42,x+cell-7,y+cell*.31);ctx.stroke();
+                ctx.strokeStyle='rgba(115,101,80,.08)';ctx.lineWidth=1;
+                ctx.beginPath();ctx.moveTo(x+5,y+cell*.73);ctx.bezierCurveTo(x+25,y+cell*.62,x+39,y+cell*.82,x+cell-5,y+cell*.67);ctx.stroke();
+              }
+              ctx.strokeStyle='rgba(106,94,75,.16)';ctx.lineWidth=2;
+              for(let i=0;i<=w;i+=cell){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,h);ctx.stroke();}
+              for(let i=0;i<=h;i+=cell){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(w,i);ctx.stroke();}
+            },8,8,true);
+            const floorBump=makeTexture(256,256,(ctx,w,h)=>{
+              ctx.fillStyle='#888';ctx.fillRect(0,0,w,h);
+              const cell=64;
+              for(let y=0;y<h;y+=cell)for(let x=0;x<w;x+=cell){
+                ctx.fillStyle='#999';ctx.fillRect(x+2,y+2,cell-4,cell-4);
+                ctx.strokeStyle='#626262';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,cell-2,cell-2);
+              }
+            },8,8,false);
+            const plaster=makeTexture(128,128,(ctx,w,h)=>{
+              ctx.fillStyle='#e9e2d7';ctx.fillRect(0,0,w,h);
+              for(let i=0;i<1800;i++){
+                const x=(i*73)%w,y=(i*47+Math.floor(i/7)*13)%h;
+                const a=.025+((i*17)%50)/1000;
+                ctx.fillStyle=i%2?'rgba(75,68,58,'+a+')':'rgba(255,255,255,'+(a*2)+')';
+                ctx.fillRect(x,y,1+(i%3),1);
+              }
+            },4,3,true);
+            const plasterBump=makeTexture(128,128,(ctx,w,h)=>{
+              ctx.fillStyle='#888';ctx.fillRect(0,0,w,h);
+              for(let i=0;i<1600;i++){
+                const x=(i*73)%w,y=(i*47+Math.floor(i/7)*13)%h,v=112+(i*29)%34;
+                ctx.fillStyle='rgb('+v+','+v+','+v+')';ctx.fillRect(x,y,1+(i%2),1+(i%2));
+              }
+            },4,3,false);
+            const wood=makeTexture(128,128,(ctx,w,h)=>{
+              const grad=ctx.createLinearGradient(0,0,w,0);
+              grad.addColorStop(0,'#9a704e');grad.addColorStop(.35,'#b58a60');grad.addColorStop(.7,'#a47a54');grad.addColorStop(1,'#8f6749');
+              ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+              for(let i=0;i<44;i++){
+                const y=(i*37)%h;
+                ctx.strokeStyle=i%4===0?'rgba(55,31,17,.24)':'rgba(255,224,178,.13)';
+                ctx.lineWidth=i%7===0?2:1;
+                ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(34,y-4+(i%5),84,y+5-(i%7),w,y-2+(i%3));ctx.stroke();
+              }
+              for(let i=0;i<5;i++){
+                const x=(i*29+17)%w,y=(i*43+23)%h;
+                ctx.strokeStyle='rgba(68,39,22,.12)';ctx.lineWidth=1.5;
+                ctx.beginPath();ctx.ellipse(x,y,8,3,0,0,Math.PI*2);ctx.stroke();
+              }
+            },2,2,true);
+            const woodBump=makeTexture(128,128,(ctx,w,h)=>{
+              ctx.fillStyle='#888';ctx.fillRect(0,0,w,h);
+              for(let i=0;i<48;i++){
+                const y=(i*37)%h;ctx.strokeStyle=i%4===0?'#5d5d5d':'#a2a2a2';ctx.lineWidth=i%7===0?2:1;
+                ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(34,y-4+(i%5),84,y+5-(i%7),w,y-2+(i%3));ctx.stroke();
+              }
+            },2,2,false);
+            classroomRoomTextureCache={floor,floorBump,plaster,plasterBump,wood,woodBump};
+            return classroomRoomTextureCache;
+          }
+          function applyClassroomMaterialFinish(material,kind){
+            const maps=getClassroomRoomTextures();
+            if(kind==='floor'){
+              material.map=maps.floor;material.bumpMap=maps.floorBump;material.bumpScale=.012;
+              material.roughness=.5;material.metalness=.015;
+            }else if(kind==='wall'){
+              material.map=maps.plaster;material.bumpMap=maps.plasterBump;material.bumpScale=.012;
+              material.roughness=.9;material.metalness=0;
+            }else if(kind==='wood'){
+              material.map=maps.wood;material.bumpMap=maps.woodBump;material.bumpScale=.022;
+              material.roughness=.62;material.metalness=.06;
+            }
+            material.needsUpdate=true;return material;
+          }
+          """
+          replace_once(
+            "function mat(color,roughness=.8,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness});}",
+            "function mat(color,roughness=.8,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness});}\n"+texture_helpers,
+            "add shared PBR texture maps"
+          )
+
+          shell = r"""function addRoomShell(parent,centerX,centerZ,width,depth,height=6,doorSouth=false,doorNorth=false,doorNorthOffsetX=0,doorSouthOffsetX=0){
+            const floorMat=applyClassroomMaterialFinish(mat(0xffffff,.5,.02),'floor');
+            const floor=addBox(parent,width,.24,depth,centerX,-.12,centerZ,floorMat,false,true);floor.userData.surface='floor';floor.userData.placementSurface='floor';
+            const wall=applyClassroomMaterialFinish(mat(0xe8dfd1,.92),'wall');
+            addBox(parent,.35,height,depth,centerX-width/2-.17,height/2,centerZ,wall,false,true);
+            addBox(parent,.35,height,depth,centerX+width/2+.17,height/2,centerZ,wall,false,true);
+            const doorOpeningWidth=2.32;
+            const doorOpeningHeight=Math.min(3.95,height-.25);
+            function addEndWall(z,hasDoor,offsetX=0){
+              if(!hasDoor){addBox(parent,width,height,.35,centerX,height/2,z,wall,false,true);return;}
+              const roomLeft=centerX-width/2,roomRight=centerX+width/2;
+              const openingCenter=centerX+offsetX;
+              const openingLeft=Math.max(roomLeft,openingCenter-doorOpeningWidth/2);
+              const openingRight=Math.min(roomRight,openingCenter+doorOpeningWidth/2);
+              const leftWidth=Math.max(0,openingLeft-roomLeft);
+              const rightWidth=Math.max(0,roomRight-openingRight);
+              if(leftWidth>.05)addBox(parent,leftWidth,height,.35,roomLeft+leftWidth/2,height/2,z,wall,false,true);
+              if(rightWidth>.05)addBox(parent,rightWidth,height,.35,openingRight+rightWidth/2,height/2,z,wall,false,true);
+              const headerHeight=height-doorOpeningHeight;
+              if(headerHeight>.05)addBox(parent,Math.max(.1,openingRight-openingLeft),headerHeight,.35,(openingLeft+openingRight)/2,doorOpeningHeight+headerHeight/2,z,wall,false,true);
+            }
+            addEndWall(centerZ-depth/2-.17,doorNorth,doorNorthOffsetX);
+            addEndWall(centerZ+depth/2+.17,doorSouth,doorSouthOffsetX);
+            const stripMat=new THREE.MeshStandardMaterial({color:0xffedc6,emissive:0xffd69a,emissiveIntensity:.34,roughness:.32});
+            for(let i=0;i<4;i++){
+              const lx=centerX-width*.36+i*width*.24;
+              addBox(parent,2.5,.07,.3,lx,height-.12,centerZ,stripMat,false,false);
+            }
+          }
+          """
+          a=html.find("function addRoomShell(");b=html.find("function addTextSign(",a)
+          if a<0 or b<0: raise SystemExit("addRoomShell region not found")
+          html=html[:a]+shell+html[b:]
+          print("PATCHED room shell and door offset")
+
+          replace_once(
+            "addRoomShell(world,0,0,42,32,7,true,true);",
+            "addRoomShell(world,0,0,42,32,7,true,true,-18);",
+            "align terminal north opening with Room 01 doorway"
+          )
+          duplicate_wall="addBox(world,1.8,7,.35,-20.1,3.5,-16,wallMat,false,true);addBox(world,1.8,7,.35,-14.9,3.5,-16,wallMat,false,true);addBox(world,37.2,7,.35,2.5,3.5,-16,wallMat,false,true);"
+          replace_once(
+            duplicate_wall,
+            "/* Removed duplicate north divider wall: the shell now has one aligned X=-18 doorway. */",
+            "remove overlapping divider wall"
+          )
+
+          replace_once(
+            "const tableMat=mat(0x9a7555,.62,.12),legMat=mat(0x6f756d,.46,.42);",
+            "const tableMat=applyClassroomMaterialFinish(mat(0x9a7555,.62,.12),'wood'),legMat=mat(0x6f756d,.46,.42);",
+            "give terminal desks wood grain"
+          )
+          replace_once(
+            "const [x,z]=p;const desk=mat(0x956d4f,.58,.14),edge=mat(0x6e7772,.42,.38);",
+            "const [x,z]=p;const desk=applyClassroomMaterialFinish(mat(0x956d4f,.58,.14),'wood'),edge=mat(0x6e7772,.42,.38);",
+            "give YMcraft desks wood grain"
+          )
+          replace_once(
+            "const room1DeskMat=mat(0x967453,.62,.12),room1LegMat=mat(0x737d83,.44,.42);",
+            "const room1DeskMat=applyClassroomMaterialFinish(mat(0x967453,.62,.12),'wood'),room1LegMat=mat(0x737d83,.44,.42);",
+            "give extra YMcraft desks wood grain"
+          )
+          replace_once(
+            "const wood=mat(0x98704f,.62,.12),dark=mat(0x263b49,.32,.38),green=mat(0x4d9254,.82),pot=mat(0xb96748,.72);",
+            "const wood=applyClassroomMaterialFinish(mat(0x98704f,.62,.12),'wood'),dark=mat(0x263b49,.32,.38),green=mat(0x4d9254,.82),pot=mat(0xb96748,.72);",
+            "apply wood finish to build-mode furniture"
+          )
+          replace_once(
+            "const fabric=mat(0x315f68,.86),accent=mat(0x397b7d,.9),feet=mat(0x695441,.5,.35);",
+            "const fabric=getClassroomChairFabricMaterial(0x315f68),accent=getClassroomChairFabricMaterial(0x397b7d),feet=mat(0x695441,.5,.35);",
+            "apply woven upholstery to sofas"
+          )
+          replace_once(
+            "material.map=classroomChairFabricMap;\n  material.roughness=.96;",
+            "material.map=classroomChairFabricMap;material.bumpMap=classroomChairFabricMap;material.bumpScale=.035;\n  material.roughness=.96;",
+            "add subtle woven fabric relief"
+          )
+          replace_once(
+            "if(active){leafMat.map=getClassroomDoorGrainTexture();leafMat.needsUpdate=true;}",
+            "if(active){leafMat.map=getClassroomDoorGrainTexture();leafMat.bumpMap=leafMat.map;leafMat.bumpScale=.028;leafMat.needsUpdate=true;}",
+            "add subtle door wood relief"
+          )
+
+          pc_glow_1="const glow=new THREE.PointLight(0x93c5fd,.22,2.5);glow.position.set(0,2.05,-.1);pcGroup.add(glow);"
+          pc_glow_2="const pcGlow=new THREE.PointLight(0x93c5fd,.22,2.5);pcGlow.position.set(0,2.05,-.1);pcGroup.add(pcGlow);"
+          replace_once(pc_glow_1,"/* PC screen is emissive; no per-PC PointLight. */","remove first PC point light")
+          replace_once(pc_glow_2,"/* PC screen is emissive; no per-PC PointLight. */","remove extra PC point lights")
+
+          chair_start=html.find("function registerChair(group,seatId){")
+          chair_end=html.find("\nfunction registerSofa(",chair_start)
+          if chair_start<0 or chair_end<0: raise SystemExit("registerChair function region missing")
+          chair_fn="""function registerChair(group,seatId){
+            if(!group||!group.userData.seatCushions?.length)return;
+            if(state.seats.some(seat=>seat.group===group))return;
+            const room=roomForPosition(group.position.x,group.position.z);
+            const validId=/^(terminal-chair-[0-9]{2}|cinema-[0-9]{3}|classroom-build-[0-9a-fA-F-]{36}(-[1-5])?)$/.test(String(seatId||''));
+            if(!validId){
+              const used=new Set(state.seats.map(seat=>seat.id));
+              let serial=state.seats.length+1,candidate='';
+              if(room==='game1'){
+                do{candidate='classroom-build-00000000-0000-4000-8000-'+String(serial++).padStart(12,'0');}while(used.has(candidate));
+              }else if(room==='cinema'){
+                do{candidate='cinema-'+String(serial++).padStart(3,'0');}while(used.has(candidate));
+              }else{
+                do{candidate='terminal-chair-'+String(serial++).padStart(2,'0');}while(used.has(candidate));
+              }
+              seatId=candidate;
+            }
+            registerBuildable(group,'builtin:'+seatId,'chair',room);
+            group.userData.seatIds=[seatId];
+            registerSeat(seatId,group.userData.seatCushions[0],group,'chair',0);
+          }
+          """
+          html=html[:chair_start]+chair_fn+html[chair_end:]
+          ensure="""function ensureBuildableSeatRegistrations(){
+            const known=new Set(state.seats.map(seat=>seat.group));
+            let added=0;
+            for(const group of state.buildables.values()){
+              if(!group||!group.visible||group.userData.buildType!=='chair'||!group.userData.seatCushions?.length||known.has(group))continue;
+              const room=roomForPosition(group.position.x,group.position.z);
+              const fallback=room==='game1'?'room1-unconfigured-chair':room==='cinema'?'cinema-unconfigured':'terminal-unconfigured-chair';
+              registerChair(group,group.userData.seatIds?.[0]||fallback);
+              known.add(group);added++;
+            }
+            if(added)console.info('Restored missing seat registrations:',added);
+            return added;
+          }
+          """
+          replace_once(
+            "function registerSofa(group,sofaNumber)",
+            ensure+"function registerSofa(group,sofaNumber)",
+            "add automatic seat registry repair"
+          )
+          replace_once(
+            "world.updateMatrixWorld(true);buildWorldColliders(world);",
+            "world.updateMatrixWorld(true);ensureBuildableSeatRegistrations();buildWorldColliders(world);",
+            "backfill seats after static world creation"
+          )
+          replace_once(
+            "const seatGroups=[...new Set(state.seats.filter(x=>x.group?.visible).map(x=>x.group))];",
+            "if(state.room==='game1')ensureBuildableSeatRegistrations();const seatGroups=[...new Set(state.seats.filter(x=>x.group?.visible).map(x=>x.group))];",
+            "repair YMcraft seat metadata before every seat hit test"
+          )
+
+          replace_once(
+            "renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));",
+            "renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.2));",
+            "lower GPU pixel ratio cap"
+          )
+          replace_once(
+            "updateRemoteAvatars(dt);updateAvatarProjection();updateCinemaScreenOverlay();state.renderer.render(state.scene,state.camera);",
+            "updateRemoteAvatars(dt);if(now-(state.lastAvatarProjectionAt||0)>50){state.lastAvatarProjectionAt=now;updateAvatarProjection();}if(now-(state.lastCinemaOverlayAt||0)>100){state.lastCinemaOverlayAt=now;updateCinemaScreenOverlay();}state.renderer.render(state.scene,state.camera);",
+            "throttle DOM avatar and cinema overlay projection"
+          )
+          replace_once(
+            "sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;",
+            "sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=68;sun.shadow.camera.bottom=-68;sun.shadow.camera.far=130;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.025;",
+            "focus shadow frustum and stabilize contact shadows"
+          )
+
+          index_path=Path("public/index.html")
+          index=index_path.read_text(encoding="utf-8")
+          tokens=sorted(set(re.findall(r"20261224-[A-Za-z0-9-]+",index)))
+          if not tokens: raise SystemExit("cache tokens not found")
+          for token in tokens:index=index.replace(token,"20261224-realism-door-seats-v25")
+          index_path.write_text(index,encoding="utf-8")
+
+          assert "doorNorthOffsetX=-18" in html
+          assert "addEndWall(centerZ-depth/2-.17,doorNorth,doorNorthOffsetX)" in html
+          assert "Removed duplicate north divider wall" in html
+          assert "ensureBuildableSeatRegistrations()" in html
+          assert "classroom-build-00000000-0000-4000-8000-" in html
+          assert "material.bumpMap=classroomChairFabricMap" in html
+          assert "renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.2))" in html
+          assert "if(now-(state.lastAvatarProjectionAt||0)>50)" in html
+          assert "if(now-(state.lastCinemaOverlayAt||0)>100)" in html
+          assert "pcGroup.add(glow)" not in html and "pcGroup.add(pcGlow)" not in html
+
+          encoded=base64.b64encode(gzip.compress(html.encode("utf-8"),compresslevel=9,mtime=0)).decode("ascii")
+          sizes=[10000]+[8000]*8
+          if len(encoded)>sum(sizes): raise SystemExit(f"Payload overflow: {len(encoded)} chars")
+          pos=0
+          for part,size in zip(parts,sizes):
+            part.write_text(encoded[pos:pos+size],encoding="utf-8");pos+=size
+          if pos<len(encoded):raise SystemExit("payload split overflow")
+          scripts=re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",html,re.I|re.S)
+          checked=0
+          for i,script in enumerate(scripts):
+            if not script.strip():continue
+            tmp=Path(f"/tmp/classroom-inline-{i}.js");tmp.write_text(script,encoding="utf-8")
+            subprocess.run(["node","--check",str(tmp)],check=True);checked+=1
+          print("PATCH_OK html_bytes",len(html),"compressed_chars",len(encoded),"inline_scripts_checked",checked)
+          print("DOOR: opening centered at X=-18 and duplicate wall removed")
+          print("SEATS: valid unique IDs; missing chair registrations backfilled")
+          print("PERFORMANCE: removed 30 PC point lights; reduced DPR; throttled DOM projections")
+          print("REALISM: shared tile, plaster, wood and woven fabric maps; focused shadows")
+          print("CACHE: 20261224-realism-door-seats-v25")
+          PY
+      - name: Commit repaired classroom
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classroom_payload.part-*.b64 public/index.html
+          git commit -m "Improve CLASSROOM realism and repair doors seats performance"
+          git push
