@@ -95,10 +95,10 @@ jobs:
 
           # Verify critical code and HTML integrity.
           assert "requestPointerLock?.()" in html
-          assert "menu-settings\\" style=\\"display:none!important" in html
-          assert "menu-notify\\" style=\\"display:none!important" in html
-          assert "menu-rules\\" style=\\"display:none!important" in html
-          assert "menu-signout\\" style=\\"display:none!important" in html
+          assert 'id="menu-settings" style="display:none!important"' in html
+          assert 'id="menu-notify" style="display:none!important"' in html
+          assert 'id="menu-rules" style="display:none!important"' in html
+          assert 'id="menu-signout" style="display:none!important"' in html
           assert "登録メールアドレス" in html and 'class="field" style="display:none!important"><label>登録メールアドレス' in html
           encoded=base64.b64encode(gzip.compress(html.encode("utf-8"),compresslevel=9,mtime=0)).decode("ascii")
           sizes=[10000]+[8000]*8
