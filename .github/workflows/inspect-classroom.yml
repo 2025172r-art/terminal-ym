@@ -1,4 +1,4 @@
-name: Inspect escape and details menu
+name: Inspect room geometry and YMcraft workstation source
 on:
   push:
     paths:
@@ -8,22 +8,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode relevant UI source
+      - name: Decode and inspect geometry and workstation code
         run: |
           python - <<'PY'
           import base64,gzip,glob,re
           p=''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64')))
           s=gzip.decompress(base64.b64decode(p)).decode()
-          terms=['emergency-overlay','emergencyVisible','emergency-image','requestPointerLock','exitWorldPointerLock','pointerlockchange','pointerlockerror','Escape','event.key===\'Escape\'','profile-menu','menu-settings','menu-notify','menu-rules','menu-signout','menu-emergency','menu-profile','menu-chat','details-button']
+          terms=[
+            'addRoomShell','function addRoomShell','function buildDoor','doorOpen','cinemaDoorOpen',
+            'buildWorldColliders','isInsideRoom1','roomForPosition','YMcfaft','YMcraft','game1',
+            'registerChair','buildChair','buildComputer','computer','PC','room1SeatColumns',
+            'room1ExtraSeatIndex','ROOM 01','WORKSPACE // 01','addTextSign'
+          ]
           for term in terms:
-            inds=[]; pos=0
-            while True:
-              i=s.find(term,pos)
-              if i<0: break
-              inds.append(i);pos=i+len(term)
-            print('\\n###',repr(term),'COUNT',len(inds))
-            for i in inds[:12]:
-              a=max(0,i-950);b=min(len(s),i+1550)
-              print('---',i,'---')
+            hits=[m.start() for m in re.finditer(re.escape(term),s,re.I)]
+            print('\\n###',term,'HITS',len(hits))
+            for i in hits[:18]:
+              a=max(0,i-900);b=min(len(s),i+1900)
+              print('--- OFFSET',i,'---')
               print(s[a:b].replace('\\n',' ')[:2600])
           PY
