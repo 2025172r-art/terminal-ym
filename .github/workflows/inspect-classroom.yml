@@ -1,4 +1,4 @@
-name: Inspect build button event handlers
+name: Inspect escape and details menu
 on:
   push:
     paths:
@@ -8,16 +8,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Locate build event handlers
+      - name: Decode relevant UI source
         run: |
           python - <<'PY'
           import base64,gzip,glob,re
-          paths=sorted(glob.glob('public/classroom_payload.part-*.b64'))
-          html=gzip.decompress(base64.b64decode(''.join(open(p).read().strip() for p in paths))).decode()
-          ids=['build-exit','build-delete-tool','build-select-tool','build-grow-tool','build-shrink-tool','build-rotation-range','menu-build-mode']
-          for term in ids:
-              hits=[m.start() for m in re.finditer(re.escape(term),html)]
-              print('\\n###',term,'COUNT',len(hits))
-              for i in hits:
-                  print('---',i,'---\\n',html[max(0,i-320):min(len(html),i+650)])
+          p=''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64')))
+          s=gzip.decompress(base64.b64decode(p)).decode()
+          terms=['emergency-overlay','emergencyVisible','emergency-image','requestPointerLock','exitWorldPointerLock','pointerlockchange','pointerlockerror','Escape','event.key===\'Escape\'','profile-menu','menu-settings','menu-notify','menu-rules','menu-signout','menu-emergency','menu-profile','menu-chat','details-button']
+          for term in terms:
+            inds=[]; pos=0
+            while True:
+              i=s.find(term,pos)
+              if i<0: break
+              inds.append(i);pos=i+len(term)
+            print('\\n###',repr(term),'COUNT',len(inds))
+            for i in inds[:12]:
+              a=max(0,i-950);b=min(len(s),i+1550)
+              print('---',i,'---')
+              print(s[a:b].replace('\\n',' ')[:2600])
           PY
