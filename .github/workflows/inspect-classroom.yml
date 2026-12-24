@@ -1,4 +1,4 @@
-name: Inspect CLASSROOM repair regions
+name: Inspect CLASSROOM live update and renderer load
 on:
   push:
     paths:
@@ -10,21 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print exact implementation blocks
+      - name: Print relevant definitions
         run: |
           python - <<'PY'
           import base64,gzip,glob,re
           s=gzip.decompress(base64.b64decode(''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
-          targets=['function addRoomShell','function buildDoor','function buildWorldColliders','function updateMovement','function registerChair','function registerSeat','claim_whitespace_seat','function animate','function setSeated']
-          for term in targets:
-            i=s.find(term)
-            print('\\n===== '+term+' @ '+str(i)+' =====')
-            if i>=0:
-              end=s.find('\\nfunction ',i+len(term))
-              if end<0 or end-i>9000: end=min(len(s),i+6500)
-              print(s[i:end][:6500])
-          for term in ['座席が設定','isSeat','state.seats.find','state.seats.filter','state.seats.length']:
+          terms=['trackPresence','syncCinemaPlayhead','updateRemoteAvatars','updateAvatarProjection','updateCinemaScreenOverlay','shadow.camera.left','shadow.mapSize.set','seatTarget=','state.seats.push','function loadWorldObjects','registerChair(chair']
+          for term in terms:
             hits=[m.start() for m in re.finditer(re.escape(term),s,re.I)]
-            print('\\n===== MATCH '+term+' '+str(hits[:10])+' =====')
-            for i in hits[:4]: print(s[max(0,i-500):min(len(s),i+900)])
+            print('\\n### '+term+' count='+str(len(hits)))
+            for i in hits[:4]:
+              print('--- '+str(i)+' ---')
+              print(s[max(0,i-250):min(len(s),i+1800)])
           PY
