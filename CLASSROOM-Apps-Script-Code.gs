@@ -67,7 +67,7 @@ function classroomTavilySearch_(query, type) {
     throw new Error("TAVILY_API_KEY が設定されていません。");
   }
 
-  const includeImages = type === "images";
+  const includeImages = type === "images" || type === "shopping";
   const body = {
     query: query,
     search_depth: "basic",
