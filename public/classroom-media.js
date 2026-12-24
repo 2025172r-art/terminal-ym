@@ -1,7 +1,7 @@
 (() => {
   "use strict";
-  if (window.__CLASSROOM_GOOGLE_SEARCH_V2__) return;
-  window.__CLASSROOM_GOOGLE_SEARCH_V2__ = true;
+  if (window.__CLASSROOM_GOOGLE_SEARCH_V3__) return;
+  window.__CLASSROOM_GOOGLE_SEARCH_V3__ = true;
 
   const config = window.CLASSROOM_CONFIG || {};
   const state = { loaded: false, loading: false, open: false };
@@ -19,6 +19,14 @@
     "#classroom-google-search .cgs-frame{width:min(1120px,100%);min-height:100%;margin:0 auto;padding:clamp(10px,2vw,22px);border:1px solid #dbe3dd;border-radius:15px;background:#fff;box-shadow:0 5px 24px #203b3210}",
     "#classroom-google-search .cgs-setup{margin:0 0 14px;padding:12px 14px;border:1px solid #e7c98d;border-radius:10px;background:#fff5df;color:#604719;line-height:1.55}",
     "#classroom-google-search .cgs-form{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}",
+    "#classroom-google-search .cgs-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:-5px 0 12px}",
+    "#classroom-google-search .cgs-nav-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:7px 11px;border:1px solid #cad8d0;border-radius:9px;background:#f4f8f5;color:#294b45;font:700 12px system-ui,sans-serif;cursor:pointer}",
+    "#classroom-google-search .cgs-nav-button:disabled{opacity:.38;cursor:not-allowed}",
+    "#classroom-google-search .cgs-nav-button:not(:disabled):hover{background:#e2efe8;border-color:#8eafa0}",
+    "#classroom-google-search .cgs-web-viewer-nav{display:flex;align-items:center;gap:6px;min-width:0}",
+    "#classroom-google-search .cgs-web-viewer-head{gap:8px}",
+    "#classroom-google-search .cgs-web-viewer-title{flex:1}",
+    "@media(max-width:540px){#classroom-google-search .cgs-nav-button{flex:1 1 auto;padding:7px 8px}#classroom-google-search .cgs-web-viewer-nav .cgs-nav-label{display:none}}",
     "#classroom-google-search .cgs-search-tabs{display:flex;gap:6px;overflow-x:auto;padding:7px 0 10px;margin:4px 0 10px;border-bottom:1px solid #e5ece7;scrollbar-width:thin}",
     "#classroom-google-search .cgs-tab{flex:0 0 auto;min-height:36px;padding:8px 12px;border:1px solid #d3ded7;border-radius:999px;background:#f5f8f5;color:#35514b;font:700 12px system-ui,sans-serif;cursor:pointer}",
     "#classroom-google-search .cgs-tab.active{border-color:#2f756a;background:#235f58;color:#fff;box-shadow:0 2px 8px #235f5830}",
@@ -69,7 +77,7 @@
     '<header class="cgs-header"><div class="cgs-title">CLASSROOM　／　GOOGLE SEARCH</div><button class="cgs-close" id="cgs-close" type="button" aria-label="閉じる">×</button></header>' +
     '<div class="cgs-content"><div class="cgs-frame"><div class="cgs-setup" id="cgs-setup" hidden></div><div id="cgs-search-root"></div></div></div>' +
     '<div class="cgs-player" id="cgs-player" aria-label="動画プレイヤー"><div class="cgs-player-head"><div class="cgs-player-title" id="cgs-player-title">動画を再生中</div><button class="cgs-player-close" id="cgs-player-close" type="button" aria-label="閉じてメニューに戻る">×</button></div><iframe class="cgs-player-frame" id="cgs-player-frame" title="CLASSROOM内YouTubeプレイヤー" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"></iframe><p class="cgs-player-note">動画はCLASSROOM内で再生します。動画投稿者が埋め込みを禁止している場合や、YouTube側の年齢・地域制限がある場合は再生できないことがあります。</p></div>' +
-    '<div class="cgs-web-viewer" id="cgs-web-viewer" aria-label="CLASSROOM内ウェブページ"><div class="cgs-web-viewer-head"><div class="cgs-web-viewer-title" id="cgs-web-viewer-title">検索結果</div><button class="cgs-web-viewer-close" id="cgs-web-viewer-close" type="button" aria-label="閉じてメニューに戻る">×</button></div><iframe class="cgs-web-viewer-frame" id="cgs-web-viewer-frame" title="CLASSROOM内ウェブページ" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="cgs-web-viewer-note">ページはCLASSROOM内に表示します。サイト側の埋め込み制限により表示できないページもあります。×でPCメニューに戻ります。</p></div>';
+    '<div class="cgs-web-viewer" id="cgs-web-viewer" aria-label="CLASSROOM内ウェブページ"><div class="cgs-web-viewer-head"><div class="cgs-web-viewer-nav"><button class="cgs-nav-button" id="cgs-page-back" type="button" aria-label="前のページへ戻る" title="戻る">←<span class="cgs-nav-label">戻る</span></button><button class="cgs-nav-button" id="cgs-page-forward" type="button" aria-label="次のページへ進む" title="進む">→<span class="cgs-nav-label">進む</span></button><button class="cgs-nav-button" id="cgs-page-reload" type="button" aria-label="ページを再読み込み" title="再読み込み">↻<span class="cgs-nav-label">再読み込み</span></button></div><div class="cgs-web-viewer-title" id="cgs-web-viewer-title">検索結果</div><button class="cgs-web-viewer-close" id="cgs-web-viewer-close" type="button" aria-label="閉じてメニューに戻る">×</button></div><iframe class="cgs-web-viewer-frame" id="cgs-web-viewer-frame" title="CLASSROOM内ウェブページ" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="cgs-web-viewer-note">ページはCLASSROOM内に表示します。サイト側の埋め込み制限により表示できないページもあります。戻る・進むはCLASSROOM内で開いた検索結果ページの履歴を移動します。</p></div>';
   document.body.appendChild(panel);
 
   const closeButton = panel.querySelector("#cgs-close");
@@ -82,6 +90,12 @@
   const webFrame = panel.querySelector("#cgs-web-viewer-frame");
   const webViewerTitle = panel.querySelector("#cgs-web-viewer-title");
   const webViewerClose = panel.querySelector("#cgs-web-viewer-close");
+  const pageBack = panel.querySelector("#cgs-page-back");
+  const pageForward = panel.querySelector("#cgs-page-forward");
+  const pageReload = panel.querySelector("#cgs-page-reload");
+  const webPageHistory = [];
+  let webPageHistoryIndex = -1;
+  let searchNavigation = null;
 
   function stopYoutubePlayer() {
     playerFrame.src = "about:blank";
@@ -152,6 +166,24 @@
     submit.type = "submit";
     submit.textContent = "検索";
     form.append(input, submit);
+
+    const nav = document.createElement("div");
+    nav.className = "cgs-nav";
+    nav.setAttribute("aria-label", "検索履歴の操作");
+    function makeNavButton(id, symbol, label, title) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "cgs-nav-button";
+      button.id = id;
+      button.title = title;
+      button.setAttribute("aria-label", title);
+      button.innerHTML = symbol + '<span>' + label + '</span>';
+      return button;
+    }
+    const searchBack = makeNavButton("cgs-search-back", "←", "戻る", "前の検索へ戻る");
+    const searchForward = makeNavButton("cgs-search-forward", "→", "進む", "次の検索へ進む");
+    const searchReload = makeNavButton("cgs-search-reload", "↻", "再読み込み", "現在の検索を再実行");
+    nav.append(searchBack, searchForward, searchReload);
 
     const tabs = document.createElement("nav");
     tabs.className = "cgs-search-tabs";
@@ -230,12 +262,40 @@
         button.setAttribute("aria-pressed", active ? "true" : "false");
       });
     }
-    function runSearch() {
+    const searchHistory = [];
+    let searchHistoryIndex = -1;
+    function updateSearchNav() {
+      searchBack.disabled = searchHistoryIndex <= 0;
+      searchForward.disabled = searchHistoryIndex < 0 || searchHistoryIndex >= searchHistory.length - 1;
+      searchReload.disabled = !input.value.trim();
+    }
+    function applySearchHistory(index) {
+      if (index < 0 || index >= searchHistory.length) return;
+      searchHistoryIndex = index;
+      const entry = searchHistory[index];
+      input.value = entry.query;
+      activeTab = entry.tab;
+      updateTabs();
+      moreMenu.hidden = true;
+      runSearch(false);
+    }
+    function runSearch(recordHistory = true) {
       const query = input.value.trim().slice(0, 120);
       if (!query) {
         note.textContent = "検索ワードを入力してください。";
+        updateSearchNav();
         return;
       }
+      if (recordHistory) {
+        const entry = {query: query, tab: activeTab};
+        const current = searchHistory[searchHistoryIndex];
+        if (!current || current.query !== entry.query || current.tab !== entry.tab) {
+          searchHistory.splice(searchHistoryIndex + 1);
+          searchHistory.push(entry);
+          searchHistoryIndex = searchHistory.length - 1;
+        }
+      }
+      updateSearchNav();
       results.replaceChildren();
       if (activeTab === "videos") {
         searchYoutube(query, results, note, "youtube");
@@ -256,12 +316,23 @@
       }
     }
 
+    searchBack.addEventListener("click", () => applySearchHistory(searchHistoryIndex - 1));
+    searchForward.addEventListener("click", () => applySearchHistory(searchHistoryIndex + 1));
+    searchReload.addEventListener("click", () => {
+      if (input.value.trim()) runSearch(false);
+    });
     form.addEventListener("submit", event => {
       event.preventDefault();
-      runSearch();
+      runSearch(true);
     });
-    root.append(form, tabs, moreMenu, note, results);
+    searchNavigation = {
+      back: () => applySearchHistory(searchHistoryIndex - 1),
+      forward: () => applySearchHistory(searchHistoryIndex + 1),
+      reload: () => { if (input.value.trim()) runSearch(false); }
+    };
+    root.append(form, nav, tabs, moreMenu, note, results);
     updateTabs();
+    updateSearchNav();
     input.focus({preventScroll:true});
   }
 
@@ -273,17 +344,52 @@
     buildSearchInterface("videos");
   }
 
-  function openWebViewer(value, title) {
+  function updatePageNavigation() {
+    pageBack.disabled = webPageHistoryIndex <= 0;
+    pageForward.disabled = webPageHistoryIndex < 0 || webPageHistoryIndex >= webPageHistory.length - 1;
+    pageReload.disabled = webPageHistoryIndex < 0;
+  }
+
+  function showWebHistoryEntry(index) {
+    if (index < 0 || index >= webPageHistory.length) return;
+    webPageHistoryIndex = index;
+    const entry = webPageHistory[index];
+    webViewerTitle.textContent = entry.title;
+    webFrame.src = entry.url;
+    webViewer.classList.add("open");
+    state.open = true;
+    state.mode = "web-viewer";
+    updatePageNavigation();
+  }
+
+  function openWebViewer(value, title, addHistory = true) {
     let url;
     try { url = new URL(String(value || ""), window.location.href); } catch (_) { return; }
     if (url.protocol !== "https:") return;
     stopYoutubePlayer();
-    webViewerTitle.textContent = String(title || url.hostname || "検索結果");
-    webFrame.src = url.href;
-    webViewer.classList.add("open");
-    state.open = true;
-    state.mode = "web-viewer";
+    const entry = {
+      url: url.href,
+      title: String(title || url.hostname || "検索結果")
+    };
+    if (addHistory) {
+      webPageHistory.splice(webPageHistoryIndex + 1);
+      webPageHistory.push(entry);
+      webPageHistoryIndex = webPageHistory.length - 1;
+    }
+    showWebHistoryEntry(webPageHistoryIndex);
   }
+
+  pageBack.addEventListener("click", () => showWebHistoryEntry(webPageHistoryIndex - 1));
+  pageForward.addEventListener("click", () => showWebHistoryEntry(webPageHistoryIndex + 1));
+  pageReload.addEventListener("click", () => {
+    if (webPageHistoryIndex < 0) return;
+    const entry = webPageHistory[webPageHistoryIndex];
+    webFrame.src = "about:blank";
+    window.setTimeout(() => {
+      if (webViewer.classList.contains("open")) webFrame.src = entry.url;
+    }, 20);
+  });
+  updatePageNavigation();
 
   function safeHttpsUrl(value) {
     try {
