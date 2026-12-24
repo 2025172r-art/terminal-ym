@@ -1,0 +1,22 @@
+name: Inspect avatar projection sizing
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-skin-projection.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect skin overlay and avatar models
+        run: |
+          python - <<'PY'
+          import base64,gzip,glob,re
+          s=gzip.decompress(base64.b64decode(''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
+          for term in ['function createAvatarFrame','function positionSkinFrame','function makeRemoteAvatar','function buildPerson','localSkinFrame','skinFrame.style.width','skinFrame.style.height','frame.style.width','frame.style.height']:
+            hits=[m.start() for m in re.finditer(re.escape(term),s,re.I)]
+            print('\\n###',term,'COUNT',len(hits))
+            for i in hits[:5]: print(s[max(0,i-500):min(len(s),i+2600)])
+          PY
