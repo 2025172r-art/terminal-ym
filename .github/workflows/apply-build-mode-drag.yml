@@ -209,24 +209,12 @@ jobs:
 
           # Clicking an item in move mode selects and begins dragging it.
           # A blank-floor click must no longer teleport the selected item.
-          select_move_old = """  if(state.buildAction==='select'){
-            const group=state.selectedBuildable;if(!group){toast('移動する家具を先に選択してください。');return;}
-            if(groupHasOtherOccupant(group)){toast('誰かが座っている家具は移動できません。');return;}
-            if(groupHasDependentObjects(group)){toast('机の上にPCや小物があるため、机は移動できません。先に上の物を移動してください。');return;}
-            const before={position:group.position.clone(),surface:group.userData.placementSurface||'floor',support:group.userData.supportObjectKey||null,room:group.userData.buildRoom};
-            placeGroupOnSurface(group,point,surfaceHit.surface,surfaceHit.supportGroup);
-            const check=validateBuildPlacement(group);if(!check.ok){group.position.copy(before.position);group.userData.placementSurface=before.surface;group.userData.supportObjectKey=before.support;group.userData.buildRoom=before.room;refreshBuildableSeats(group);toast(check.reason);return;}
-            if(await persistBuildable(group,false)){group.userData.persistedRotationY=group.rotation.y;await refreshSeatClaims();updateBuildPanel();}
-            else{group.position.copy(before.position);group.userData.placementSurface=before.surface;group.userData.supportObjectKey=before.support;group.userData.buildRoom=before.room;refreshBuildableSeats(group);buildWorldColliders(state.worldRoot);}
-            return;
-          }
-          """
-          select_move_new = """  if(state.buildAction==='select'){
-            toast(state.selectedBuildable?'選択した家具をカーソルでドラッグして移動してください。':'家具をクリックして選択し、そのままドラッグしてください。');
-            return;
-          }
-          """
-          replace_once(select_move_old,select_move_new,"replace click-to-teleport with drag-to-move")
+          # Prevent the legacy click-to-teleport path. Furniture moves only by pointer drag.
+          replace_once(
+              "  if(room!==state.room){toast('今いる部屋の設置面を選択してください。');return;}\\n",
+              "  if(room!==state.room){toast('今いる部屋の設置面を選択してください。');return;}\\n  if(state.buildAction==='select'){toast('選択・移動モード：家具を直接ドラッグしてください。');return;}\\n",
+              "disable legacy click-to-teleport"
+          )
 
           # Delete-mode pointer clicks are routed through handleBuildModeClick().
           # In move mode, pointerdown on an object captures that object for dragging.
