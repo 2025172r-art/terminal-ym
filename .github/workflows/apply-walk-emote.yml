@@ -1,0 +1,245 @@
+name: Apply grounded walking and loser emote
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/apply-walk-emote.yml"
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch, validate and repack classroom
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('fs');
+          const zlib=require('zlib');
+          const vm=require('vm');
+          let b='';
+          for(let i=1;i<=9;i++){
+            b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          }
+          let html=zlib.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          function once(oldText,newText,label){
+            const count=html.split(oldText).length-1;
+            if(count!==1) throw new Error(label+' expected 1 match, got '+count);
+            html=html.replace(oldText,newText);
+          }
+
+          once(
+            '<button id="details-button" class="ui-btn" aria-haspopup="true" aria-expanded="false">詳細 ▾</button>',
+            '<button id="details-button" class="ui-btn" aria-haspopup="true" aria-expanded="false">詳細 ▾</button><button id="emote-button" class="ui-btn soft" type="button" title="エモート：この負け犬が！" aria-label="エモート：この負け犬が！">🗯️ エモート</button>',
+            'emote button'
+          );
+
+          once(
+            "root.userData.head=head;root.userData.rig={torso,hips,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand};root.userData.pose='stand';",
+            "root.userData.head=head;root.userData.rig={torso,hips,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand};root.userData.pose='stand';root.userData.walkState={phase:0,amount:0};root.userData.activeEmote=null;leftFoot.position.y=.06;rightFoot.position.y=.06;",
+            'avatar rig initialization'
+          );
+
+          const poseStart=html.indexOf("function applyAvatarPose(root,pose='stand'){");
+          const poseEnd=html.indexOf("\nfunction makeNameSprite",poseStart);
+          if(poseStart<0||poseEnd<0) throw new Error('applyAvatarPose boundaries not found');
+          const poseFunction=`function applyAvatarPose(root,pose='stand'){
+            if(!root?.userData?.rig||root.userData.pose===pose)return;
+            const r=root.userData.rig;
+            for(const k of ['torso','hips','leftLeg','rightLeg','leftArm','rightArm'])r[k].rotation.set(0,0,0);
+            r.leftArm.rotation.z=.1;r.rightArm.rotation.z=-.1;
+            root.scale.set(1,1,1);
+            r.leftHand.position.set(-.47,.96,0);r.rightHand.position.set(.47,.96,0);
+            r.leftFoot.position.set(-.16,.06,.09);r.rightFoot.position.set(.16,.06,.09);
+            r.leftFoot.rotation.set(0,0,0);r.rightFoot.rotation.set(0,0,0);
+            if(root.userData.walkState)root.userData.walkState.amount=0;
+            if(pose==='sit_chair'||pose==='sit_sofa'||pose==='sit_cinema'){
+              r.leftLeg.rotation.x=-1.22;r.rightLeg.rotation.x=-1.22;
+              r.leftArm.rotation.x=-.78;r.rightArm.rotation.x=-.78;
+              r.leftHand.position.set(-.42,.87,-.26);r.rightHand.position.set(.42,.87,-.26);
+              r.torso.rotation.x=.04;
+            }else if(pose==='crouch'){
+              root.scale.y=.72;
+              r.leftLeg.rotation.x=-.62;r.rightLeg.rotation.x=-.62;
+              r.torso.rotation.x=-.12;
+              r.leftArm.rotation.x=-.22;r.rightArm.rotation.x=-.22;
+              r.leftHand.position.set(-.47,.78,-.12);r.rightHand.position.set(.47,.78,-.12);
+            }else if(pose==='jump'){
+              r.leftArm.rotation.z=.72;r.rightArm.rotation.z=-.72;
+            }
+            root.userData.pose=pose;
+          }`;
+
+          const locomotion=`
+          function updateAvatarLocomotion(root,dt,speed=0,now=performance.now()){
+            const rig=root?.userData?.rig;if(!rig)return;
+            const gait=root.userData.walkState||(root.userData.walkState={phase:0,amount:0});
+            const canWalk=root.userData.pose==='stand';
+            const target=canWalk&&speed>.09?THREE.MathUtils.clamp(speed/2.15,.12,1):0;
+            gait.amount+=(target-gait.amount)*Math.min(1,dt*(target>gait.amount?14:9));
+            if(canWalk){
+              rig.torso.rotation.x=0;
+              rig.leftArm.rotation.z=.1;rig.rightArm.rotation.z=-.1;
+            }
+            if(gait.amount>.002&&canWalk){
+              gait.phase+=dt*(6.25+Math.min(3.8,speed)*1.35);
+              const swing=Math.sin(gait.phase),liftL=Math.max(0,swing),liftR=Math.max(0,-swing),a=gait.amount;
+              rig.leftLeg.rotation.x=swing*.52*a;
+              rig.rightLeg.rotation.x=-swing*.52*a;
+              rig.leftArm.rotation.x=-swing*.31*a;
+              rig.rightArm.rotation.x=swing*.31*a;
+              rig.leftFoot.position.set(-.16,.06+liftL*.085*a,.09-swing*.12*a);
+              rig.rightFoot.position.set(.16,.06+liftR*.085*a,.09+swing*.12*a);
+              rig.leftFoot.rotation.x=-liftL*.16*a;
+              rig.rightFoot.rotation.x=-liftR*.16*a;
+              rig.leftHand.position.set(-.47,.96,swing*.075*a);
+              rig.rightHand.position.set(.47,.96,-swing*.075*a);
+            }else if(gait.amount<=.002&&canWalk){
+              gait.amount=0;
+              rig.leftLeg.rotation.x=0;rig.rightLeg.rotation.x=0;
+              rig.leftArm.rotation.x=0;rig.rightArm.rotation.x=0;
+              rig.leftFoot.position.set(-.16,.06,.09);rig.rightFoot.position.set(.16,.06,.09);
+              rig.leftFoot.rotation.set(0,0,0);rig.rightFoot.rotation.set(0,0,0);
+              rig.leftHand.position.set(-.47,.96,0);rig.rightHand.position.set(.47,.96,0);
+            }
+            const emote=root.userData.activeEmote;
+            if(emote){
+              const elapsed=now-emote.startedAt;
+              if(elapsed>=emote.duration){
+                root.remove(emote.bubble);
+                emote.bubble.material?.map?.dispose?.();
+                emote.bubble.material?.dispose?.();
+                root.userData.activeEmote=null;
+                if(canWalk){rig.rightArm.rotation.x=0;rig.rightArm.rotation.z=-.1;rig.rightHand.position.set(.47,.96,0);}
+              }else{
+                const enter=Math.min(1,elapsed/150),leave=Math.min(1,(emote.duration-elapsed)/360);
+                const weight=Math.min(enter,leave);
+                if(canWalk){
+                  rig.rightArm.rotation.x=1.08*weight;
+                  rig.rightArm.rotation.z=-.58*weight-.1*(1-weight);
+                  rig.rightHand.position.set(.50,1.16*weight+.96*(1-weight),-.30*weight);
+                  rig.torso.rotation.x=-.045*weight;
+                }
+                emote.bubble.position.y=3.02+Math.min(.22,elapsed/1000*.18);
+                emote.bubble.material.opacity=Math.min(1,enter,leave);
+              }
+            }
+          }
+
+          function showAvatarEmote(root,kind='loser'){
+            if(!root)return;
+            const old=root.userData.activeEmote;
+            if(old){
+              root.remove(old.bubble);
+              old.bubble.material?.map?.dispose?.();
+              old.bubble.material?.dispose?.();
+            }
+            const bubble=makeNameSprite(kind==='loser'?'この負け犬が！':'エモート');
+            bubble.scale.set(2.55,.66,1);
+            bubble.position.set(0,3.02,0);
+            bubble.renderOrder=20;
+            bubble.material.depthTest=false;
+            root.add(bubble);
+            root.userData.activeEmote={kind,startedAt:performance.now(),duration:1900,bubble};
+          }
+
+          function activateLoserEmote(){
+            const now=Date.now();
+            if(now<(state.emoteCooldownUntil||0))return;
+            if(!state.worldChannel){toast('エモートはオンライン接続後に使えます。');return;}
+            state.emoteCooldownUntil=now+650;
+            state.emoteKind='loser';
+            state.emoteSeq=(state.emoteSeq||0)+1;
+            state.emoteUntil=now+1900;
+            if(state.playerAvatar)showAvatarEmote(state.playerAvatar,'loser');
+            trackPresence(true);
+            toast('「この負け犬が！」エモートを送信しました。');
+          }
+          `;
+
+          html=html.slice(0,poseStart)+poseFunction+locomotion+html.slice(poseEnd);
+
+          once(
+            "pos.y=root.position.y+(crouched?1.38:1.98);",
+            "pos.y=root.position.y+.06;",
+            'skin frame ground anchor'
+          );
+          once(
+            "frame.style.transform='translate(-50%,-100%) scale('+perspectiveScale+','+(perspectiveScale*(crouched?0.68:1))+')';",
+            "const gait=root.userData.walkState||{phase:0,amount:0};const bob=Math.max(0,Math.sin(gait.phase*2))*2.2*gait.amount;const tilt=Math.sin(gait.phase)*1.15*gait.amount;frame.style.transform='translate(-50%,-100%) translateY('+(-bob)+'px) rotate('+tilt+'deg) scale('+perspectiveScale+','+(perspectiveScale*(crouched?0.68:1))+')';",
+            'skin frame gait motion'
+          );
+
+          const remoteStart=html.indexOf('function updateRemoteAvatars(dt){');
+          const remoteEnd=html.indexOf('\nfunction updateAvatarProjection',remoteStart);
+          if(remoteStart<0||remoteEnd<0) throw new Error('updateRemoteAvatars boundaries not found');
+          const remoteFunction=`function updateRemoteAvatars(dt){
+            const blend=Math.min(1,dt*14),now=performance.now();
+            for(const avatar of state.remoteAvatars.values()){
+              const root=avatar.root,beforeX=root.position.x,beforeZ=root.position.z;
+              root.position.lerp(avatar.targetPosition,blend);
+              const movedSpeed=Math.hypot(root.position.x-beforeX,root.position.z-beforeZ)/Math.max(dt,.001);
+              const remaining=Math.hypot(avatar.targetPosition.x-root.position.x,avatar.targetPosition.z-root.position.z);
+              const speed=Math.max(movedSpeed,remaining>.08?Math.min(3.2,remaining*3.5):0);
+              let delta=((avatar.targetYaw-root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+              root.rotation.y+=delta*blend;
+              updateAvatarLocomotion(root,dt,speed,now);
+            }
+          }`;
+          html=html.slice(0,remoteStart)+remoteFunction+html.slice(remoteEnd);
+
+          once(
+            "avatar.targetYaw=Number(meta.yaw)||0;applyAvatarPose(avatar.root,meta.pose||'stand');",
+            "avatar.targetYaw=Number(meta.yaw)||0;applyAvatarPose(avatar.root,meta.pose||'stand');const emoteSeq=Number(meta.emote_seq)||0;if(emoteSeq&&emoteSeq!==avatar.lastEmoteSeq&&meta.emote==='loser'){avatar.lastEmoteSeq=emoteSeq;showAvatarEmote(avatar.root,'loser');}",
+            'remote emote reception'
+          );
+          once(
+            "pc_share_active:Boolean(state.pcShareStream),updated_at:new Date().toISOString()",
+            "pc_share_active:Boolean(state.pcShareStream),emote:state.emoteKind&&Date.now()<state.emoteUntil?state.emoteKind:null,emote_seq:Number(state.emoteSeq)||0,updated_at:new Date().toISOString()",
+            'presence emote sync'
+          );
+          once(
+            "state.camera=camera;",
+            "state.camera=camera;$('emote-button')?.addEventListener('click',activateLoserEmote);",
+            'emote button binding'
+          );
+          once(
+            "animate.last=now;if(!state.emergencyVisible){",
+            "animate.last=now;if(state.emoteKind&&Date.now()>=state.emoteUntil){state.emoteKind=null;if(state.worldChannel)trackPresence(true);}if(!state.emergencyVisible){",
+            'emote expiry'
+          );
+
+          const indexPath='public/index.html';
+          let index=fs.readFileSync(indexPath,'utf8');
+          const oldToken='20261224-avatar-depth-perspective-v25';
+          const newToken='20261224-avatar-walking-emote-v26';
+          const tokenCount=index.split(oldToken).length-1;
+          if(tokenCount!==2) throw new Error('cache token expected 2 matches, got '+tokenCount);
+          index=index.split(oldToken).join(newToken);
+          fs.writeFileSync(indexPath,index);
+
+          const scriptAt=html.indexOf('const SUPABASE_URL');
+          const scriptOpen=html.lastIndexOf('<script',scriptAt);
+          const scriptStart=html.indexOf('>',scriptOpen)+1;
+          const scriptEnd=html.indexOf('</script>',scriptAt);
+          if(scriptAt<0||scriptOpen<0||scriptStart<=0||scriptEnd<0)throw new Error('main script block not found');
+          new vm.Script(html.slice(scriptStart,scriptEnd),{filename:'classroom-main.js'});
+
+          const packed=zlib.gzipSync(Buffer.from(html,'utf8'),{level:9,mtime:0}).toString('base64');
+          const chunkSize=Math.ceil(packed.length/9);
+          if(chunkSize>10000)throw new Error('payload too large for 9 chunks: '+packed.length);
+          for(let i=0;i<9;i++){
+            const chunk=packed.slice(i*chunkSize,(i+1)*chunkSize);
+            fs.writeFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64',chunk+'\n');
+          }
+          if(!html.includes("function updateAvatarLocomotion")||!html.includes("この負け犬が！")||!html.includes("avatar.lastEmoteSeq"))throw new Error('patch verification failed');
+          console.log('PATCH_OK html='+html.length+' compressedBase64='+packed.length+' chunkSize='+chunkSize+' chunks=9');
+          console.log('WALK: joint swing, arm counter-swing, foot lift, speed-aware fade, stationary reset');
+          console.log('GROUND: shoes lowered to floor contact; HTML skin anchor aligned at foot level and gait bob added');
+          console.log('EMOTE: button, synchronized presence sequence, taunt bubble, pointing gesture, auto expiry');
+          console.log('SYNTAX_OK');
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/index.html public/classroom_payload.part-*.b64
+          git commit -m "Add grounded avatar walking and loser emote"
+          git push
