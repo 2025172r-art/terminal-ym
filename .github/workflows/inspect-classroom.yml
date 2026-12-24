@@ -1,4 +1,4 @@
-name: Inspect room geometry and YMcraft workstation source
+name: Inspect precise room and PC code
 on:
   push:
     paths:
@@ -8,23 +8,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode and inspect geometry and workstation code
+      - name: Print targeted source ranges
         run: |
           python - <<'PY'
-          import base64,gzip,glob,re
-          p=''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64')))
-          s=gzip.decompress(base64.b64decode(p)).decode()
-          terms=[
-            'addRoomShell','function addRoomShell','function buildDoor','doorOpen','cinemaDoorOpen',
-            'buildWorldColliders','isInsideRoom1','roomForPosition','YMcfaft','YMcraft','game1',
-            'registerChair','buildChair','buildComputer','computer','PC','room1SeatColumns',
-            'room1ExtraSeatIndex','ROOM 01','WORKSPACE // 01','addTextSign'
-          ]
+          import base64,gzip,glob
+          s=gzip.decompress(base64.b64decode(''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
+          terms=['function addRoomShell','function buildDoor','function openDoor','function toggleDoor','state.activeDoor','state.cinemaDoor','const stations=','room1SeatColumns=','function syncBuildableComputerRegistry','function registerBuildable','function buildWorldColliders','function collidesAt','function updateMovement','function isInsideRoom1','function isInsideTerminal','function isInsideCinema','function roomForPosition']
           for term in terms:
-            hits=[m.start() for m in re.finditer(re.escape(term),s,re.I)]
-            print('\\n###',term,'HITS',len(hits))
-            for i in hits[:18]:
-              a=max(0,i-900);b=min(len(s),i+1900)
-              print('--- OFFSET',i,'---')
-              print(s[a:b].replace('\\n',' ')[:2600])
+            i=s.find(term)
+            print('\\n===== '+term+' @ '+str(i)+' =====')
+            if i>=0: print(s[i:min(len(s),i+3000)])
           PY
