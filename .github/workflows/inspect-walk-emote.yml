@@ -1,0 +1,30 @@
+name: Inspect avatar walk and emotes
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-walk-emote.yml"
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect packed classroom source
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          let b='';
+          for(let i=1;i<=9;i++) b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const html=zlib.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          const terms=[/負け犬/g,/犬/g,/ふちゅう/g,/府中/g,/fuchu/ig,/emote/ig,/emotion/ig,/taunt/ig,/walk/ig,/walking/ig,/idle/ig,/positionSkinFrame/g,/updateRemoteAvatars/g];
+          for(const re of terms){
+            const ms=[...html.matchAll(re)];
+            console.log('\\n### '+re+' COUNT '+ms.length);
+            for(const m of ms.slice(0,12)){
+              const a=Math.max(0,m.index-420),e=Math.min(html.length,m.index+680);
+              console.log('--- '+m.index+' ---\\n'+html.slice(a,e).replace(/\\n{3,}/g,'\\n\\n'));
+            }
+          }
+          console.log('\\n### HTML_LENGTH '+html.length);
+          NODE
