@@ -209,10 +209,10 @@ jobs:
 
           # Clicking an item in move mode selects and begins dragging it.
           # A blank-floor click must no longer teleport the selected item.
-          # Prevent the legacy click-to-teleport path. Furniture moves only by pointer drag.
+          # Prevent the legacy click-to-teleport path; only the pointer drag handler moves objects.
           replace_once(
-              "  if(room!==state.room){toast('今いる部屋の設置面を選択してください。');return;}\\n",
-              "  if(room!==state.room){toast('今いる部屋の設置面を選択してください。');return;}\\n  if(state.buildAction==='select'){toast('選択・移動モード：家具を直接ドラッグしてください。');return;}\\n",
+              "const point=surfaceHit.point,room=roomForPosition(point.x,point.z);",
+              "const point=surfaceHit.point,room=roomForPosition(point.x,point.z);\\n  if(state.buildAction==='select'){toast('選択・移動モード：家具を直接ドラッグしてください。');return;}",
               "disable legacy click-to-teleport"
           )
 
