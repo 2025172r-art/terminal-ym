@@ -1,23 +1,28 @@
-name: Inspect seat registration and player rotation
+name: Inspect CLASSROOM doors, seating and performance
 on:
   push:
     paths:
       - ".github/workflows/inspect-classroom.yml"
+permissions:
+  contents: read
 jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect seat functions and camera updates
+      - name: Inspect source regions
         run: |
           python - <<'PY'
           import base64,gzip,glob,re
           s=gzip.decompress(base64.b64decode(''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
-          terms=['function registerSeat','function registerChair','registerSeat(','registerChair(','function setSeated','function onPointerMove','function onKeyDown','function updateCamera','function renderLoop','function animate','function frame','state.camera.rotation','state.playerAvatar.rotation.y']
+          terms=['function addRoomShell','function buildDoor','function isInsideRoom1','function roomForPosition','function registerSeat','function registerChair','function registerSofa','座席が設定されていません','state.seats.length','function sit','function trySit','function animate','renderer.shadowMap.enabled','setPixelRatio','new THREE.WebGLRenderer','function movePlayer','function updateMovement','doorMeshes','wallMeshes','collision']
           for term in terms:
-            hits=[m.start() for m in re.finditer(re.escape(term),s)]
+            hits=[m.start() for m in re.finditer(re.escape(term),s,re.I)]
             print('\\n###',term,'HITS',len(hits))
-            for i in hits[:8]:
+            for i in hits[:5]:
               print('---',i,'---')
-              print(s[max(0,i-550):min(len(s),i+1550)].replace('\\n',' ')[:2200])
+              print(s[max(0,i-450):min(len(s),i+1700)].replace('\\n',' ')[:2200])
+          print('\\n### COUNTS')
+          for term in ['new THREE.Mesh(','new THREE.BoxGeometry(','castShadow=true','receiveShadow=true','state.seats.push','registerChair(']:
+            print(term,s.count(term))
           PY
