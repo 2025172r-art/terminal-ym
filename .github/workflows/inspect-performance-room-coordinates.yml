@@ -1,0 +1,26 @@
+name: Inspect CLASSROOM performance and room coordinates
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-performance-room-coordinates.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print exact world and realtime functions
+        run: |
+          python - <<'PY'
+          import base64,gzip,glob,re
+          s=gzip.decompress(base64.b64decode(''.join(open(p).read().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
+          for term in ['function createWorld(){','function trackPresence(','function updateAvatarProjection(','function updateRemoteAvatars(','function syncCinemaPlayhead(','function handleBuildModeClick(','function raycastClick(']:
+            i=s.find(term)
+            print('\\n===== '+term+' INDEX '+str(i)+' =====')
+            if i>=0: print(s[i:i+11000])
+          print('\\n===== room markers =====')
+          for m in re.finditer(r'game1|YMCRAFT|YMcraft|ROOM 01|buildRoom',s,re.I):
+            if m.start()>56000 and m.start()<75000:
+              print('---',m.start(),'---',s[m.start()-180:m.start()+600])
+          PY
