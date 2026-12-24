@@ -17,6 +17,6 @@ jobs:
           let b='';for(let i=1;i<=9;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
           const h=zlib.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
           const show=(label,p,n=3200)=>{console.log('\\n### '+label+' @'+p+'\\n'+h.slice(Math.max(0,p-400),Math.min(h.length,p+n)));};
-          const patterns=[/function [A-Za-z0-9_$]*(Person|Avatar|Player|Pose|Walk|Run|Emoji|Emote|Action|Animat)[A-Za-z0-9_$]*\\s*\\(/ig,/\\b(leg|arm|foot|feet|limb|pose|emoji|walk|stride|step|swing)\\b/ig,/エモート|感情|ポーズ|歩行|歩く|負け犬/g,/\\b(emote|emoji|reaction|action|pose)\\b/ig];
+          const patterns=[/function [A-Za-z0-9_$]*(Person|Avatar|Player|Pose|Walk|Run|Emoji|Emote|Action|Animat)[A-Za-z0-9_$]*/ig,/(leg|arm|foot|feet|limb|pose|emoji|walk|stride|step|swing)/ig,/エモート|感情|ポーズ|歩行|歩く|負け犬/g,/(emote|emoji|reaction|action|pose)/ig];
           for(const re of patterns){const ms=[...h.matchAll(re)];console.log('\\n### MATCH '+re+' COUNT '+ms.length);for(const m of ms.slice(0,32))show(String(m[0]),m.index,re.source.startsWith('function')?3800:1100);}
           NODE
