@@ -192,7 +192,7 @@ jobs:
 
           # Clicking while the delete lever is ON deletes each clicked object.
           replace_once(
-              "  const surfaceHit=findBuildSurface();\n",
+              "  const objectHit=objectHits.find(h=>buildableFromObject(h.object));\n  const surfaceHit=findBuildSurface();\n",
               """  const surfaceHit=findBuildSurface();
 
             if(state.buildAction==='delete'){
