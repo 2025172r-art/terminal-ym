@@ -1,0 +1,52 @@
+name: Rename build palette computer to PC
+on:
+  push:
+    paths:
+      - ".github/workflows/rename-pc-label.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update label and validate
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64,gzip,glob,re,subprocess
+          from pathlib import Path
+          parts=[Path(f'public/classroom_payload.part-{i:02d}.b64') for i in range(1,10)]
+          raw=''.join(p.read_text().strip() for p in parts)
+          html=gzip.decompress(base64.b64decode(raw)).decode()
+          old='<button data-build-type="pc" class="ui-btn">パソコン</button>'
+          new='<button data-build-type="pc" class="ui-btn" aria-label="PCを配置">PC</button>'
+          if html.count(old)!=1: raise SystemExit('PC palette label mismatch: '+str(html.count(old)))
+          html=html.replace(old,new,1)
+          # Confirm the shared PC type routes to terminal and YMcraft registries by room.
+          assert "group.userData.buildType!=='pc'" in html
+          assert "if(group.userData.buildRoom==='terminal')" in html
+          assert "else if(group.userData.buildRoom==='game1')" in html
+          enc=base64.b64encode(gzip.compress(html.encode(),compresslevel=9,mtime=0)).decode()
+          sizes=[10000]+[8000]*8
+          if len(enc)>sum(sizes): raise SystemExit('payload overflow')
+          pos=0
+          for p,n in zip(parts,sizes): p.write_text(enc[pos:pos+n]); pos+=n
+          if pos<len(enc): raise SystemExit('split overflow')
+          for i,src in enumerate(re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',html,re.I|re.S)):
+            if src.strip():
+              q=Path(f'/tmp/inline-{i}.js'); q.write_text(src); subprocess.run(['node','--check',str(q)],check=True)
+          ip=Path('public/index.html'); idx=ip.read_text()
+          ts=re.findall(r'20261224-[A-Za-z0-9-]+',idx)
+          if not ts: raise SystemExit('cache token missing')
+          idx=idx.replace(ts[-1],'20261224-pc-label-unified-v23')
+          ip.write_text(idx)
+          print('PATCH_OK: unified PC label; room-specific routes preserved; scripts checked')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classroom_payload.part-*.b64 public/index.html
+          git commit -m "Unify PC build palette label"
+          git push
