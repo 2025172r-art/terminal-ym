@@ -1,0 +1,78 @@
+name: Unify PC build item and room routing
+on:
+  push:
+    paths:
+      - ".github/workflows/unify-room-pc.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch packed CLASSROOM app and validate
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64,gzip,glob,re,subprocess
+          from pathlib import Path
+          parts=[Path(f'public/classroom_payload.part-{i:02d}.b64') for i in range(1,10)]
+          packed=''.join(p.read_text().strip() for p in parts)
+          html=gzip.decompress(base64.b64decode(packed)).decode()
+          old='<button data-build-type="pc" class="ui-btn">パソコン</button>'
+          new='<button data-build-type="pc" class="ui-btn" aria-label="PCを配置">PC</button>'
+          if html.count(old)!=1: raise SystemExit(f'PC palette label anchor count: {html.count(old)}')
+          html=html.replace(old,new,1)
+          old2="""  if(group.userData.buildRoom==='terminal'){
+    state.terminalPCs.push({id,x:group.position.x,z:group.position.z,screen:group.userData.buildScreen,monitor:group.userData.buildMonitor,group});
+  }else if(group.userData.buildRoom==='game1'){
+    group.userData.buildScreen.userData.station=id;group.userData.buildMonitor.userData.station=id;
+    state.stations.push({id,x:group.position.x,z:group.position.z,screen:group.userData.buildScreen,monitor:group.userData.buildMonitor,group});
+  }
+"""
+          new2="""  // Resolve the PC's role from its actual room every time it is registered.
+  // The build palette has one shared 'pc' object type; only its room changes the app.
+  const room=roomForPosition(group.position.x,group.position.z);
+  group.userData.buildRoom=room;
+  if(room==='terminal'){
+    state.terminalPCs.push({id,x:group.position.x,z:group.position.z,screen:group.userData.buildScreen,monitor:group.userData.buildMonitor,group});
+  }else if(room==='game1'){
+    group.userData.buildScreen.userData.station=id;group.userData.buildMonitor.userData.station=id;
+    state.stations.push({id,x:group.position.x,z:group.position.z,screen:group.userData.buildScreen,monitor:group.userData.buildMonitor,group});
+  }
+"""
+          if html.count(old2)!=1: raise SystemExit(f'PC registry anchor count: {html.count(old2)}')
+          html=html.replace(old2,new2,1)
+          # Ensure room-specific PC interaction uses the same shared PC type.
+          assert "group.userData.buildType!=='pc'" in html
+          assert "if(room==='terminal')" in html and "else if(room==='game1')" in html
+          assert '<button data-build-type="pc" class="ui-btn" aria-label="PCを配置">PC</button>' in html
+          out=gzip.compress(html.encode(),compresslevel=9,mtime=0)
+          enc=base64.b64encode(out).decode()
+          sizes=[10000]+[8000]*8
+          if len(enc)>sum(sizes): raise SystemExit('payload exceeds fixed nine-part capacity')
+          pos=0
+          for p,n in zip(parts,sizes): p.write_text(enc[pos:pos+n]); pos+=n
+          if pos<len(enc): raise SystemExit('payload split overflow')
+          # Validate every inline script with Node.js.
+          scripts=re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',html,re.I|re.S)
+          for i,src in enumerate(scripts):
+            if src.strip():
+              q=Path(f'/tmp/inline-{i}.js'); q.write_text(src); subprocess.run(['node','--check',str(q)],check=True)
+          # Advance the cache token so clients receive the updated loader.
+          ip=Path('public/index.html'); idx=ip.read_text()
+          tokens=re.findall(r'20261224-[A-Za-z0-9-]+',idx)
+          if not tokens: raise SystemExit('cache token not found')
+          token=tokens[-1]
+          idx=idx.replace(token,'20261224-unified-room-pc-v22')
+          ip.write_text(idx)
+          print('PATCH_OK',len(html),'bytes; inline scripts',len(scripts),'cache token',token,'-> 20261224-unified-room-pc-v22')
+          print('One PC build type: terminal room => search/video PC; YMcraft room => YMcraft PC')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classroom_payload.part-*.b64 public/index.html
+          git commit -m "Unify PC build item and route by room"
+          git push
