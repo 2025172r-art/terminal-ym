@@ -1,25 +1,19 @@
-name: Inspect CLASSROOM live update and renderer load
+name: Inspect geometry lifecycle
 on:
   push:
     paths:
       - ".github/workflows/inspect-classroom.yml"
-permissions:
-  contents: read
 jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print relevant definitions
-        run: |
+      - run: |
           python - <<'PY'
           import base64,gzip,glob,re
           s=gzip.decompress(base64.b64decode(''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
-          terms=['trackPresence','syncCinemaPlayhead','updateRemoteAvatars','updateAvatarProjection','updateCinemaScreenOverlay','shadow.camera.left','shadow.mapSize.set','seatTarget=','state.seats.push','function loadWorldObjects','registerChair(chair']
-          for term in terms:
+          for term in ['geometry.dispose','material.dispose','disposeObject','removeBuildable','deleteBuildable','state.worldRoot.remove','function delete']:
             hits=[m.start() for m in re.finditer(re.escape(term),s,re.I)]
-            print('\\n### '+term+' count='+str(len(hits)))
-            for i in hits[:4]:
-              print('--- '+str(i)+' ---')
-              print(s[max(0,i-250):min(len(s),i+1800)])
+            print('\\n###',term,len(hits))
+            for i in hits[:4]: print(s[max(0,i-350):min(len(s),i+1200)])
           PY
