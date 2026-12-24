@@ -289,8 +289,8 @@ jobs:
           index_path = Path("public/index.html")
           index = index_path.read_text(encoding="utf-8")
           old_token = "20261224-search-navigation-v20"
-          if index.count(old_token) != 1:
-              raise SystemExit(f"Expected cache token exactly once, found {index.count(old_token)}")
+          if index.count(old_token) != 2:
+              raise SystemExit(f"Expected cache token exactly twice (config + media), found {index.count(old_token)}")
           index = index.replace(old_token, "20261224-build-drag-v21")
           index_path.write_text(index, encoding="utf-8")
 
