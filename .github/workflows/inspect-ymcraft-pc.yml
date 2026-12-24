@@ -1,4 +1,4 @@
-name: Inspect YMcraft PC launch flow
+name: Inspect terminal PC UI for YMcraft option
 on:
   push:
     paths:
@@ -10,22 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print exact YMcraft click path
+      - name: Print terminal PC UI and app launch helpers
         run: |
           python - <<'PY'
-          import base64,gzip,glob,re
+          import base64,gzip,glob
           s=gzip.decompress(base64.b64decode(''.join(open(p).read().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
-          for term in ["function raycastClick(ev)","function openGame","function openStation","function openBuild","function registerGame","function closePC","REMOTE_GAME_URL","const groups=state.stations","state.stations.map","state.stations.find","pc-frame').src","pc-frame').style"]:
-            pos=[];start=0
-            while True:
-              i=s.find(term,start)
-              if i<0:break
-              pos.append(i);start=i+len(term)
-            print('\\n###',term,'COUNT',len(pos))
-            for i in pos[:8]: print('---',i,'---\\n',s[max(0,i-1300):min(len(s),i+3800)])
-          print('\\n### FUNCTION_NAMES')
-          for m in re.finditer(r'(?:async\\s+)?function\\s+([\\w$]+)\\s*\\(',s):
-            n=m.group(1)
-            if any(k in n.lower() for k in ['game','station','pc','computer','spectat']):
-              print(n,m.start())
+          terms=["<div id=\"terminal-pc-modal\"","<div id=\"terminal-pc-choices\"","function launchComputer(","function findOtherPCOccupant(","function openTerminalPc(","function openTerminalWebsite(","function showTerminalPcChooser(","function closeTerminalPc(","function closePC("]
+          for term in terms:
+            i=s.find(term)
+            print('\\n###',term,'INDEX',i)
+            if i>=0: print(s[max(0,i-800):min(len(s),i+5000)])
           PY
