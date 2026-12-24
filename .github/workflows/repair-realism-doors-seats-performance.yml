@@ -16,7 +16,7 @@ jobs:
           python - <<'PY'
           import base64,gzip,glob,re,subprocess
           from pathlib import Path
-          parts=[Path(f"public/classroom_payload.part-{i:02d}.b64") for i in range(1,10)]
+          parts=[Path(f"public/classroom_payload.part-{i:02d}.b64") for i in range(1,11)]
           packed="".join(p.read_text(encoding="utf-8").strip() for p in parts)
           html=gzip.decompress(base64.b64decode(packed)).decode("utf-8")
 
@@ -290,9 +290,11 @@ jobs:
 
           index_path=Path("public/index.html")
           index=index_path.read_text(encoding="utf-8")
+          index=index.replace('<progress id="progress" max="9" value="0">','<progress id="progress" max="10" value="0">')
+          index=index.replace("Array.from({length:9}","Array.from({length:10}")
           tokens=sorted(set(re.findall(r"20261224-[A-Za-z0-9-]+",index)))
           if not tokens: raise SystemExit("cache tokens not found")
-          for token in tokens:index=index.replace(token,"20261224-realism-door-seats-v25")
+          for token in tokens:index=index.replace(token,"20261224-realism-door-seats-v27")
           index_path.write_text(index,encoding="utf-8")
 
           assert "addRoomShell(world,0,0,42,32,7,true,true,-18)" in html
@@ -307,7 +309,7 @@ jobs:
           assert "pcGroup.add(glow)" not in html and "pcGroup.add(pcGlow)" not in html
 
           encoded=base64.b64encode(gzip.compress(html.encode("utf-8"),compresslevel=9,mtime=0)).decode("ascii")
-          sizes=[10000]+[8000]*8
+          sizes=[10000]+[8000]*9
           if len(encoded)>sum(sizes): raise SystemExit(f"Payload overflow: {len(encoded)} chars")
           pos=0
           for part,size in zip(parts,sizes):
@@ -324,7 +326,7 @@ jobs:
           print("SEATS: valid unique IDs; missing chair registrations backfilled")
           print("PERFORMANCE: removed 30 PC point lights; reduced DPR; throttled DOM projections")
           print("REALISM: shared tile, plaster, wood and woven fabric maps; focused shadows")
-          print("CACHE: 20261224-realism-door-seats-v25")
+          print("CACHE: 20261224-realism-door-seats-v27")
           PY
       - name: Commit repaired classroom
         run: |
