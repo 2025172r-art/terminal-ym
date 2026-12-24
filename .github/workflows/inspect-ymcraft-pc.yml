@@ -1,23 +1,96 @@
-name: Inspect terminal PC UI for YMcraft option
+name: Add YMcraft launcher to terminal PCs
 on:
   push:
     paths:
       - ".github/workflows/inspect-ymcraft-pc.yml"
 permissions:
-  contents: read
+  contents: write
 jobs:
-  inspect:
+  patch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print terminal PC UI and app launch helpers
+      - name: Patch terminal PC chooser and validate
         run: |
+          set -euo pipefail
           python - <<'PY'
-          import base64,gzip,glob
-          s=gzip.decompress(base64.b64decode(''.join(open(p).read().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
-          terms=["<div id=\"terminal-pc-modal\"","<div id=\"terminal-pc-choices\"","function launchComputer(","function findOtherPCOccupant(","function openTerminalPc(","function openTerminalWebsite(","function showTerminalPcChooser(","function closeTerminalPc(","function closePC("]
-          for term in terms:
-            i=s.find(term)
-            print('\\n###',term,'INDEX',i)
-            if i>=0: print(s[max(0,i-800):min(len(s),i+5000)])
+          import base64, gzip, glob, re, subprocess
+          from pathlib import Path
+
+          parts=[Path(f"public/classroom_payload.part-{i:02d}.b64") for i in range(1,10)]
+          packed="".join(p.read_text(encoding="utf-8").strip() for p in parts)
+          html=gzip.decompress(base64.b64decode(packed)).decode("utf-8")
+
+          def replace_once(old,new,label):
+              global html
+              count=html.count(old)
+              if count!=1:
+                  raise SystemExit(f"{label}: expected one match, got {count}")
+              html=html.replace(old,new,1)
+              print("PATCHED",label)
+
+          old_choices="""    <div id="terminal-pc-choices">
+      <button id="terminal-search-choice" class="ui-btn soft">🔎 検索</button>
+      <button id="terminal-video-choice" class="ui-btn primary">▶ 動画</button>
+      <button id="terminal-local-video-choice" class="ui-btn">この端末の動画ファイル</button>
+    </div>"""
+          new_choices="""    <div id="terminal-pc-choices">
+      <button id="terminal-game-choice" class="ui-btn primary">🎮 YMcraftをプレイ</button>
+      <button id="terminal-search-choice" class="ui-btn soft">🔎 検索</button>
+      <button id="terminal-video-choice" class="ui-btn soft">▶ 動画</button>
+      <button id="terminal-local-video-choice" class="ui-btn">この端末の動画ファイル</button>
+    </div>"""
+          replace_once(old_choices,new_choices,"add YMcraft button to terminal PC menu")
+
+          old_listener="$('terminal-search-choice').addEventListener('click',()=>openTerminalWebsite('search'));"
+          new_listener="""$('terminal-game-choice').addEventListener('click',()=>{
+              const station=state.activeTerminalPC;
+              if(!station){toast('PCを選択できませんでした。');return;}
+              closeTerminalPc();
+              launchComputer(station,false,null);
+            });
+            $('terminal-search-choice').addEventListener('click',()=>openTerminalWebsite('search'));"""
+          replace_once(old_listener,new_listener,"wire terminal YMcraft button to the existing game iframe")
+
+          index_path=Path("public/index.html")
+          index=index_path.read_text(encoding="utf-8")
+          old_token="20261224-build-drag-v21"
+          if index.count(old_token)!=2:
+              raise SystemExit(f"Expected cache token twice, got {index.count(old_token)}")
+          index=index.replace(old_token,"20261224-terminal-ymcraft-v22")
+          index_path.write_text(index,encoding="utf-8")
+
+          encoded=base64.b64encode(gzip.compress(html.encode("utf-8"),compresslevel=9,mtime=0)).decode("ascii")
+          sizes=[10000]+[8000]*8
+          if len(encoded)>sum(sizes): raise SystemExit(f"Compressed payload too large: {len(encoded)}")
+          pos=0
+          for part,size in zip(parts,sizes):
+              part.write_text(encoded[pos:pos+size],encoding="utf-8")
+              pos+=size
+          if pos<len(encoded): raise SystemExit("Payload split overflow")
+
+          scripts=re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>",html,re.I|re.S)
+          checked=0
+          for i,script in enumerate(scripts):
+              if not script.strip(): continue
+              temp=Path(f"/tmp/classroom-inline-{i}.js")
+              temp.write_text(script,encoding="utf-8")
+              subprocess.run(["node","--check",str(temp)],check=True)
+              checked+=1
+
+          assert 'id="terminal-game-choice"' in html
+          assert "launchComputer(station,false,null)" in html
+          assert "frame.src=REMOTE_GAME_URL" in html
+          assert "terminal-search-choice" in html and "terminal-video-choice" in html
+          print("PATCH_OK",len(html),"bytes",len(encoded),"base64 chars","inline scripts checked",checked)
+          print("OK: terminal PCs can launch YMcraft through the same existing iframe as game-room PCs")
+          print("OK: search, YouTube and local-video choices remain available")
+          print("OK: helper cache token updated to 20261224-terminal-ymcraft-v22")
           PY
+      - name: Commit patched game payload
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classroom_payload.part-*.b64 public/index.html
+          git commit -m "Add YMcraft launch to terminal PCs"
+          git push
