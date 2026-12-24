@@ -43,7 +43,7 @@ jobs:
             frame.style.display=show?'block':'none';
             frame.style.left=x+'px';
             frame.style.top=y+'px';
-            frame.style.transform='translate(-50%,-100%) scale('+perspectiveScale+','+(perspectiveScale*(crouched?.68:1))+')';
+            frame.style.transform='translate(-50%,-100%) scale('+perspectiveScale+','+(perspectiveScale*(crouched?0.68:1))+')';
           }"""
           if html.count(old)!=1: raise SystemExit(f"positionSkinFrame anchor count {html.count(old)}")
           html=html.replace(old,new,1)
