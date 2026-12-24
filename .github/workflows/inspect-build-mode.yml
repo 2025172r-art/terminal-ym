@@ -1,4 +1,4 @@
-name: Inspect CLASSROOM build mode
+name: Inspect CLASSROOM build mode details
 on:
   push:
     paths:
@@ -10,29 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode and inspect build mode implementation
+      - name: Print exact build mode handlers
         run: |
           python - <<'PY'
-          import base64,gzip,glob,re
+          import base64,gzip,glob
           s=gzip.decompress(base64.b64decode(''.join(open(p).read().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
-          print('HTML_LENGTH',len(s))
           terms=[
-            'buildMode','build-mode','建築モード','建築モードを終了','削除モード','削除','isBuildMode',
-            'buildState','buildModeActive','placementMode','selectedBuild','selectedObject',
-            'pointerlockchange','requestPointerLock','exitPointerLock',
-            'addEventListener(\'pointerdown\'','addEventListener(\'pointermove\'','addEventListener(\'pointerup\'',
-            'Raycaster','raycaster','drag','TransformControls','OrbitControls',
-            'addEventListener(\'keydown\'','state.keys','updateMovement','animate('
+            'function enterBuildMode','function exitBuildMode','function handleBuildModeClick',
+            'function onPointerDown','function onPointerMove','function onPointerUp',
+            "function onKeyDown","$('build-delete-tool')","$('build-select-tool')",
+            "build-delete-tool').addEventListener","build-select-tool').addEventListener",
+            'function registerBuildable','function saveBuildable','function removeBuildable',
+            'function syncBuildable','function renderBuildPanel','function selectBuild'
           ]
           for term in terms:
-            hits=[m.start() for m in re.finditer(re.escape(term),s,re.I)]
-            print('\\n###',repr(term),'COUNT',len(hits))
-            for i in hits[:5]:
-              print('---',i,'---')
-              print(s[max(0,i-650):min(len(s),i+1800)].replace('\\n',' ')[:2450])
-          print('\\nFUNCTIONS')
-          for m in re.finditer(r'(?:async\\s+)?function\\s+([\\w$]+)\\s*\\(',s):
-            n=m.group(1)
-            if any(k in n.lower() for k in ['build','place','delete','drag','move','pointer','key','ray','object','select','mode','edit']):
-              print(n,m.start())
+            i=s.find(term)
+            print('\\n###',term,'INDEX',i)
+            if i>=0: print(s[max(0,i-1600):min(len(s),i+5200)])
           PY
