@@ -16,11 +16,8 @@ jobs:
           const fs=require('fs'),zlib=require('zlib');
           let b='';for(let i=1;i<=9;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
           const h=zlib.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
-          const show=(label,p,n=2400)=>console.log('\\n### '+label+' @'+p+'\\n'+h.slice(Math.max(0,p-300),Math.min(h.length,p+n)));
+          const show=(label,p,n=2400)=>console.log('\n### '+label+' @'+p+'\n'+h.slice(Math.max(0,p-300),Math.min(h.length,p+n)));
           for(const t of ['id="top-actions"','id="mobile-controls"','function createWorld()','function trackPresence(','function updateRemoteAvatars(','function animate(','PlaneGeometry']){
             let p=h.indexOf(t);if(p>=0)show(t,p,t==='function createWorld()'?6500:t==='function trackPresence('?2800:2400);
-          }
-          for(const re of [/addEventListener\\(['"]keydown['"]/g,/addEventListener\\(['"]keyup['"]/g,/class="[^"]*emote[^"]*"/ig]){
-            for(const m of [...h.matchAll(re)].slice(0,8))show(String(m[0]),m.index,1200);
           }
           NODE
