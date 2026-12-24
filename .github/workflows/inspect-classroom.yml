@@ -1,4 +1,4 @@
-name: Inspect precise room and PC code
+name: Inspect seated camera and chair rotation code
 on:
   push:
     paths:
@@ -8,14 +8,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print targeted source ranges
+      - name: Locate seated movement and chair references
         run: |
           python - <<'PY'
-          import base64,gzip,glob
+          import base64,gzip,glob,re
           s=gzip.decompress(base64.b64decode(''.join(open(x).read().strip() for x in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
-          terms=['function addRoomShell','function buildDoor','function openDoor','function toggleDoor','state.activeDoor','state.cinemaDoor','const stations=','room1SeatColumns=','function syncBuildableComputerRegistry','function registerBuildable','function buildWorldColliders','function collidesAt','function updateMovement','function isInsideRoom1','function isInsideTerminal','function isInsideCinema','function roomForPosition']
+          terms=['function sitOnSeat','async function sitOnSeat','function enterSeat','async function enterSeat','function handleSeat','state.seatedAt=','seatedAt.group','seatedAt.yaw','seat.group.rotation','seat.yaw','function updateSeated','function updateSeat','function onKeyDown','function updateMovement','function releaseSeat']
           for term in terms:
-            i=s.find(term)
-            print('\\n===== '+term+' @ '+str(i)+' =====')
-            if i>=0: print(s[i:min(len(s),i+3000)])
+            hits=[m.start() for m in re.finditer(re.escape(term),s)]
+            print('\\n###',term,'HITS',len(hits))
+            for i in hits[:10]:
+              print('---',i,'---')
+              print(s[max(0,i-950):min(len(s),i+2100)].replace('\\n',' ')[:2800])
           PY
