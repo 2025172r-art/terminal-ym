@@ -1,0 +1,80 @@
+name: Rotate seated chair with player
+on:
+  push:
+    paths:
+      - ".github/workflows/apply-seat-chair-rotation.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch seated chair rotation and validate
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64,gzip,re,subprocess
+          from pathlib import Path
+
+          parts=[Path(f"public/classroom_payload.part-{i:02d}.b64") for i in range(1,10)]
+          packed="".join(p.read_text(encoding="utf-8").strip() for p in parts)
+          html=gzip.decompress(base64.b64decode(packed)).decode("utf-8")
+
+          old="if(state.seatedAt){const turn=(state.keys.has('d')?1:0)-(state.keys.has('a')?1:0);if(turn)state.yaw+=turn*2.2*dt;}"
+          new="""if(state.seatedAt){
+              const turn=(state.keys.has('d')?1:0)-(state.keys.has('a')?1:0);
+              if(turn)state.yaw+=turn*2.2*dt;
+              // Rotate the seat group with the seated player. Seat yaw is defined
+              // as group.rotation.y + PI, so keep both values in sync every frame.
+              const seatedChair=state.seatedAt.group;
+              if(seatedChair){
+                seatedChair.rotation.y=state.yaw-Math.PI;
+                state.seatedAt.yaw=state.yaw;
+                seatedChair.updateMatrixWorld(true);
+              }
+            }"""
+          count=html.count(old)
+          if count!=1:
+              raise SystemExit(f"Expected one seated turn block; found {count}")
+          html=html.replace(old,new,1)
+          print("PATCHED: A/D and view turning now rotate chair + seated player together")
+
+          index_path=Path("public/index.html")
+          index=index_path.read_text(encoding="utf-8")
+          old_token="20261224-room-walls-ymcraft-pcs-v16"
+          new_token="20261224-seat-chair-rotation-v17"
+          if old_token not in index:
+              raise SystemExit("Expected loader cache token v16 was not found")
+          index_path.write_text(index.replace(old_token,new_token),encoding="utf-8")
+
+          # Integrity and syntax checks.
+          assert "seatedChair.rotation.y=state.yaw-Math.PI;" in html
+          assert "state.seatedAt.yaw=state.yaw;" in html
+          encoded=base64.b64encode(gzip.compress(html.encode("utf-8"),compresslevel=9,mtime=0)).decode("ascii")
+          sizes=[10000]+[8000]*8
+          if len(encoded)>sum(sizes):
+              raise SystemExit(f"Compressed payload too large: {len(encoded)}")
+          pos=0
+          for path,size in zip(parts,sizes):
+              path.write_text(encoded[pos:pos+size],encoding="utf-8")
+              pos+=size
+          if pos<len(encoded):
+              raise SystemExit("Payload split overflow")
+          scripts=re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>",html,re.I|re.S)
+          checked=0
+          for n,script in enumerate(scripts):
+              if not script.strip(): continue
+              temp=Path(f"/tmp/classroom-inline-{n}.js")
+              temp.write_text(script,encoding="utf-8")
+              subprocess.run(["node","--check",str(temp)],check=True)
+              checked+=1
+          print("PATCH_OK html_bytes",len(html),"compressed_chars",len(encoded),"inline_scripts_checked",checked)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classroom_payload.part-*.b64 public/index.html
+          git commit -m "Rotate classroom chair with seated player"
+          git push
