@@ -322,7 +322,16 @@
         const snippet = document.createElement("span");
         snippet.className = "cgs-card-sub";
         snippet.textContent = String(item.snippet || "");
-        card.append(title, snippet);
+        const metaText = [item.price || "", item.source || "", item.rating ? ("評価 " + item.rating) : ""].filter(Boolean).join(" ・ ");
+        if (metaText) {
+          const meta = document.createElement("span");
+          meta.className = "cgs-card-sub";
+          meta.style.fontWeight = "700";
+          meta.textContent = metaText;
+          card.append(title, meta, snippet);
+        } else {
+          card.append(title, snippet);
+        }
         card.addEventListener("click", () => openWebViewer(url.href, item.title));
         grid.appendChild(card);
       });
@@ -427,7 +436,9 @@
       const items = Array.isArray(payload.results) ? payload.results : [];
       note.textContent = "「" + q + "」の検索結果：" + items.length + "件";
       if (kind === "shopping") {
-        note.textContent += "（商品ページ候補。価格・在庫は各ショップで確認してください）";
+        note.textContent += payload.provider === "serpapi"
+          ? "（商品検索結果。価格・在庫は各ショップで最終確認してください）"
+          : "（商品ページ候補。価格・在庫の構造化データは未接続です）";
       } else if (kind === "news") {
         note.textContent += "（ニュース検索）";
       } else if (moreLabel) {
