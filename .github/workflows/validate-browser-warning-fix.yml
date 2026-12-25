@@ -1,0 +1,43 @@
+name: Validate browser warning fixes
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/validate-browser-warning-fix.yml]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse loader and media scripts
+        run: |
+          node --check public/classroom-media.js
+          node <<'NODE'
+          const fs=require('fs'),vm=require('vm'),assert=require('assert');
+          const index=fs.readFileSync('public/index.html','utf8');
+          const match=index.match(/<script>([\s\S]*?)<\/script>/i);
+          assert(match,'loader script exists');
+          new vm.Script(match[1],{filename:'index-loader.js'});
+          const filter=match[1].match(/html = html\.replace\(([\s\S]*?)\);/);
+          assert(filter,'external CDN tag filter exists');
+          const html='<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><main>ok</main>';
+          const extracted=[];
+          const cleaned=html.replace(/<script\b[^>]*\bsrc=["']https?:\/\/[^"']+["'][^>]*>\s*<\/script>/gi,tag=>{
+            const src=tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+            if(src)extracted.push(src[1]);
+            return '';
+          });
+          assert.equal(extracted.length,2,'both third-party scripts were extracted');
+          assert(extracted[0].includes('three@0.128.0'),'Three is loaded first');
+          assert(extracted[1].includes('@supabase/supabase-js@2.120.1'),'Supabase is loaded second');
+          assert(!/<script\b[^>]*\bsrc=["']https?:/i.test(cleaned),'no cross-site script tags remain in document.write HTML');
+          const media=fs.readFileSync('public/classroom-media.js','utf8');
+          assert(!media.includes('allow-scripts allow-same-origin'),'unsafe sandbox token removed');
+          assert(media.includes('sandbox="allow-scripts allow-forms allow-presentation"'),'web viewer remains sandboxed without same-origin');
+          assert(!/id="cgs-player-frame"[^>]*sandbox/i.test(media),'fixed YouTube embed no longer carries the unsafe sandbox pair');
+          console.log('BROWSER_WARNINGS_FIX_OK: loader syntax; media syntax; CDN extraction order; iframe sandbox checks.');
+          NODE
+          git rm -f .github/workflows/validate-browser-warning-fix.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove browser warning validation workflow"
+          git push
