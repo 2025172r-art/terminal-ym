@@ -1,0 +1,45 @@
+name: Inspect classroom physics and PC source
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-physics-pc-v31.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect packed classroom source
+        shell: bash
+        run: |
+          python - <<'PY'
+          import base64,gzip,re,pathlib
+          p=pathlib.Path("public")
+          encoded="".join((p/f"classroom_payload.part-{i:02d}.b64").read_text().strip() for i in range(1,13))
+          html=gzip.decompress(base64.b64decode(encoded)).decode("utf-8")
+          lines=html.splitlines()
+          print("HTML_CHARS",len(html),"LINES",len(lines))
+          terms=[
+            "buildWorldColliders","buildColliders","collider","velocity","gravity","jumpVelocity",
+            "movePlayer","updatePlayer","resolvePlayer","playerBox","playerCollider","grounded",
+            "raycastClick","launchComputer","terminalPCs","state.stations","YMcraftをプレイ",
+            "enrichClassroomPCSetup","buildSofa","buildChair","rotateBuild","rotation.y",
+            "selectedBuild","addBox","ExtrudeGeometry"
+          ]
+          found=[]
+          for i,line in enumerate(lines):
+            if any(t.lower() in line.lower() for t in terms):
+              found.append(i)
+          # Cluster nearby matches, retain representative lines to identify function names.
+          ranges=[]
+          for i in found:
+            a=max(0,i-1); b=min(len(lines),i+2)
+            if ranges and a<=ranges[-1][1]+1: ranges[-1]=(ranges[-1][0],max(ranges[-1][1],b))
+            else: ranges.append((a,b))
+          print("MATCH_LINES",len(found),"RANGES",len(ranges))
+          for a,b in ranges:
+            print(f"--- LINES {a+1}-{b} ---")
+            for j in range(a,b):
+              print(f"{j+1}: {lines[j][:500]}")
+          PY
