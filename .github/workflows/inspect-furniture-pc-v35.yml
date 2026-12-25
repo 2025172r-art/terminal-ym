@@ -1,0 +1,35 @@
+name: Inspect furniture, sofa rotation and room PC geometry
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-furniture-pc-v35.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect current app sources
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          let p='';
+          for(let i=1;i<=12;i++)p+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=zlib.gunzipSync(Buffer.from(p,'base64')).toString('utf8');
+          const patterns=[
+            'function addBox(', 'function buildSofa(', 'function buildChair(', 'function buildDesk(',
+            'function enrichClassroomPCSetup(', 'function buildClassroomPC(', 'function addBuildableParts(',
+            'function setSelectedRotation(', 'function transformSelectedBuildable(', 'function updateBuildDrag(',
+            'function groupHasOtherOccupant(', 'function registerSeat(', 'function makeClassroomRoundedBoxGeometry(',
+            'function getClassroomPCRoundedPanelGeometry(', 'function createComputer', 'function buildPC'
+          ];
+          for(const term of patterns){
+            const i=h.indexOf(term);
+            console.log('\n===== '+term+' @ '+i+' =====');
+            if(i>=0)console.log(h.slice(Math.max(0,i-150),Math.min(h.length,i+4200)));
+          }
+          const terms=['function buildWorld','function buildScene','new THREE.ExtrudeGeometry','function buildTerminal','function createDesk','terminal-game-choice'];
+          for(const term of terms){const i=h.indexOf(term);console.log('\n=== '+term+' @ '+i+' ===');if(i>=0)console.log(h.slice(Math.max(0,i-100),Math.min(h.length,i+1800)));}
+          NODE
