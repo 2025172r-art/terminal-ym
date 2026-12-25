@@ -1,0 +1,19 @@
+name: Inspect cinema video workflow
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib');
+          let b='';for(let i=1;i<=12;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=z.gunzipSync(Buffer.from(b,'base64')).toString();
+          for(const term of ['動画を選択','映画館','予約','cinemaQueue','videoQueue','classroom:cinema']){
+            let p=-1,n=0;while((p=h.indexOf(term,p+1))>=0&&n++<8)console.log('\n--- '+term+' @'+p+' ---\n'+h.slice(Math.max(0,p-1000),Math.min(h.length,p+1800)));
+          }
+          NODE
