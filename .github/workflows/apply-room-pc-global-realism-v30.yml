@@ -203,7 +203,7 @@ jobs:
             'global bevel geometry'
           );
           once(
-            'const params=monitor.geometry?.parameters||{},w=params.width||1.32,h=params.height||.88,d=params.depth||.13;',
+            'const params=monitor.geometry.parameters,w=params.width||1.32,h=params.height||.88,d=params.depth||.13;',
             'const params=monitor.geometry?.userData?.classroomBoxDimensions||monitor.geometry?.parameters||{},w=params.width||1.32,h=params.height||.88,d=params.depth||.13;',
             'PC uses actual monitor dimensions'
           );
