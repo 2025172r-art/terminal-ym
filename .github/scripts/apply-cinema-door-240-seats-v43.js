@@ -29,7 +29,6 @@ once(
 // 3) Rebuild seating in six linked banks: 3,6,3,3,6,3 seats per row.
 // 24 seats x 10 rows = 240. Side aisles remain about 3m on each side.
 const seatingBlock=[
-"  const cinemaSeatMat=getClassroomChairFabricMaterial(0xa32636),cinBackMat=getClassroomChairFabricMaterial(0x861a29),cinArmMat=mat(0x171d25,.38,.58),cinMetal=mat(0x242c36,.34,.68),cinTierMat=mat(0x111318,.94,.02);",
 "  const cinemaSeatGlowMaterial=cinemaSeatMat.clone();cinemaSeatGlowMaterial.emissive=new THREE.Color(0x620012);cinemaSeatGlowMaterial.emissiveIntensity=.12;state.cinemaSeatGlowMaterial=cinemaSeatGlowMaterial;",
 "  state.cinemaSeatGlowMeshes=[];",
 "  const cinemaBankCounts=[3,6,3,3,6,3],cinSeatSpacing=.92,cinBankGap=1.58;",
