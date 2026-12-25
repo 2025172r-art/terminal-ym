@@ -1,4 +1,4 @@
-name: Inspect current game PC and chair controls
+name: Inspect sofa rotation and PC presentation
 on:
   push:
     branches: [main]
@@ -11,15 +11,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract key controls
+      - name: Inspect seated rotation and PC layout
         run: |
           python - <<'PY'
           import base64,gzip,glob,re
           from pathlib import Path
           h=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')) if Path(p).read_text().strip()))).decode()
-          for term in ['YMcraft','YMCRAFT','launchComputer(','openTerminalPc(','function updateJump','state.seatedAt.yaw','seatedAt.group','rotation.y+=','function onKeyDown','keydown','function updateSeated','function rotateSeat','function buildSofa','function getClassroomPCDisplayMaterial']:
-            ms=list(re.finditer(re.escape(term),h,re.I))
-            print('\\n===== '+term+' ('+str(len(ms))+') =====')
-            for m in ms[:12]:
-              print(h[max(0,m.start()-420):min(len(h),m.end()+650)])
+          pats=[
+            r'function updateJump\\(dt\\)',r'function updateMovement\\(dt\\)',r'function rotate\\w*Seat',r'function rotate\\w*Chair',
+            r'state\\.seatedAt\\.[A-Za-z]+',r'seatedAt\\.[A-Za-z]+',r'rotation\\.y\\s*[+\\-]?=',r'state\\.yaw\\s*[+\\-]?=',
+            r'key===.?a',r'key===.?d',r'e\\.key\\.toLowerCase\\(\\)',r'launchComputer\\(station',
+            r'function getClassroomPCDisplayMaterial\\(',r'function enrichClassroomPCSetup\\(',r'function addBuildableParts\\(group,type\\)',
+            r'function collidesAt\\('
+          ]
+          for pat in pats:
+            ms=list(re.finditer(pat,h,re.I))
+            print('\\\\n### '+pat+' count='+str(len(ms)))
+            for m in ms[:10]:print(h[max(0,m.start()-600):min(len(h),m.end()+1400)])
+          for term in ['TERMINAL PC','YMcraftをプレイ','YMCRAFT','function launchComputer(']:
+            print('\\\\n### LITERAL '+term+' count='+str(h.count(term)))
           PY
