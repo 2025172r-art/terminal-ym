@@ -1,4 +1,4 @@
-name: Inspect cinema layout and entrance controls
+name: Inspect cinema scene details
 on:
   push:
     branches: [main]
@@ -11,29 +11,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect cinema scene and interaction code
+      - name: Extract cinema construction and pointer handlers
         run: |
           python - <<'PY'
           import base64,gzip,glob
           from pathlib import Path
           h=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')) if Path(p).read_text().strip()))).decode()
-          terms=[
-            'function buildSofa(', 'function buildChair(', 'function buildCinema',
-            'cinema-', 'cinemaDoor', 'cinemaDoorOpen', 'cinemaLight',
-            "addRoomShell(world,0,40", "addRoomShell(world,0,",
-            'seatCushions','registerCinema','registerChair(',
-            'registerSofaWithPrefix','softenRegisteredSeatCushions',
-            'new THREE.PointLight','function setDoor(',
-            "if(state.room==='cinema')", "state.room==='cinema'",
-            "room==='cinema'", "type:'cinema'", "cinema-hud"
-          ]
-          for term in terms:
-            positions=[];start=0
+          a=h.find('function createWorld(){');b=h.find('function onResize',a)
+          world=h[a:b if b>a else len(h)]
+          print('WORLD LEN',len(world))
+          for term in ['CINEMA','cinema','buildChair(','addRoomShell(','cinemaScreen','cinema-hud']:
+            ps=[];n=0
             while True:
-              i=h.find(term,start)
+              i=world.find(term,n)
               if i<0:break
-              positions.append(i);start=i+len(term)
-            print('\\n===== '+term+' count='+str(len(positions))+' =====')
-            for i in positions[:8]:
-              print(h[max(0,i-500):min(len(h),i+2600)])
+              ps.append(i);n=i+len(term)
+            print('\\n### WORLD '+term+' count='+str(len(ps)))
+            for i in ps[:16]:print(world[max(0,i-350):min(len(world),i+1150)])
+          for term in ['function onWorld','function handleWorld','addEventListener(\\'pointerdown\\'','addEventListener("pointerdown"','addEventListener(\\'click\\'','state.raycaster.intersectObjects','function toggleDoor(']:
+            ps=[];n=0
+            while True:
+              i=h.find(term,n)
+              if i<0:break
+              ps.append(i);n=i+len(term)
+            print('\\n### HANDLER '+term+' count='+str(len(ps)))
+            for i in ps[:5]:print(h[max(0,i-500):min(len(h),i+3000)])
           PY
