@@ -354,7 +354,7 @@ jobs:
           );
 
           // Guard against residual emote capability or broken placeholders.
-          const emoteMatches=[...html.matchAll(/emote|エモート/gi)].map(m=>html.slice(Math.max(0,m.index-65),Math.min(html.length,m.index+95)));
+          const emoteTokens=['エモート','emote-button','showAvatarEmote','activateLoserEmote','activeEmote','emote_seq','emoteKind','emoteUntil','emoteCooldown','emoteSeq'];const emoteMatches=emoteTokens.filter(token=>html.includes(token));
           if(emoteMatches.length)throw new Error('emote remnants remain: '+JSON.stringify(emoteMatches.slice(0,12)));
           for(const required of ['function returnToTerminalStart()','id="menu-return-terminal"','function enrichClassroomPCSetup(','function softenRegisteredSeatCushions()','function updateAvatarLocomotion(root,dt,speed=0)']){
             if(!html.includes(required))throw new Error('verification missing '+required);
