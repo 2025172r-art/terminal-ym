@@ -165,7 +165,7 @@ const cinemaBlock = [
   "  const screenPlane=new THREE.Mesh(new THREE.PlaneGeometry(17.2,6.25),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,depthWrite:false}));screenPlane.position.set(0,3.72,21.70);screenPlane.rotation.y=0;screenPlane.renderOrder=10;cinemaRoomRoot.add(screenPlane);state.cinemaScreen=screenPlane;",
   "  addTextSign(cinemaRoomRoot,'SCREEN',0,6.15,21.61,0,2.6,.42,'#17191d','#ffffff');",
   "  const cinemaProjector=new THREE.Group();cinemaProjector.position.set(0,6.08,60.2);cinemaRoomRoot.add(cinemaProjector);state.cinemaProjector=cinemaProjector;",
-  "  const projectorBodyMat=mat(0x20262e,.34,.62),projectorGlass=new THREE.MeshStandardMaterial({color:0x91c5df,emissive:0x4c9fc4,emissiveIntensity:.8,metalness:.62,roughness:.18);",
+  "  const projectorBodyMat=mat(0x20262e,.34,.62),projectorGlass=new THREE.MeshStandardMaterial({color:0x91c5df,emissive:0x4c9fc4,emissiveIntensity:.8,metalness:.62,roughness:.18});",
   "  addBox(cinemaProjector,1.12,.42,.82,0,0,0,projectorBodyMat,true,true);",
   "  addBox(cinemaProjector,.34,.12,.92,0,-.26,0,mat(0x303944,.42,.64),false,false);",
   "  const projectorLens=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.13,28),projectorGlass);projectorLens.rotation.x=Math.PI/2;projectorLens.position.set(0,0,-.48);cinemaProjector.add(projectorLens);",
