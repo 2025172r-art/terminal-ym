@@ -87,7 +87,7 @@ const seatingBlock=[
 ].join("\n");
 range(
 "  const cinemaBanks=[{count:4,centerX:-6},{count:2,centerX:-2},{count:2,centerX:2},{count:4,centerX:6}];let cinemaSeatSerial=0;",
-"  cinemaRoomRoot.updateMatrixWorld(true);setCinemaLights(true,false);",
+"cinemaRoomRoot.updateMatrixWorld(true);setCinemaLights(true,false);",
 seatingBlock+"\n  ",
 "replace cinema banks with 240 linked seats and 40cm stair flights"
 );
