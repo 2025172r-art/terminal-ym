@@ -1,4 +1,4 @@
-name: Inspect sofa rotation and PC presentation
+name: Inspect sofa rotation handlers
 on:
   push:
     branches: [main]
@@ -11,23 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect seated rotation and PC layout
+      - name: Print rotation handler contexts
         run: |
           python - <<'PY'
-          import base64,gzip,glob,re
+          import base64,gzip,glob
           from pathlib import Path
           h=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')) if Path(p).read_text().strip()))).decode()
-          pats=[
-            r'function updateJump\\(dt\\)',r'function updateMovement\\(dt\\)',r'function rotate\\w*Seat',r'function rotate\\w*Chair',
-            r'state\\.seatedAt\\.[A-Za-z]+',r'seatedAt\\.[A-Za-z]+',r'rotation\\.y\\s*[+\\-]?=',r'state\\.yaw\\s*[+\\-]?=',
-            r'key===.?a',r'key===.?d',r'e\\.key\\.toLowerCase\\(\\)',r'launchComputer\\(station',
-            r'function getClassroomPCDisplayMaterial\\(',r'function enrichClassroomPCSetup\\(',r'function addBuildableParts\\(group,type\\)',
-            r'function collidesAt\\('
-          ]
-          for pat in pats:
-            ms=list(re.finditer(pat,h,re.I))
-            print('\\\\n### '+pat+' count='+str(len(ms)))
-            for m in ms[:10]:print(h[max(0,m.start()-600):min(len(h),m.end()+1400)])
-          for term in ['TERMINAL PC','YMcraftをプレイ','YMCRAFT','function launchComputer(']:
-            print('\\\\n### LITERAL '+term+' count='+str(h.count(term)))
+          terms=['state.seatedAt','seatedAt.yaw','seatedAt.group','state.yaw','rotation.y+=','rotation.y -=','e.key.toLowerCase()','key.toLowerCase()','ArrowLeft','ArrowRight','updateJump(dt)','updateMovement(dt)','function buildSofa','function getClassroomPCDisplayMaterial','function enrichClassroomPCSetup','function addBuildableParts(group,type)','TERMINAL PC ·']
+          for term in terms:
+            positions=[];start=0
+            while True:
+              i=h.find(term,start)
+              if i<0:break
+              positions.append(i);start=i+len(term)
+            print('\\n===== '+term+' count='+str(len(positions))+' =====')
+            for i in positions[:6]: print(h[max(0,i-300):min(len(h),i+950)])
           PY
