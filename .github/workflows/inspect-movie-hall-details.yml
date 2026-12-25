@@ -1,0 +1,39 @@
+name: Inspect movie hall layout, door geometry and panel UI
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-movie-hall-details.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect packed source
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const ps=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          const html=zlib.gunzipSync(Buffer.from(ps.map(p=>fs.readFileSync(p,'utf8').trim()).join(''),'base64')).toString('utf8');
+          const terms=[
+            'function createWorld(){','const cinemaRoomRoot','const cinemaSeatMat','cinemaSeatSerial',
+            'function addDoor','doorMeshes.push','function registerDoor','state.cinemaDoor',
+            'function openCinema','cinema-file','cinema-panel','cinema-live-status','function renderCinemaQueue',
+            'function uploadCinemaVideo','async function reserveCinemaVideo','function enqueueCinema',
+            'function updateMovement','function collidesAt','function moveWithCollision',
+            'cinemaLivePanel','cinema-panel-toggle'
+          ];
+          for(const term of terms){
+            let i=-1,n=0;while((i=html.indexOf(term,i+1))>=0&&n++<5){
+              console.log('\\n===== '+term+' @'+i+' =====\\n'+html.slice(Math.max(0,i-900),Math.min(html.length,i+3400)));
+            }
+          }
+          for(const term of ['cinema-live-status','cinema-queue-list','cinema-file-name','cinema-video','上映を予約','動画を選択','映画館']){
+            const re=new RegExp(term.replace(/[.*+?^\${}()|[\\]\\\\]/g,'\\\\$&'),'g');let m,c=0;while((m=re.exec(html))&&c++<2)console.log('\\n===== HTML '+term+' @'+m.index+' =====\\n'+html.slice(Math.max(0,m.index-500),Math.min(html.length,m.index+2400)));
+          }
+          NODE
+          git rm -f .github/workflows/inspect-movie-hall-details.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary movie hall inspection workflow"
+          git push
