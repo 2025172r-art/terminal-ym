@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>映画館・動画を選択</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101317;color:#f4f5f7}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#171b22,#252a31);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#15191f;border-bottom:1px solid #454b54;position:sticky;top:0;z-index:2}
+h1{font-size:15px;margin:0;letter-spacing:.08em}button,input{font:inherit}
+button{cursor:pointer;border:1px solid #68717d;border-radius:10px;background:#303844;color:#fff;padding:9px 14px;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+#close{font-size:23px;line-height:1;padding:6px 11px}
+main{max-width:1100px;margin:auto;padding:20px}
+form{display:flex;gap:9px;flex-wrap:wrap}
+input{flex:1;min-width:180px;padding:12px 14px;border:1px solid #555f6c;border-radius:11px;background:#f7f8fa;color:#18202a}
+#status{min-height:26px;color:#c4cbd3;font-size:13px;margin:12px 2px}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px}
+.video-card{padding:0;text-align:left;overflow:hidden;background:#202630;border-color:#4a5360;display:flex;flex-direction:column;gap:0}
+.video-card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#080a0d}
+.video-title{padding:10px 12px 12px;font-size:13px;line-height:1.5;min-height:58px}
+#preview{position:fixed;inset:0;z-index:10;background:#080b0f;display:none;flex-direction:column}
+#preview.open{display:flex}
+#preview-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#171d25;border-bottom:1px solid #404a57}
+#preview-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#player-wrap{position:relative;flex:1;min-height:0;display:grid;place-items:center}
+#player{width:min(100%,1280px);height:100%;border:0;background:#000;aspect-ratio:16/9}
+#reserve{position:absolute;right:22px;bottom:22px;background:#b42336;border:1px solid #f18a98;color:white;padding:13px 22px;border-radius:12px;box-shadow:0 8px 26px #0009;font-size:15px}
+#reserve:hover{background:#d02c43}
+#preview-note{margin:0;padding:8px 12px;background:#171d25;color:#c1ccd7;font-size:11px;line-height:1.5}
+@media(max-width:600px){main{padding:12px}#results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.video-title{font-size:11px;padding:8px;min-height:50px}#reserve{right:12px;bottom:12px;padding:11px 15px}}
+</style>
+</head>
+<body>
+<header><h1>CLASSROOM CINEMA ／ 動画を選択</h1><button id="close" type="button" aria-label="閉じる">×</button></header>
+<main>
+<form id="search-form"><input id="query" type="search" maxlength="100" placeholder="上映したい動画を検索…" required><button id="search" type="submit">検索</button></form>
+<div id="status">動画名を入力して検索してください。動画を選ぶとプレビューが開き、右下の「アップロード」で上映予約できます。</div>
+<div id="results"></div>
+</main>
+<section id="preview" aria-label="動画プレビュー">
+<div id="preview-head"><div id="preview-title">動画プレビュー</div><button id="preview-close" type="button" aria-label="検索結果へ戻る">戻る</button></div>
+<div id="player-wrap"><iframe id="player" title="YouTube動画プレビュー" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><button id="reserve" type="button">アップロード</button></div>
+<p id="preview-note">YouTube公式プレイヤーでプレビューしています。投稿者による埋め込み禁止や年齢・地域制限のある動画は再生できない場合があります。</p>
+</section>
+<script src="./classroom-config.js?v=20261225-cinema-upload-search-v37"></script>
+<script>
+(() => {
+  'use strict';
+  const endpoint=window.CLASSROOM_CONFIG?.GAS_YOUTUBE_SEARCH_URL||'';
+  const $=id=>document.getElementById(id);
+  let selected=null;
+  let activeScript=null;
+  let timeoutId=0;
+  const close=()=>{window.parent.postMessage({type:'classroom-cinema-picker-close'},location.origin);};
+  $('close').addEventListener('click',close);
+  $('preview-close').addEventListener('click',()=>{
+    $('player').src='about:blank';$('preview').classList.remove('open');selected=null;
+  });
+  $('search-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const q=$('query').value.trim();
+    if(!q)return;
+    runSearch(q);
+  });
+  function runSearch(q){
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(endpoint)){
+      $('status').textContent='動画検索APIの設定を確認してください。';return;
+    }
+    if(activeScript){activeScript.remove();activeScript=null;}
+    clearTimeout(timeoutId);
+    $('results').replaceChildren();
+    $('status').textContent='「'+q+'」を検索しています…';
+    const callback='__classroomYouTubeCallback_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+    let finished=false;
+    const cleanup=()=>{finished=true;clearTimeout(timeoutId);activeScript?.remove();activeScript=null;try{delete window[callback];}catch(_){window[callback]=undefined;}};
+    timeoutId=setTimeout(()=>{if(finished)return;cleanup();$('status').textContent='検索がタイムアウトしました。接続を確認してください。';},15000);
+    window[callback]=payload=>{
+      if(finished)return;cleanup();
+      if(Array.isArray(payload))payload={ok:true,videos:payload};
+      if(!payload||payload.ok!==true||!Array.isArray(payload.videos)){
+        $('status').textContent=payload?.error||'動画検索に失敗しました。';return;
+      }
+      const videos=payload.videos.filter(v=>v&&/^[A-Za-z0-9_-]{11}$/.test(String(v.videoId||'')));
+      $('status').textContent='検索結果：'+videos.length+'件';
+      for(const video of videos){
+        const card=document.createElement('button');card.type='button';card.className='video-card';
+        const img=document.createElement('img');img.alt='';img.loading='lazy';
+        try{const u=new URL(video.thumbnail);if(u.protocol==='https:'&&/(^|\.)ytimg\.com$/i.test(u.hostname))img.src=u.href;}catch(_){}
+        const title=document.createElement('span');title.className='video-title';title.textContent=String(video.title||'YouTube動画');
+        card.append(img,title);
+        card.addEventListener('click',()=>openPreview(video));
+        $('results').append(card);
+      }
+    };
+    activeScript=document.createElement('script');
+    activeScript.onerror=()=>{if(finished)return;cleanup();$('status').textContent='検索APIを読み込めませんでした。';};
+    activeScript.src=endpoint+(endpoint.includes('?')?'&':'?')+'type=youtube&q='+encodeURIComponent(q)+'&callback='+encodeURIComponent(callback)+'&_='+Date.now();
+    document.head.append(activeScript);
+  }
+  function openPreview(video){
+    selected={videoId:String(video.videoId),title:String(video.title||'YouTube動画')};
+    $('preview-title').textContent=selected.title;
+    $('player').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(selected.videoId)+'?autoplay=1&controls=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+    $('preview').classList.add('open');
+  }
+  $('reserve').addEventListener('click',()=>{
+    if(!selected)return;
+    $('reserve').disabled=true;$('reserve').textContent='予約中…';
+    window.parent.postMessage({type:'classroom-cinema-video-reserve',videoId:selected.videoId,title:selected.title},location.origin);
+    setTimeout(()=>{$('reserve').disabled=false;$('reserve').textContent='アップロード';},1600);
+  });
+})();
+</script>
+</body>
+</html>
