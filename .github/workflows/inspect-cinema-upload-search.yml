@@ -1,0 +1,41 @@
+name: Inspect cinema upload and movie search flow
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-cinema-upload-search.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract movie upload and queue code
+        run: |
+          python - <<'PY'
+          import base64,gzip,glob
+          from pathlib import Path
+          ps=sorted(glob.glob('public/classroom_payload.part-*.b64'))
+          raw=''.join(Path(p).read_text().strip() for p in ps if Path(p).read_text().strip())
+          h=gzip.decompress(base64.b64decode(raw)).decode()
+          terms=[
+            '映画を選択','動画を選択','アップロード','cinema-upload','cinema-video',
+            'cinema-hud','type="file"','accept="video',
+            'function openCinema','function closeCinema','function reserveCinema',
+            'function addCinema','function loadCinema','cinema_queue','cinema_reserv',
+            'movieQueue','movieReservation','reservationQueue','cinema_queue',
+            'function upload','createSignedUploadUrl','storage.from(',
+            'async function searchVideos','searchVideos','TAVILY_API_KEY',
+            'Apps Script','google.script','YouTube.Search'
+          ]
+          for term in terms:
+            pos=[];i=0
+            while True:
+              i=h.find(term,i)
+              if i<0:break
+              pos.append(i);i+=len(term)
+            print('\\n===== '+term+' count='+str(len(pos))+' =====')
+            for i in pos[:12]:
+              print(h[max(0,i-450):min(len(h),i+2100)])
+          PY
