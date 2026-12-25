@@ -1,4 +1,4 @@
-name: Inspect current PC, sofa and collision implementation
+name: Inspect current game PC and chair controls
 on:
   push:
     branches: [main]
@@ -11,23 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode and inspect the current 11-part app
+      - name: Extract key controls
         run: |
           python - <<'PY'
           import base64,gzip,glob,re
           from pathlib import Path
-          ps=sorted(glob.glob('public/classroom_payload.part-*.b64'))
-          s=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in ps if Path(p).read_text().strip()))).decode()
-          pats=[
-            'terminal-game-choice','const icons=[','function launchComputer(','function openTerminalPC(','function openTerminalPc(',
-            'function registerSeat(','function buildSofa(','function updateJump(','function updateChairRotation(',
-            'function rotateSeatedPlayer(','state.seatedAt','function registerBuildable(','function buildWorldColliders(',
-            'function createPC(','function buildPC(','function enrichClassroomPCSetup(','function getClassroomPCDisplayMaterial(',
-            'function addBox(','function animate('
-          ]
-          for pat in pats:
-            ms=list(re.finditer(re.escape(pat),s,re.I))
-            print('\\n### '+pat+' count='+str(len(ms)))
-            for m in ms[:4]:
-              print(s[max(0,m.start()-500):min(len(s),m.end()+2400)])
+          h=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')) if Path(p).read_text().strip()))).decode()
+          for term in ['YMcraft','YMCRAFT','launchComputer(','openTerminalPc(','function updateJump','state.seatedAt.yaw','seatedAt.group','rotation.y+=','function onKeyDown','keydown','function updateSeated','function rotateSeat','function buildSofa','function getClassroomPCDisplayMaterial']:
+            ms=list(re.finditer(re.escape(term),h,re.I))
+            print('\\n===== '+term+' ('+str(len(ms))+') =====')
+            for m in ms[:12]:
+              print(h[max(0,m.start()-420):min(len(h),m.end()+650)])
           PY
