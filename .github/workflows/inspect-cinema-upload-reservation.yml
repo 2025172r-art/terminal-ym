@@ -1,4 +1,4 @@
-name: Inspect cinema upload and reservation APIs
+name: Inspect cinema queue insertion and upload handlers
 on:
   push:
     branches: [main]
@@ -11,26 +11,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect cinema UI and queue
+      - name: Print queue and upload implementations
         run: |
           python - <<'PY'
           import base64,gzip,glob
           from pathlib import Path
           h=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')) if Path(p).read_text().strip()))).decode()
-          terms=[
-            'id="cinema-hud"', 'cinema-file', 'cinema-upload', 'cinema-reserve',
-            'function loadCinemaState(', 'function applyCinemaVideoState(',
-            'function renderCinema', 'cinema_video_queue', 'whitespace_cinema',
-            'cinema_queue', 'function reserveCinema', 'function uploadCinema',
-            'function addCinema', 'cinemaMediaPath', 'storage.from(',
-            'cinema-video.addEventListener', 'cinema-hud'
+          ranges=[
+            ('function loadCinemaQueue(){','function '),
+            ('async function cancelCinemaQueueItem','function '),
+            ('async function advanceCinemaQueue','function '),
+            ("$('cinema-file').addEventListener", "\\n"),
+            ("$('cinema-share').addEventListener", "\\n"),
+            ("$('cinema-choose-file').addEventListener", "\\n"),
+            ("$('cinema-audio-unlock').addEventListener", "\\n"),
+            ('function updateCinemaScreenOverlay(){','function '),
+            ("state.cinemaChannelReady", "function ")
           ]
-          for term in terms:
-            ps=[];n=0
-            while True:
-              i=h.find(term,n)
-              if i<0:break
-              ps.append(i);n=i+len(term)
-            print('\\n### '+term+' count='+str(len(ps)))
-            for i in ps[:5]:print(h[max(0,i-600):min(len(h),i+5000)])
+          for a,b in ranges:
+            i=h.find(a)
+            j=h.find(b,i+len(a)) if i>=0 else -1
+            print('\\\\n===== '+a+' @'+str(i)+' end='+str(j)+' =====')
+            if i>=0: print(h[i:j if j>i else min(len(h),i+10000)])
           PY
