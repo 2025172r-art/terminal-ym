@@ -1,105 +1,25 @@
-name: Apply full furniture physics and restrict terminal PCs
+name: Inspect classroom physics and PC source
 on:
   push:
     paths:
-      - '.github/workflows/inspect-physics-pc-v31.yml'
-  workflow_dispatch:
+      - ".github/workflows/inspect-physics-pc-v31.yml"
 permissions:
-  contents: write
+  contents: read
 jobs:
-  patch:
+  inspect:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch packed classroom app
+      - name: Inspect plant and screen helpers
+        shell: bash
         run: |
           python - <<'PY'
-          import base64,gzip,pathlib,re,sys
-          root=pathlib.Path('public')
-          paths=[root/f'classroom_payload.part-{i:02}.b64' for i in range(1,13)]
-          encoded=''.join(p.read_text().strip() for p in paths)
-          html=gzip.decompress(base64.b64decode(encoded)).decode('utf-8')
-          original=html
-          def replace_once(old,new,label):
-            global html
-            n=html.count(old)
-            if n!=1: raise SystemExit(f'{label}: expected 1 match, got {n}')
-            html=html.replace(old,new,1)
-          replace_once('''      <button id="terminal-game-choice" class="ui-btn primary">🎮 YMcraftをプレイ</button>
-''','', 'remove terminal game button')
-          replace_once('''  $('terminal-game-choice').addEventListener('click',()=>{
-            const station=state.activeTerminalPC;
-            if(!station){toast('PCを選択できませんでした。');return;}
-            closeTerminalPc();
-            launchComputer(station,false,null);
-          });
-''','', 'remove terminal game handler')
-          replace_once("const icons=[['HOME','#8bd5ca'],['SEARCH','#f5c97b'],['VIDEO','#f0a6a6'],['FILES','#a8b8ec'],['YMCRAFT','#9bd39d']];","const icons=[['HOME','#8bd5ca'],['SEARCH','#f5c97b'],['VIDEO','#f0a6a6'],['FILES','#a8b8ec'],['SETTINGS','#9bd39d']];",'remove terminal desktop YMCRAFT icon')
-          replace_once("||obj.userData.isSeat","",'include seat cushions in physical colliders')
-          old='''function updateJump(dt){if(state.seatedAt)return;if(state.jumpHeight>0||state.jumpVelocity>0){state.jumpVelocity-=13.5*dt;state.jumpHeight=Math.max(0,state.jumpHeight+state.jumpVelocity*dt);if(state.jumpHeight===0)state.jumpVelocity=0;}state.camera.position.y=(state.crouched?1.08:1.68)+state.jumpHeight;}'''
-          new='''function updateJump(dt){
-            if(state.seatedAt)return;
-            const oldFeet=Math.max(0,Number(state.jumpHeight)||0);
-            const bodyHeight=state.crouched?1.22:1.78;
-            const radius=.34,x=state.camera.position.x,z=state.camera.position.z;
-            if(state.jumpHeight>0||state.jumpVelocity>0){
-              state.jumpVelocity-=13.5*dt;
-              let nextFeet=Math.max(0,oldFeet+state.jumpVelocity*dt);
-              let landing=null,ceiling=null;
-              for(const b of state.colliders){
-                const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(z,b.maxZ));
-                const dx=x-px,dz=z-pz;
-                if(dx*dx+dz*dz>radius*radius)continue;
-                const width=b.maxX-b.minX,depth=b.maxZ-b.minZ;
-                if(width>=.28&&depth>=.28&&state.jumpVelocity<=0&&b.maxY>.12&&b.maxY<2.65&&oldFeet>=b.maxY-.015&&nextFeet<=b.maxY){
-                  if(landing===null||b.maxY>landing)landing=b.maxY;
-                }
-                const oldHead=oldFeet+bodyHeight,nextHead=nextFeet+bodyHeight;
-                if(state.jumpVelocity>0&&oldHead<=b.minY+.015&&nextHead>=b.minY&&b.minY>.2){
-                  if(ceiling===null||b.minY<ceiling)ceiling=b.minY;
-                }
-              }
-              if(landing!==null){nextFeet=landing;state.jumpVelocity=0;}
-              else if(ceiling!==null){nextFeet=Math.max(0,ceiling-bodyHeight);state.jumpVelocity=0;}
-              state.jumpHeight=nextFeet;
-              if(state.jumpHeight===0&&state.jumpVelocity<0)state.jumpVelocity=0;
-            }
-            state.camera.position.y=(state.crouched?1.08:1.68)+state.jumpHeight;
-          }'''
-          replace_once(old,new,'replace vertical jump collision')
-          # Mark foliage as decorative so stems and leaves do not become snagging body colliders.
-          replace_once("const stem=new THREE.Mesh(classroomPlantStemGeometry,stemMat);stem.position.set(0,1.19,0);stem.castShadow=true;parent.add(stem);",
-                       "const stem=new THREE.Mesh(classroomPlantStemGeometry,stemMat);stem.position.set(0,1.19,0);stem.castShadow=true;stem.userData.nonCollidingDecoration=true;parent.add(stem);",'plant stem collision flag')
-          replace_once("leaf.castShadow=true;leaf.receiveShadow=true;sprout.add(leaf);",
-                       "leaf.castShadow=true;leaf.receiveShadow=true;leaf.userData.nonCollidingDecoration=true;sprout.add(leaf);",'plant leaf collision flag')
-          replace_once("vein.position.set(0,.2,.038);vein.castShadow=false;vein.receiveShadow=false;sprout.add(vein);",
-                       "vein.position.set(0,.2,.038);vein.castShadow=false;vein.receiveShadow=false;vein.userData.nonCollidingDecoration=true;sprout.add(vein);",'plant vein collision flag')
-          if html==original: raise SystemExit('No changes made')
-          # Ensure stale terminal game identifiers are no longer wired or displayed.
-          if 'terminal-game-choice' in html: raise SystemExit('terminal game control remains')
-          if "['YMCRAFT'" in html: raise SystemExit('terminal desktop YMCRAFT icon remains')
-          if 'function updateJump(dt)' not in html: raise SystemExit('jump handler missing')
-          # Validate all inline JavaScript before packing.
-          scripts=re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>',html,re.I)
-          pathlib.Path('/tmp/classroom-inline.js').write_text('\\n;\\n'.join(s for s in scripts if s.strip()))
-          packed=base64.b64encode(gzip.compress(html.encode(),compresslevel=9)).decode()
-          if len(packed)>98000: raise SystemExit(f'packed payload too large: {len(packed)}')
-          sizes=[10000]+[8000]*11
-          offset=0
-          for p,cap in zip(paths,sizes):
-            p.write_text(packed[offset:offset+cap]+'\\n')
-            offset+=cap
-          if offset<len(packed): raise SystemExit('payload split overflow')
-          check=''.join(p.read_text().strip() for p in paths)
-          if gzip.decompress(base64.b64decode(check)).decode()!=html: raise SystemExit('roundtrip mismatch')
-          pathlib.Path('/tmp/classroom-payload-size.txt').write_text(f'html={len(html)} packed={len(packed)}')
-          print(f'PATCH_OK html={len(html)} packed={len(packed)} parts={sum(1 for p in paths if p.read_text().strip())}')
+          import base64,gzip,pathlib
+          p=pathlib.Path("public")
+          encoded="".join((p/f"classroom_payload.part-{i:02d}.b64").read_text().strip() for i in range(1,13))
+          html=gzip.decompress(base64.b64decode(encoded)).decode("utf-8")
+          lines=html.splitlines()
+          for a,b in [(770,790),(1305,1348),(2020,2045),(2330,2343)]:
+            print(f"--- SOURCE LINES {a}-{b} ---")
+            for i in range(a-1,min(b,len(lines))): print(f"SRC {i+1}: {lines[i]}")
           PY
-          node --check /tmp/classroom-inline.js
-          cat /tmp/classroom-payload-size.txt
-          # Refresh loader cache so browsers fetch the new compressed app.
-          sed -i 's/20261225-room-pc-global-realism-v29/20261225-full-physics-terminal-pc-v32/g' public/index.html
-          git rm .github/workflows/inspect-physics-pc-v31.yml
-          git add public/index.html public/classroom_payload.part-*.b64
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Add full vertical furniture collisions and restrict terminal PCs"
-          git push
