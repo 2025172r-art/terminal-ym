@@ -1,4 +1,4 @@
-name: Inspect cinema queue insertion and upload handlers
+name: Inspect cinema upload path and queue RPC schema
 on:
   push:
     branches: [main]
@@ -11,26 +11,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print queue and upload implementations
+      - name: Extract queue upload and playback routines
         run: |
           python - <<'PY'
           import base64,gzip,glob
           from pathlib import Path
           h=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')) if Path(p).read_text().strip()))).decode()
-          ranges=[
-            ('function loadCinemaQueue(){','function '),
-            ('async function cancelCinemaQueueItem','function '),
-            ('async function advanceCinemaQueue','function '),
-            ("$('cinema-file').addEventListener", "\\n"),
-            ("$('cinema-share').addEventListener", "\\n"),
-            ("$('cinema-choose-file').addEventListener", "\\n"),
-            ("$('cinema-audio-unlock').addEventListener", "\\n"),
-            ('function updateCinemaScreenOverlay(){','function '),
-            ("state.cinemaChannelReady", "function ")
-          ]
-          for a,b in ranges:
-            i=h.find(a)
-            j=h.find(b,i+len(a)) if i>=0 else -1
-            print('\\\\n===== '+a+' @'+str(i)+' end='+str(j)+' =====')
-            if i>=0: print(h[i:j if j>i else min(len(h),i+10000)])
+          for a,b in [
+            ('async function uploadCinemaFile(','async function finishCinemaPlayback('),
+            ('async function finishCinemaPlayback(','function unlockCinemaAudio('),
+            ('async function uploadCinemaFile(','function unlockCinemaAudio('),
+            ('function renderCinemaQueue(','async function loadCinemaQueue('),
+            ('async function cancelCinemaQueueItem(','async function loadCinemaQueue(')
+          ]:
+            i=h.find(a);j=h.find(b,i+len(a)) if i>=0 else -1
+            print('\\n===== '+a+' @'+str(i)+' end='+str(j)+' =====')
+            if i>=0:print(h[i:j if j>i else min(len(h),i+12000)])
+          for term in ['whitespace_request_cinema','whitespace_advance_cinema','whitespace_finish_cinema','whitespace_cinema_queue','uploadCinemaFile','finishCinemaPlayback']:
+            print('\\n### occurrences '+term)
+            i=0;count=0
+            while True:
+              i=h.find(term,i)
+              if i<0:break
+              print(h[max(0,i-300):min(len(h),i+700)])
+              i+=len(term);count+=1
+              if count>=12:break
           PY
