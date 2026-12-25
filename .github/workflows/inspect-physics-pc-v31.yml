@@ -10,36 +10,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect packed classroom source
+      - name: Print relevant source ranges
         shell: bash
         run: |
           python - <<'PY'
-          import base64,gzip,re,pathlib
+          import base64,gzip,pathlib
           p=pathlib.Path("public")
           encoded="".join((p/f"classroom_payload.part-{i:02d}.b64").read_text().strip() for i in range(1,13))
           html=gzip.decompress(base64.b64decode(encoded)).decode("utf-8")
           lines=html.splitlines()
           print("HTML_CHARS",len(html),"LINES",len(lines))
-          terms=[
-            "buildWorldColliders","buildColliders","collider","velocity","gravity","jumpVelocity",
-            "movePlayer","updatePlayer","resolvePlayer","playerBox","playerCollider","grounded",
-            "raycastClick","launchComputer","terminalPCs","state.stations","YMcraftをプレイ",
-            "enrichClassroomPCSetup","buildSofa","buildChair","rotateBuild","rotation.y",
-            "selectedBuild","addBox","ExtrudeGeometry"
-          ]
-          found=[]
-          for i,line in enumerate(lines):
-            if any(t.lower() in line.lower() for t in terms):
-              found.append(i)
-          # Cluster nearby matches, retain representative lines to identify function names.
-          ranges=[]
-          for i in found:
-            a=max(0,i-1); b=min(len(lines),i+2)
-            if ranges and a<=ranges[-1][1]+1: ranges[-1]=(ranges[-1][0],max(ranges[-1][1],b))
-            else: ranges.append((a,b))
-          print("MATCH_LINES",len(found),"RANGES",len(ranges))
+          ranges=[(115,140),(390,438),(515,640),(790,855),(890,1025),(1025,1155),(1215,1305),(1330,1460),(1455,1585)]
           for a,b in ranges:
-            print(f"--- LINES {a+1}-{b} ---")
-            for j in range(a,b):
-              print(f"{j+1}: {lines[j][:500]}")
+            print(f"--- SOURCE LINES {a}-{b} ---")
+            for i in range(a-1,min(b,len(lines))):
+              print(f"SRC {i+1}: {lines[i]}")
           PY
