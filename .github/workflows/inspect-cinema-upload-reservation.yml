@@ -1,0 +1,36 @@
+name: Inspect cinema upload and reservation APIs
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-cinema-upload-reservation.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect cinema UI and queue
+        run: |
+          python - <<'PY'
+          import base64,gzip,glob
+          from pathlib import Path
+          h=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')) if Path(p).read_text().strip()))).decode()
+          terms=[
+            'id="cinema-hud"', 'cinema-file', 'cinema-upload', 'cinema-reserve',
+            'function loadCinemaState(', 'function applyCinemaVideoState(',
+            'function renderCinema', 'cinema_video_queue', 'whitespace_cinema',
+            'cinema_queue', 'function reserveCinema', 'function uploadCinema',
+            'function addCinema', 'cinemaMediaPath', 'storage.from(',
+            'cinema-video.addEventListener', 'cinema-hud'
+          ]
+          for term in terms:
+            ps=[];n=0
+            while True:
+              i=h.find(term,n)
+              if i<0:break
+              ps.append(i);n=i+len(term)
+            print('\\n### '+term+' count='+str(len(ps)))
+            for i in ps[:5]:print(h[max(0,i-600):min(len(h),i+5000)])
+          PY
