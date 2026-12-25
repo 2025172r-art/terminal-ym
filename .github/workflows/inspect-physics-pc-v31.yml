@@ -1,9 +1,9 @@
 name: Apply full furniture physics and restrict terminal PCs
 on:
   push:
-    branches: [main]
     paths:
-      - ".github/workflows/inspect-physics-pc-v31.yml"
+      - '.github/workflows/inspect-physics-pc-v31.yml'
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -11,28 +11,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch, validate and repack classroom payload
-        shell: bash
+      - name: Patch packed classroom app
         run: |
-          node <<'NODE'
-          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
-          const paths=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
-          let packedInput='';
-          for(const p of paths){if(!fs.existsSync(p))throw new Error('missing payload '+p);packedInput+=fs.readFileSync(p,'utf8').trim();}
-          let html=zlib.gunzipSync(Buffer.from(packedInput,'base64')).toString('utf8');
-          const once=(a,b,label)=>{const n=html.split(a).length-1;if(n!==1)throw new Error(label+' expected 1 match, got '+n);html=html.replace(a,b);};
-          const range=(a,b,replacement,label)=>{const i=html.indexOf(a),j=html.indexOf(b,i+a.length);if(i<0||j<0)throw new Error(label+' range not found');html=html.slice(0,i)+replacement+html.slice(j);};
-          once('      <button id="terminal-game-choice" class="ui-btn primary">🎮 YMcraftをプレイ</button>\n','', 'remove terminal game button');
-          once(`  $('terminal-game-choice').addEventListener('click',()=>{
-              const station=state.activeTerminalPC;
-              if(!station){toast('PCを選択できませんでした。');return;}
-              closeTerminalPc();
-              launchComputer(station,false,null);
-            });
-          `,'','remove terminal game handler');
-          once("const icons=[['HOME','#8bd5ca'],['SEARCH','#f5c97b'],['VIDEO','#f0a6a6'],['FILES','#a8b8ec'],['YMCRAFT','#9bd39d']];","const icons=[['HOME','#8bd5ca'],['SEARCH','#f5c97b'],['VIDEO','#f0a6a6'],['FILES','#a8b8ec'],['SETTINGS','#9bd39d']];",'remove desktop game icon');
-          once('||obj.userData.isSeat','', 'include chair cushions in colliders');
-          range('function updateJump(dt){','function startJump()',`function updateJump(dt){
+          python - <<'PY'
+          import base64,gzip,pathlib,re,sys
+          root=pathlib.Path('public')
+          paths=[root/f'classroom_payload.part-{i:02}.b64' for i in range(1,13)]
+          encoded=''.join(p.read_text().strip() for p in paths)
+          html=gzip.decompress(base64.b64decode(encoded)).decode('utf-8')
+          original=html
+          def replace_once(old,new,label):
+            global html
+            n=html.count(old)
+            if n!=1: raise SystemExit(f'{label}: expected 1 match, got {n}')
+            html=html.replace(old,new,1)
+          replace_once('''      <button id="terminal-game-choice" class="ui-btn primary">🎮 YMcraftをプレイ</button>
+''','', 'remove terminal game button')
+          replace_once('''  $('terminal-game-choice').addEventListener('click',()=>{
+            const station=state.activeTerminalPC;
+            if(!station){toast('PCを選択できませんでした。');return;}
+            closeTerminalPc();
+            launchComputer(station,false,null);
+          });
+''','', 'remove terminal game handler')
+          replace_once("const icons=[['HOME','#8bd5ca'],['SEARCH','#f5c97b'],['VIDEO','#f0a6a6'],['FILES','#a8b8ec'],['YMCRAFT','#9bd39d']];","const icons=[['HOME','#8bd5ca'],['SEARCH','#f5c97b'],['VIDEO','#f0a6a6'],['FILES','#a8b8ec'],['SETTINGS','#9bd39d']];",'remove terminal desktop YMCRAFT icon')
+          replace_once("||obj.userData.isSeat","",'include seat cushions in physical colliders')
+          old='''function updateJump(dt){if(state.seatedAt)return;if(state.jumpHeight>0||state.jumpVelocity>0){state.jumpVelocity-=13.5*dt;state.jumpHeight=Math.max(0,state.jumpHeight+state.jumpVelocity*dt);if(state.jumpHeight===0)state.jumpVelocity=0;}state.camera.position.y=(state.crouched?1.08:1.68)+state.jumpHeight;}'''
+          new='''function updateJump(dt){
             if(state.seatedAt)return;
             const oldFeet=Math.max(0,Number(state.jumpHeight)||0);
             const bodyHeight=state.crouched?1.22:1.78;
@@ -60,25 +65,41 @@ jobs:
               if(state.jumpHeight===0&&state.jumpVelocity<0)state.jumpVelocity=0;
             }
             state.camera.position.y=(state.crouched?1.08:1.68)+state.jumpHeight;
-          }
-          `,'vertical jump landing and ceiling collisions');
-          once('const stem=new THREE.Mesh(classroomPlantStemGeometry,stemMat);stem.position.set(0,1.19,0);stem.castShadow=true;parent.add(stem);','const stem=new THREE.Mesh(classroomPlantStemGeometry,stemMat);stem.position.set(0,1.19,0);stem.castShadow=true;stem.userData.nonCollidingDecoration=true;parent.add(stem);','plant stem decoration');
-          once('leaf.castShadow=true;leaf.receiveShadow=true;sprout.add(leaf);','leaf.castShadow=true;leaf.receiveShadow=true;leaf.userData.nonCollidingDecoration=true;sprout.add(leaf);','plant leaf decoration');
-          once('vein.position.set(0,.2,.038);vein.castShadow=false;vein.receiveShadow=false;sprout.add(vein);','vein.position.set(0,.2,.038);vein.castShadow=false;vein.receiveShadow=false;vein.userData.nonCollidingDecoration=true;sprout.add(vein);','plant vein decoration');
-          if(html.includes('terminal-game-choice')||html.includes("['YMCRAFT'"))throw new Error('terminal PC still contains game option');
-          const scripts=[];let cursor=0;while((cursor=html.indexOf('<script',cursor))!==-1){const open=html.indexOf('>',cursor),close=html.indexOf('</script>',open);if(open<0||close<0)break;const tag=html.slice(cursor,open),body=html.slice(open+1,close);if(!tag.includes('src=')&&body.trim())scripts.push(body);cursor=close+9;}
-          for(const script of scripts)new vm.Script(script);
-          const packed=Buffer.from(zlib.gzipSync(Buffer.from(html,'utf8'),{level:9})).toString('base64');
-          const caps=[10000,...Array(11).fill(8000)];
-          if(packed.length>caps.reduce((a,b)=>a+b,0))throw new Error('payload too large '+packed.length);
-          let offset=0;
-          paths.forEach((p,i)=>{const chunk=packed.slice(offset,offset+caps[i]);fs.writeFileSync(p,chunk+'\\n');offset+=caps[i];});
-          const roundtrip=paths.map(p=>fs.readFileSync(p,'utf8').trim()).join('');
-          if(zlib.gunzipSync(Buffer.from(roundtrip,'base64')).toString('utf8')!==html)throw new Error('gzip roundtrip failed');
-          console.log('PATCH_OK html='+html.length+' packed='+packed.length+' activeParts='+paths.filter(p=>fs.readFileSync(p,'utf8').trim()).length);
-          NODE
-          sed -i 's/20261225-room-pc-global-realism-v29/20261225-full-physics-terminal-pc-v33/g' public/index.html
+          }'''
+          replace_once(old,new,'replace vertical jump collision')
+          # Mark foliage as decorative so stems and leaves do not become snagging body colliders.
+          replace_once("const stem=new THREE.Mesh(classroomPlantStemGeometry,stemMat);stem.position.set(0,1.19,0);stem.castShadow=true;parent.add(stem);",
+                       "const stem=new THREE.Mesh(classroomPlantStemGeometry,stemMat);stem.position.set(0,1.19,0);stem.castShadow=true;stem.userData.nonCollidingDecoration=true;parent.add(stem);",'plant stem collision flag')
+          replace_once("leaf.castShadow=true;leaf.receiveShadow=true;sprout.add(leaf);",
+                       "leaf.castShadow=true;leaf.receiveShadow=true;leaf.userData.nonCollidingDecoration=true;sprout.add(leaf);",'plant leaf collision flag')
+          replace_once("vein.position.set(0,.2,.038);vein.castShadow=false;vein.receiveShadow=false;sprout.add(vein);",
+                       "vein.position.set(0,.2,.038);vein.castShadow=false;vein.receiveShadow=false;vein.userData.nonCollidingDecoration=true;sprout.add(vein);",'plant vein collision flag')
+          if html==original: raise SystemExit('No changes made')
+          # Ensure stale terminal game identifiers are no longer wired or displayed.
+          if 'terminal-game-choice' in html: raise SystemExit('terminal game control remains')
+          if "['YMCRAFT'" in html: raise SystemExit('terminal desktop YMCRAFT icon remains')
+          if 'function updateJump(dt)' not in html: raise SystemExit('jump handler missing')
+          # Validate all inline JavaScript before packing.
+          scripts=re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>',html,re.I)
+          pathlib.Path('/tmp/classroom-inline.js').write_text('\\n;\\n'.join(s for s in scripts if s.strip()))
+          packed=base64.b64encode(gzip.compress(html.encode(),compresslevel=9)).decode()
+          if len(packed)>98000: raise SystemExit(f'packed payload too large: {len(packed)}')
+          sizes=[10000]+[8000]*11
+          offset=0
+          for p,cap in zip(paths,sizes):
+            p.write_text(packed[offset:offset+cap]+'\\n')
+            offset+=cap
+          if offset<len(packed): raise SystemExit('payload split overflow')
+          check=''.join(p.read_text().strip() for p in paths)
+          if gzip.decompress(base64.b64decode(check)).decode()!=html: raise SystemExit('roundtrip mismatch')
+          pathlib.Path('/tmp/classroom-payload-size.txt').write_text(f'html={len(html)} packed={len(packed)}')
+          print(f'PATCH_OK html={len(html)} packed={len(packed)} parts={sum(1 for p in paths if p.read_text().strip())}')
+          PY
+          node --check /tmp/classroom-inline.js
+          cat /tmp/classroom-payload-size.txt
+          # Refresh loader cache so browsers fetch the new compressed app.
+          sed -i 's/20261225-room-pc-global-realism-v29/20261225-full-physics-terminal-pc-v32/g' public/index.html
           git rm .github/workflows/inspect-physics-pc-v31.yml
           git add public/index.html public/classroom_payload.part-*.b64
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Add full furniture jump collisions and restrict terminal PCs"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Add full vertical furniture collisions and restrict terminal PCs"
           git push
