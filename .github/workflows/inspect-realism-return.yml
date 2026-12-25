@@ -1,0 +1,35 @@
+name: Inspect requested realism and return controls
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-realism-return.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect current packed app
+        run: |
+          python - <<'PY'
+          import base64,gzip,glob,re
+          from pathlib import Path
+          ps=sorted(glob.glob('public/classroom_payload.part-*.b64'))
+          s=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in ps))).decode()
+          pats=[
+            r'function buildChair\\(',r'function buildSofa\\(',r'function addBuildableParts\\(',r'function buildDoor\\(',
+            r'function standUp\\(',r'function setSeated\\(',r'function raycastClick\\(',r'function updateRoom\\w*\\(',
+            r'function roomForPosition\\(',r'function createWorld\\(',r'function createScene\\(',
+            r'menu-profile',r'details-button',r'profile-menu',r'emote-button',r'emote_seq',r'function animate\\('
+          ]
+          for pat in pats:
+            m=re.search(pat,s,re.I)
+            print('\\n### '+pat+' @'+str(m.start() if m else -1))
+            if m:
+              a=max(0,m.start()-500);b=min(len(s),m.start()+3300)
+              print(s[a:b])
+          print('\\n### COUNTS')
+          for x in ['emote','Emote','エモート','new THREE.PointLight(','new THREE.HemisphereLight(','new THREE.DirectionalLight(','buildChair(','buildSofa(','buildPC']:
+            print(x,s.count(x))
+          PY
