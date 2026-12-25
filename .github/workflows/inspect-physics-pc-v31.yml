@@ -32,7 +32,7 @@ jobs:
           `,'','remove terminal game handler');
           once("const icons=[['HOME','#8bd5ca'],['SEARCH','#f5c97b'],['VIDEO','#f0a6a6'],['FILES','#a8b8ec'],['YMCRAFT','#9bd39d']];","const icons=[['HOME','#8bd5ca'],['SEARCH','#f5c97b'],['VIDEO','#f0a6a6'],['FILES','#a8b8ec'],['SETTINGS','#9bd39d']];",'remove desktop game icon');
           once('||obj.userData.isSeat','', 'include chair cushions in colliders');
-          range('function updateJump(dt){','function startJump(dt)',`function updateJump(dt){
+          range('function updateJump(dt){','function startJump()',`function updateJump(dt){
             if(state.seatedAt)return;
             const oldFeet=Math.max(0,Number(state.jumpHeight)||0);
             const bodyHeight=state.crouched?1.22:1.78;
