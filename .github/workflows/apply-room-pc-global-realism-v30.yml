@@ -47,7 +47,7 @@ jobs:
               const resolvedRoom=roomForPosition(group.position.x,group.position.z);
               group.userData.buildRoom=resolvedRoom;
               const key=String(group.userData.buildableKey||'');
-              const match=key.match(/^builtin:pc:(?:terminal|game1):(\\d+)$/);
+              const match=key.match(/^builtin:pc:(?:terminal|game1):(\d+)$/);
               const id=match?Number(match[1]):'B'+key.replace(/^placed:/,'');
               if(resolvedRoom==='terminal'){
                 state.terminalPCs.push({id,x:group.position.x,z:group.position.z,screen:group.userData.buildScreen,monitor:group.userData.buildMonitor,group});
@@ -343,7 +343,6 @@ jobs:
 
           // 7) Update loader for 12 fixed-capacity chunks and cache-bust v29.
           const indexPath='public/index.html';let index=fs.readFileSync(indexPath,'utf8');
-          once('unused placeholder','unused placeholder','placeholder'); // no-op guard intentionally not used
           const oldToken='20261225-pc-soft-realism-return-v28',newToken='20261225-room-pc-global-realism-v29';
           if(index.split(oldToken).length-1!==2)throw new Error('cache token v28 expected twice');
           index=index.split(oldToken).join(newToken);
