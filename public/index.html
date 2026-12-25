@@ -52,8 +52,8 @@
     // Load cross-site libraries dynamically, in declared order, before writing the app.
     // This avoids parser-blocking third-party scripts injected by document.write().
     const externalScripts = [];
-    html = html.replace(/<script\\b[^>]*\\bsrc=["']https?:\\/\\/[^"']+["'][^>]*>\\s*<\\/script>/gi, tag => {
-      const match = tag.match(/\\bsrc\\s*=\\s*["']([^"']+)["']/i);
+    html = html.replace(/<script\b[^>]*\bsrc=["']https?:\/\/[^"']+["'][^>]*>\s*<\/script>/gi, tag => {
+      const match = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
       if (match) externalScripts.push(match[1]);
       return "";
     });
