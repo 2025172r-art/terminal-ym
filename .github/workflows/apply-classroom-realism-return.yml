@@ -42,7 +42,7 @@ jobs:
             '',
             'emote toolbar button'
           );
-          once('root.userData.activeEmote=null;','', 'avatar emote state');
+          const activeEmoteInitCount=html.split('root.userData.activeEmote=null;').length-1;if(!activeEmoteInitCount)throw new Error('avatar emote init not found');html=html.replaceAll('root.userData.activeEmote=null;','');
           once("$('emote-button')?.addEventListener('click',activateLoserEmote);",'','emote click handler');
           once(
             "const emoteSeq=Number(meta.emote_seq)||0;if(emoteSeq&&emoteSeq!==avatar.lastEmoteSeq&&meta.emote==='loser'){avatar.lastEmoteSeq=emoteSeq;showAvatarEmote(avatar.root,'loser');}",
@@ -94,7 +94,7 @@ jobs:
                 rig.leftHand.position.set(-.47,.96,0);rig.rightHand.position.set(.47,.96,0);
               }
             }
-            function makeNameSprite(`,
+          `,
             'avatar locomotion without emotes'
           );
 
