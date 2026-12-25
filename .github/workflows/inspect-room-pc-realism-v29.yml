@@ -1,4 +1,4 @@
-name: Inspect pointer lock and all world props v30
+name: Inspect exact pointer and cinema furniture blocks
 on:
   push:
     paths:
@@ -10,25 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect pointer lock, foliage and seating
+      - name: Inspect exact implementation blocks
         run: |
           python - <<'PY'
           import base64,gzip,glob
           from pathlib import Path
           s=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
           pats=[
-            "exitWorldPointerLock","requestPointerLock","pointerLockElement","pointerlockchange","pointerlockerror",
-            "classList.add('locked')","function startPointer","function initControls",
-            "const cinemaSeatId=","cinemaSeatId","cinemaSeatBack","buildSofa(","function buildChair(",
-            "function addSoftFurnitureCushion(","function applyClassroomMaterialFinish(",
-            "let terminalPlantIndex=","room1Plant","plantIndex","builtin:plant","type==='plant'",
-            "function createPlacedBuildable(","function syncBuildableComputerRegistry(",
-            "function applyBuildPlacementTransform(","async function persistBuildable(",
-            "function handleBuildModeClick(","function updateRoomState(",
-            "function returnToTerminalStart(","function addBox("
+            "function exitWorldPointerLock(){","function onPointerDown(e){","function setupInput(){",
+            "for(let row=0;row<10;row++)","const cinSeatMat=","const cinemaSeatId=",
+            "function addBuildableParts(group,type){","else if(type==='plant'){",
+            "let terminalPlantIndex=0;","const classroomBoxGeometryCache=new Map();",
+            "async function returnToTerminalStart(){","function syncBuildableComputerRegistry(group){",
+            "function createPlacedBuildable(row){","async function persistBuildable(group,hidden=false){",
+            "function refreshBuildableSeats(group){","function loadWorldObjects(){",
           ]
           for pat in pats:
             p=s.find(pat)
             print('\\n### '+pat+' @'+str(p))
-            if p>=0:print(s[max(0,p-450):min(len(s),p+4400)])
+            if p>=0:print(s[max(0,p-500):min(len(s),p+6500)])
           PY
