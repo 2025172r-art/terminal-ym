@@ -1,0 +1,31 @@
+name: Inspect cinema shell and dark mode context
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-cinema-ceiling-lights.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect shell, lighting and cinema room state
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const ps=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          const h=zlib.gunzipSync(Buffer.from(ps.map(p=>fs.readFileSync(p,'utf8').trim()).join(''),'base64')).toString('utf8');
+          for(const [a,b] of [
+            ['function addRoomShell(', 'function buildChair('],
+            ['function setCinemaLights(', 'function isNearDoor('],
+            ['function getCinemaGroundHeight(', 'function isInsideRoom1('],
+            ['const cinemaRoomRoot=new THREE.Group()', 'world.updateMatrixWorld(true);ensureBuildableSeatRegistrations()']
+          ]){
+            const i=h.indexOf(a),j=h.indexOf(b,i+1);console.log('\\n===== '+a+' / '+b+' =====\\n'+(i>=0?h.slice(i,j>i?j:i+8000):'NOT FOUND'));
+          }
+          NODE
+          git rm -f .github/workflows/inspect-cinema-ceiling-lights.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove cinema inspection workflow"
+          git push
