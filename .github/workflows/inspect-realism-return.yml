@@ -13,21 +13,21 @@ jobs:
       - name: Inspect current packed app
         run: |
           python - <<'PY'
-          import base64,gzip,glob,re
+          import base64,gzip,glob
           from pathlib import Path
           ps=sorted(glob.glob('public/classroom_payload.part-*.b64'))
           s=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in ps))).decode()
           pats=[
-            r'function buildChair\\(',r'function buildSofa\\(',r'function addBuildableParts\\(',r'function buildDoor\\(',
-            r'function standUp\\(',r'function setSeated\\(',r'function raycastClick\\(',r'function updateRoom\\w*\\(',
-            r'function roomForPosition\\(',r'function createWorld\\(',r'function createScene\\(',
-            r'menu-profile',r'details-button',r'profile-menu',r'emote-button',r'emote_seq',r'function animate\\('
+            'function buildChair(','function buildSofa(','function addBuildableParts(','function buildDoor(',
+            'function standUp(','function setSeated(','function raycastClick(','function roomForPosition(',
+            'function createWorld(','function createScene(','menu-profile','details-button','profile-menu',
+            'emote-button','emote_seq','function animate('
           ]
           for pat in pats:
-            m=re.search(pat,s,re.I)
-            print('\\n### '+pat+' @'+str(m.start() if m else -1))
-            if m:
-              a=max(0,m.start()-500);b=min(len(s),m.start()+3300)
+            p=s.find(pat)
+            print('\\n### '+pat+' @'+str(p))
+            if p>=0:
+              a=max(0,p-500);b=min(len(s),p+3300)
               print(s[a:b])
           print('\\n### COUNTS')
           for x in ['emote','Emote','エモート','new THREE.PointLight(','new THREE.HemisphereLight(','new THREE.DirectionalLight(','buildChair(','buildSofa(','buildPC']:
