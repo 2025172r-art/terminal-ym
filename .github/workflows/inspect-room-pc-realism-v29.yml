@@ -1,4 +1,4 @@
-name: Inspect room PC routing and scene quality v29
+name: Inspect pointer lock and all world props v30
 on:
   push:
     paths:
@@ -10,28 +10,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect current classroom payload
+      - name: Inspect pointer lock, foliage and seating
         run: |
           python - <<'PY'
           import base64,gzip,glob
           from pathlib import Path
-          ps=sorted(glob.glob('public/classroom_payload.part-*.b64'))
-          s=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in ps))).decode()
+          s=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64'))))).decode()
           pats=[
-            "function syncBuildableComputerRegistry(","function createPlacedBuildable(","function addBuildableParts(",
-            "function persistBuildable(","function saveBuildable(","room_id:state.room","room_id:roomForPosition",
-            "function roomForPosition(","function updateRoomState(","function returnToTerminalStart(",
-            "function exitWorldPointerLock(","function requestWorldPointerLock(","requestPointerLock(",
-            "function enterBuildMode(","function handleBuildModeClick(","function buildWorldColliders(",
-            "function buildChair(","function buildSofa(","function buildPlant(","const plant=new THREE.Group()",
-            "function addRoundedLimb(","function enrichClassroomPCSetup(","function enrichAllClassroomPCs(",
-            "function softenRegisteredSeatCushions(","function createWorld(){","function raycastClick("
+            "exitWorldPointerLock","requestPointerLock","pointerLockElement","pointerlockchange","pointerlockerror",
+            "classList.add('locked')","function startPointer","function initControls",
+            "const cinemaSeatId=","cinemaSeatId","cinemaSeatBack","buildSofa(","function buildChair(",
+            "function addSoftFurnitureCushion(","function applyClassroomMaterialFinish(",
+            "let terminalPlantIndex=","room1Plant","plantIndex","builtin:plant","type==='plant'",
+            "function createPlacedBuildable(","function syncBuildableComputerRegistry(",
+            "function applyBuildPlacementTransform(","async function persistBuildable(",
+            "function handleBuildModeClick(","function updateRoomState(",
+            "function returnToTerminalStart(","function addBox("
           ]
           for pat in pats:
             p=s.find(pat)
             print('\\n### '+pat+' @'+str(p))
-            if p>=0: print(s[max(0,p-550):min(len(s),p+6000)])
-          print('\\n### COUNTS')
-          for t in ['buildChair(','buildSofa(','new THREE.PointLight(','new THREE.HemisphereLight(','new THREE.DirectionalLight(','new THREE.SpotLight(','new THREE.AmbientLight(','new THREE.SphereGeometry(','new THREE.BoxGeometry(','function applyClassroomMaterialFinish','function getClassroomChairFabricMaterial','classroomPCRealism']:
-            print(t,s.count(t))
+            if p>=0:print(s[max(0,p-450):min(len(s),p+4400)])
           PY
