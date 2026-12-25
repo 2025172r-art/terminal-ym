@@ -1,4 +1,4 @@
-name: Inspect cinema upload path and queue RPC schema
+name: Inspect cinema upload and projector sync details
 on:
   push:
     branches: [main]
@@ -11,29 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract queue upload and playback routines
+      - name: Extract targeted cinema functions
         run: |
           python - <<'PY'
           import base64,gzip,glob
           from pathlib import Path
           h=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')) if Path(p).read_text().strip()))).decode()
-          for a,b in [
-            ('async function uploadCinemaFile(','async function finishCinemaPlayback('),
-            ('async function finishCinemaPlayback(','function unlockCinemaAudio('),
-            ('async function uploadCinemaFile(','function unlockCinemaAudio('),
-            ('function renderCinemaQueue(','async function loadCinemaQueue('),
-            ('async function cancelCinemaQueueItem(','async function loadCinemaQueue(')
-          ]:
-            i=h.find(a);j=h.find(b,i+len(a)) if i>=0 else -1
-            print('\\n===== '+a+' @'+str(i)+' end='+str(j)+' =====')
-            if i>=0:print(h[i:j if j>i else min(len(h),i+12000)])
-          for term in ['whitespace_request_cinema','whitespace_advance_cinema','whitespace_finish_cinema','whitespace_cinema_queue','uploadCinemaFile','finishCinemaPlayback']:
-            print('\\n### occurrences '+term)
-            i=0;count=0
-            while True:
-              i=h.find(term,i)
-              if i<0:break
-              print(h[max(0,i-300):min(len(h),i+700)])
-              i+=len(term);count+=1
-              if count>=12:break
+          for a in ['function applyCinemaVideoState(payload,broadcast=false){','function syncCinemaPlayhead(){','function animate(now){','function setupInput(){']:
+            i=h.find(a)
+            print('\\n===== '+a+' @'+str(i)+' =====')
+            if i>=0:print(h[i:i+9000])
+          print('\\n===== HTML cinema controls =====')
+          i=h.find('<div id="cinema-hud"')
+          print(h[i:i+3000])
           PY
