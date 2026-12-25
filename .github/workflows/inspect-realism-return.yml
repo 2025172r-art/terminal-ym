@@ -18,19 +18,16 @@ jobs:
           ps=sorted(glob.glob('public/classroom_payload.part-*.b64'))
           s=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in ps))).decode()
           pats=[
-            "function buildSofa(","function addBuildableParts(","function buildWorld(","function createWorld(",
-            "function updateAvatarLocomotion(","function showAvatarEmote(","const state=",
-            "$('details-button').addEventListener","$('menu-profile').addEventListener",
-            "menu-profile').addEventListener","new THREE.HemisphereLight(","new THREE.DirectionalLight(",
-            "cinemaSeatId="
+            "async function releaseSeat(","function releaseSeat(","async function setSeated(","async function standUp(",
+            "function syncBuildableComputerRegistry(","function buildWorld(",
+            "function buildRounded","function addRoundedLimb(","function buildChair(","function buildSofa(",
+            "const pcGroup=new THREE.Group();","function addBuildableParts(","world.updateMatrixWorld(true);ensureBuildableSeatRegistrations();buildWorldColliders(world);",
+            "state.camera=camera","$('details-button').addEventListener",
+            "function raycastClick(","function trackPresence("
           ]
           for pat in pats:
             p=s.find(pat)
             print('\\n### '+pat+' @'+str(p))
             if p>=0:
-              a=max(0,p-350);b=min(len(s),p+2300)
-              print(s[a:b])
-          print('\\n### COUNTS')
-          for x in ['emote','Emote','エモート','new THREE.PointLight(','new THREE.HemisphereLight(','new THREE.DirectionalLight(','buildChair(','buildSofa(','buildScreen','buildMonitor']:
-            print(x,s.count(x))
+              print(s[max(0,p-250):min(len(s),p+7500)])
           PY
