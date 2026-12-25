@@ -38,16 +38,16 @@ jobs:
             'mirror the door inset panel'
           );
           once(
-            \`    for(const [w,h,d,px,py,pz] of [
+            `    for(const [w,h,d,px,py,pz] of [
             [.055,2.48,.035,.46,1.83,.15],[.055,2.48,.035,1.34,1.83,.15],
             [.93,.055,.035,.9,.59,.15],[.93,.055,.035,.9,3.07,.15],
             [.88,.045,.035,.9,1.83,.15]
-          ]){const rail=addBox(pivot,w,h,d,px,py,pz,moulding,false,false);rail.userData.isDoor=true;}\`,
-            \`    const doorTrim=[[.055,2.48,.035,.46,1.83,.15],[.055,2.48,.035,1.34,1.83,.15],
+          ]){const rail=addBox(pivot,w,h,d,px,py,pz,moulding,false,false);rail.userData.isDoor=true;}`,
+            `    const doorTrim=[[.055,2.48,.035,.46,1.83,.15],[.055,2.48,.035,1.34,1.83,.15],
       [.93,.055,.035,.9,.59,.15],[.93,.055,.035,.9,3.07,.15],[.88,.045,.035,.9,1.83,.15]];
     for(const [w,h,d,px,py,pz] of [...doorTrim,...doorTrim.map(([w,h,d,px,py,pz])=>[w,h,d,px,py,-pz-.09])]){
       const rail=addBox(pivot,w,h,d,px,py,pz,moulding,false,false);rail.userData.isDoor=true;
-    }\`,
+    }`,
             'mirror door decorative trim'
           );
           once(
@@ -86,7 +86,7 @@ jobs:
           replaceRange(
             'function updateMovement(dt){',
             'function updateJump(dt){',
-            \`function updateMovement(dt){
+            `function updateMovement(dt){
               if(!movementAllowed())return;
               let f=(state.keys.has('w')||state.keys.has('arrowup')?1:0)-(state.keys.has('s')||state.keys.has('arrowdown')?1:0);
               let r=(state.keys.has('d')||state.keys.has('arrowright')?1:0)-(state.keys.has('a')||state.keys.has('arrowleft')?1:0);
@@ -108,13 +108,13 @@ jobs:
                 updateRoomState();
               }
             }
-            \`,
+            `,
             'update player movement to follow cinema stair elevation'
           );
           replaceRange(
             'function updateJump(dt){',
             'function startJump(){',
-            \`function updateJump(dt){
+            `function updateJump(dt){
               if(state.seatedAt)return;
               const groundY=Math.max(0,Number(state.cinemaGroundY)||0);
               const oldFeet=groundY+Math.max(0,Number(state.jumpHeight)||0);
@@ -141,7 +141,7 @@ jobs:
               }
               state.camera.position.y=groundY+(state.crouched?1.08:1.68)+state.jumpHeight;
             }
-            \`,
+            `,
             'jump and head clearance relative to stair floor'
           );
           once(
