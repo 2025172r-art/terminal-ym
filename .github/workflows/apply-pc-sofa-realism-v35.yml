@@ -37,7 +37,7 @@ jobs:
           range(
             "function addSoftFurnitureCushion(parent,w,h,d,x,y,z,material,seat=false){",
             "function addFurnitureLeg(",
-            \`const classroomUpholsteryGeometryCache=new Map();
+            `const classroomUpholsteryGeometryCache=new Map();
             function addSoftFurnitureCushion(parent,w,h,d,x,y,z,material,seat=false){
               const key=[w,h,d].map(v=>Number(v).toFixed(3)).join('|');
               let geometry=classroomUpholsteryGeometryCache.get(key);
@@ -53,14 +53,14 @@ jobs:
               if(seat){mesh.userData.seatTarget=true;mesh.userData.seatHalfHeight=h/2;}
               return mesh;
             }
-            \`,
+            `,
             "use bevelled upholstery geometry"
           );
           // Do not convert all upholstered cushions back to spheres during startup.
           range(
             "function softenRegisteredSeatCushions(){",
             "function createWorld(){",
-            \`function softenRegisteredSeatCushions(){
+            `function softenRegisteredSeatCushions(){
               for(const seat of state.seats||[]){
                 if(!seat?.mesh||!seat.group)continue;
                 seat.group.updateMatrixWorld(true);
@@ -71,7 +71,7 @@ jobs:
                 seat.mesh.userData.seatHalfHeight=(bounds.max.y-bounds.min.y)/2;
               }
             }
-            \`,
+            `,
             "preserve upholstery shape and recompute seat bounds"
           );
 
@@ -84,7 +84,7 @@ jobs:
           range(
             "function getClassroomPCDisplayMaterial(){",
             "function getClassroomPCRoundedPanelGeometry(",
-            \`function getClassroomPCDisplayMaterial(room='terminal'){
+            `function getClassroomPCDisplayMaterial(room='terminal'){
               const key=room==='game1'?'game1':'terminal';
               if(classroomPCDisplayMaterials.has(key))return classroomPCDisplayMaterials.get(key);
               const c=document.createElement('canvas');c.width=768;c.height=432;
@@ -130,7 +130,7 @@ jobs:
               classroomPCDisplayTextures.set(key,texture);classroomPCDisplayMaterials.set(key,material);
               return material;
             }
-            \`,
+            `,
             "role-specific monitor artwork"
           );
           once(
