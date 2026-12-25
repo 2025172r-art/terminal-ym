@@ -1,0 +1,23 @@
+name: Fix remaining iframe sandbox warnings v45
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/run-iframe-sandbox-fix-v45.yml"
+      - ".github/scripts/fix-iframe-sandbox-pair-v45.js"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove unsafe pairs and validate
+        run: |
+          node --check .github/scripts/fix-iframe-sandbox-pair-v45.js
+          node .github/scripts/fix-iframe-sandbox-pair-v45.js
+          git rm -f .github/scripts/fix-iframe-sandbox-pair-v45.js
+          git rm -f .github/workflows/run-iframe-sandbox-fix-v45.yml
+          git add public/classroom_payload.part-*.b64
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove iframe sandbox warning combinations"
+          git push
