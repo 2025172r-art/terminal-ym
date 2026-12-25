@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print relevant source ranges
+      - name: Inspect target handlers
         shell: bash
         run: |
           python - <<'PY'
@@ -20,9 +20,13 @@ jobs:
           html=gzip.decompress(base64.b64decode(encoded)).decode("utf-8")
           lines=html.splitlines()
           print("HTML_CHARS",len(html),"LINES",len(lines))
-          ranges=[(115,140),(390,438),(515,640),(790,855),(890,1025),(1025,1155),(1215,1305),(1330,1460),(1455,1585)]
+          ranges=[(635,675),(1580,1640)]
           for a,b in ranges:
             print(f"--- SOURCE LINES {a}-{b} ---")
-            for i in range(a-1,min(b,len(lines))):
-              print(f"SRC {i+1}: {lines[i]}")
+            for i in range(a-1,min(b,len(lines))): print(f"SRC {i+1}: {lines[i]}")
+          terms=["terminal-game-choice","terminal-search-choice","openTerminalPc","registerSofa","rotateBuild","build-rotation-range","build-rotation-number","buildRotationDegrees","function placeGroupOnSurface","function validateBuildPlacement","function addRealisticPlantParts"]
+          hits=[i for i,line in enumerate(lines) if any(t.lower() in line.lower() for t in terms)]
+          for i in hits:
+            print(f"--- MATCH CONTEXT {i+1} ---")
+            for j in range(max(0,i-2),min(len(lines),i+3)):print(f"SRC {j+1}: {lines[j]}")
           PY
