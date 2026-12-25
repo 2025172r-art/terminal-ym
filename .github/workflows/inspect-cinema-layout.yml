@@ -1,0 +1,39 @@
+name: Inspect cinema layout and entrance controls
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-cinema-layout.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect cinema scene and interaction code
+        run: |
+          python - <<'PY'
+          import base64,gzip,glob
+          from pathlib import Path
+          h=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')) if Path(p).read_text().strip()))).decode()
+          terms=[
+            'function buildSofa(', 'function buildChair(', 'function buildCinema',
+            'cinema-', 'cinemaDoor', 'cinemaDoorOpen', 'cinemaLight',
+            "addRoomShell(world,0,40", "addRoomShell(world,0,",
+            'seatCushions','registerCinema','registerChair(',
+            'registerSofaWithPrefix','softenRegisteredSeatCushions',
+            'new THREE.PointLight','function setDoor(',
+            "if(state.room==='cinema')", "state.room==='cinema'",
+            "room==='cinema'", "type:'cinema'", "cinema-hud"
+          ]
+          for term in terms:
+            positions=[];start=0
+            while True:
+              i=h.find(term,start)
+              if i<0:break
+              positions.append(i);start=i+len(term)
+            print('\\n===== '+term+' count='+str(len(positions))+' =====')
+            for i in positions[:8]:
+              print(h[max(0,i-500):min(len(h),i+2600)])
+          PY
