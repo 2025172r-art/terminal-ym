@@ -66,7 +66,7 @@ jobs:
           once('leaf.castShadow=true;leaf.receiveShadow=true;sprout.add(leaf);','leaf.castShadow=true;leaf.receiveShadow=true;leaf.userData.nonCollidingDecoration=true;sprout.add(leaf);','plant leaf decoration');
           once('vein.position.set(0,.2,.038);vein.castShadow=false;vein.receiveShadow=false;sprout.add(vein);','vein.position.set(0,.2,.038);vein.castShadow=false;vein.receiveShadow=false;vein.userData.nonCollidingDecoration=true;sprout.add(vein);','plant vein decoration');
           if(html.includes('terminal-game-choice')||html.includes("['YMCRAFT'"))throw new Error('terminal PC still contains game option');
-          const scripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
+          const scripts=[];let cursor=0;while((cursor=html.indexOf('<script',cursor))!==-1){const open=html.indexOf('>',cursor),close=html.indexOf('</script>',open);if(open<0||close<0)break;const tag=html.slice(cursor,open),body=html.slice(open+1,close);if(!tag.includes('src=')&&body.trim())scripts.push(body);cursor=close+9;}
           for(const script of scripts)new vm.Script(script);
           const packed=Buffer.from(zlib.gzipSync(Buffer.from(html,'utf8'),{level:9})).toString('base64');
           const caps=[10000,...Array(11).fill(8000)];
