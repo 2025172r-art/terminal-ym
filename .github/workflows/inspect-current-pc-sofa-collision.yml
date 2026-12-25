@@ -1,4 +1,4 @@
-name: Inspect sofa rotation handlers
+name: Inspect seat softening and all computer displays
 on:
   push:
     branches: [main]
@@ -11,19 +11,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print rotation handler contexts
+      - name: Inspect targeted functions
         run: |
           python - <<'PY'
           import base64,gzip,glob
           from pathlib import Path
           h=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in sorted(glob.glob('public/classroom_payload.part-*.b64')) if Path(p).read_text().strip()))).decode()
-          terms=['state.seatedAt','seatedAt.yaw','seatedAt.group','state.yaw','rotation.y+=','rotation.y -=','e.key.toLowerCase()','key.toLowerCase()','ArrowLeft','ArrowRight','updateJump(dt)','updateMovement(dt)','function buildSofa','function getClassroomPCDisplayMaterial','function enrichClassroomPCSetup','function addBuildableParts(group,type)','TERMINAL PC ·']
-          for term in terms:
-            positions=[];start=0
-            while True:
-              i=h.find(term,start)
-              if i<0:break
-              positions.append(i);start=i+len(term)
-            print('\\n===== '+term+' count='+str(len(positions))+' =====')
-            for i in positions[:6]: print(h[max(0,i-300):min(len(h),i+950)])
+          for a,b in [
+            ('function addSoftFurnitureCushion(','function addFurnitureLeg('),
+            ('function buildSofa(','function registerSofaWithPrefix('),
+            ('function softenRegisteredSeatCushions(','function enrichClassroomPCSetup('),
+            ('function getClassroomPCDisplayMaterial(','function getClassroomPCRoundedPanelGeometry('),
+            ('function enrichClassroomPCSetup(','function enrichAllClassroomPCs('),
+            ('function animate(now){','function makeNameSprite(')
+          ]:
+            i=h.find(a);j=h.find(b,i+len(a)) if i>=0 else -1
+            print('\\n===== '+a+' @'+str(i)+' end '+str(j)+' =====')
+            if i>=0:print(h[i:j if j>=0 else i+6000])
           PY
