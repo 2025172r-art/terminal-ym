@@ -1,0 +1,37 @@
+name: Inspect room PC routing and scene quality v29
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-room-pc-realism-v29.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect current classroom payload
+        run: |
+          python - <<'PY'
+          import base64,gzip,glob
+          from pathlib import Path
+          ps=sorted(glob.glob('public/classroom_payload.part-*.b64'))
+          s=gzip.decompress(base64.b64decode(''.join(Path(p).read_text().strip() for p in ps))).decode()
+          pats=[
+            "function syncBuildableComputerRegistry(","function createPlacedBuildable(","function addBuildableParts(",
+            "function persistBuildable(","function saveBuildable(","room_id:state.room","room_id:roomForPosition",
+            "function roomForPosition(","function updateRoomState(","function returnToTerminalStart(",
+            "function exitWorldPointerLock(","function requestWorldPointerLock(","requestPointerLock(",
+            "function enterBuildMode(","function handleBuildModeClick(","function buildWorldColliders(",
+            "function buildChair(","function buildSofa(","function buildPlant(","const plant=new THREE.Group()",
+            "function addRoundedLimb(","function enrichClassroomPCSetup(","function enrichAllClassroomPCs(",
+            "function softenRegisteredSeatCushions(","function createWorld(){","function raycastClick("
+          ]
+          for pat in pats:
+            p=s.find(pat)
+            print('\\n### '+pat+' @'+str(p))
+            if p>=0: print(s[max(0,p-550):min(len(s),p+6000)])
+          print('\\n### COUNTS')
+          for t in ['buildChair(','buildSofa(','new THREE.PointLight(','new THREE.HemisphereLight(','new THREE.DirectionalLight(','new THREE.SpotLight(','new THREE.AmbientLight(','new THREE.SphereGeometry(','new THREE.BoxGeometry(','function applyClassroomMaterialFinish','function getClassroomChairFabricMaterial','classroomPCRealism']:
+            print(t,s.count(t))
+          PY
