@@ -18,7 +18,7 @@
 <main>
   <h1>２年B組（2026年度）</h1>
   <p id="status">オンラインワールドを準備しています…</p>
-  <progress id="progress" max="10" value="0"></progress>
+  <progress id="progress" max="12" value="0"></progress>
   <p id="error" role="alert"></p>
 </main>
 <script>
@@ -28,7 +28,7 @@
   const error=document.getElementById('error');
   try{
     if(!('DecompressionStream' in window)) throw new Error('このブラウザーはgzip復元に対応していません。最新版のChrome、Edge、Firefox、Safariをご利用ください。');
-    const paths=Array.from({length:10},(_,i)=>'./classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+    const paths=Array.from({length:12},(_,i)=>'./classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
     const parts=[];
     for(let i=0;i<paths.length;i++){
       const response=await fetch(paths[i],{cache:'no-cache'});
@@ -44,7 +44,7 @@
     if(!html.toLowerCase().includes('<!doctype html') && !html.toLowerCase().includes('<html')) throw new Error('ゲーム本体の形式が正しくありません。');
     html = html.replace(/https?:\/\/(?:www\.)?onlineproxy\.eu\/?/gi, "#open-google-search");
     if(!html.includes('classroom-media.js')) {
-      const mediaScripts='\n<script src="./classroom-config.js?v=20261225-pc-soft-realism-return-v28"><\/script>\n<script src="./classroom-media.js?v=20261225-pc-soft-realism-return-v28"><\/script>\n';
+      const mediaScripts='\n<script src="./classroom-config.js?v=20261225-room-pc-global-realism-v29"><\/script>\n<script src="./classroom-media.js?v=20261225-room-pc-global-realism-v29"><\/script>\n';
       const bodyClose=html.toLowerCase().lastIndexOf('</body>');
       if(bodyClose>=0) html=html.slice(0,bodyClose)+mediaScripts+html.slice(bodyClose);
       else html+=mediaScripts;
