@@ -1,0 +1,26 @@
+name: Inspect door generator and cinema HUD interactions
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/inspect-door-hud-movement.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const ps=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          const h=zlib.gunzipSync(Buffer.from(ps.map(p=>fs.readFileSync(p,'utf8').trim()).join(''),'base64')).toString('utf8');
+          for(const term of ['handle.position.set(1.55','function registerSeat(','function updateMovement(dt){','function updateJump(dt){','function canMoveTo(','function openDoor','function addDoor','function makeDoor','function buildDoor','cinema-hud{','cinema-queue-head{','id="cinema-hud"']){
+            const i=h.indexOf(term);
+            if(i>=0)console.log('\\n===== '+term+' @'+i+' =====\\n'+h.slice(Math.max(0,i-2600),Math.min(h.length,i+5000)));
+            else console.log('\\n===== '+term+' NOT FOUND');
+          }
+          NODE
+          git rm -f .github/workflows/inspect-door-hud-movement.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary door and HUD inspection workflow"
+          git push
