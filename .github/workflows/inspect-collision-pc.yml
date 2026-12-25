@@ -21,7 +21,7 @@ jobs:
             p=root/f'classroom_payload.part-{i:02}.b64'
             parts.append(p.read_text().strip() if p.exists() else '')
           html=gzip.decompress(base64.b64decode(''.join(parts))).decode()
-          patterns=['function buildWorldColliders','buildWorldColliders','function movePlayer','function updatePlayer','velocity.y','YMcraftをプレイ','YMcraft','function openTerminalPC','terminalPC']
+          patterns=['function collidesAt','function updateWorld','function animate','function tick','jumpHeight','collidesAt(','state.velocity','playerVelocity','moveX','moveZ']
           for pat in patterns:
             print('\\n===== '+pat+' =====')
             matches=list(re.finditer(re.escape(pat),html,re.I))
