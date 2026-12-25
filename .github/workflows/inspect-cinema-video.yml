@@ -1,6 +1,8 @@
 name: Inspect cinema video workflow
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/inspect-cinema-video.yml]
 permissions:
   contents: read
 jobs:
