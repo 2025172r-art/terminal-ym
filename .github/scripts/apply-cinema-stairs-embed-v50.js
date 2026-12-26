@@ -327,7 +327,7 @@ replaceOnce(
 // Playhead sync supports YouTube, preserving the existing owner-only permission check.
 replaceRange(
   'function syncCinemaPlayhead(){',
-  'function ',
+  'async function enableDeveloperMode',
   `function syncCinemaPlayhead(){
   const video=$('cinema-video'),youtube=state.cinemaYoutubePlayer;
   const queueId=video.dataset.queueId||state.cinemaVideoQueueId;
