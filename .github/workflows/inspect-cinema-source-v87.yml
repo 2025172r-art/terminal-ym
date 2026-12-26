@@ -1,0 +1,44 @@
+name: Inspect cinema source v87
+on:
+  push:
+    paths:
+      - '.github/workflows/inspect-cinema-source-v87.yml'
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inspect packed app
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          let packed='';
+          for(let i=1;i<=12;i++) packed+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const src=zlib.gunzipSync(Buffer.from(packed,'base64')).toString('utf8');
+          console.log('SOURCE_BYTES',src.length);
+          const terms=['collidesAt','buildWorldColliders','registerChair','cinema','screen','stair','tread','seat'];
+          const seen=new Set();
+          for(const term of terms){
+            const re=new RegExp(term,'ig'); let m, count=0;
+            while((m=re.exec(src)) && count<12){
+              const start=Math.max(0,m.index-650), end=Math.min(src.length,m.index+1350);
+              const key=src.slice(start,end);
+              if(seen.has(key)) continue; seen.add(key); count++;
+              console.log('\\n===== '+term+' #'+count+' @'+m.index+' =====\\n'+key+'\\n===== END =====');
+            }
+          }
+          const declarations=[...src.matchAll(/(?:function|const|let|var)\\s+([A-Za-z_$][\\w$]*(?:cinema|Cinema|screen|Screen|stair|Stair|seat|Seat|collid|Collid)[A-Za-z_$\\w]*)/g)].map(x=>x[1]);
+          console.log('DECLARATIONS', [...new Set(declarations)].join(', '));
+          NODE
+      - name: Remove inspection workflow
+        run: |
+          git rm .github/workflows/inspect-cinema-source-v87.yml
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "Remove temporary cinema source inspection workflow"
+          git push
