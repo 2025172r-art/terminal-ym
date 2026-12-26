@@ -52,3 +52,4 @@ jobs:
           git rm .github/workflows/fix-instancedmesh-webgl-v98.yml
           git commit -m "Fix cinema InstancedMesh compatibility for WebGL startup"
           git push
+# Re-save after workflow registration so the repair job runs on the next push.
