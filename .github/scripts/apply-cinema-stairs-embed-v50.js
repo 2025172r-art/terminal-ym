@@ -156,7 +156,7 @@ function extractCinemaYoutubeId(raw){
     if(host==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';
     else if(['youtube.com','www.youtube.com','m.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'].includes(host)){
       if(u.pathname==='/watch')id=u.searchParams.get('v')||'';
-      else {const m=u.pathname.match(/^\\/(?:embed|shorts|live)\\/([A-Za-z0-9_-]{11})\\/?$/);if(m)id=m[1];}
+      else {const m=u.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/);if(m)id=m[1];}
     }
     return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
   }catch(_){return null;}
@@ -229,7 +229,7 @@ replaceRange(
     let url=payload.url||null;
     if(payload.media_path){
       if(youtubeMedia){
-        const match=String(payload.media_path).match(/\\/youtube\\/([A-Za-z0-9_-]{11})$/);
+        const match=String(payload.media_path).match(/\/youtube\/([A-Za-z0-9_-]{11})$/);
         if(!match)throw new Error('YouTube動画IDの保存形式が不正です。');
         url=buildCinemaYoutubeEmbedUrl(match[1],payload.action==='play');
         state.cinemaMediaPath=payload.media_path;state.cinemaMediaName=payload.media_name||'YouTube動画';
@@ -240,7 +240,7 @@ replaceRange(
         state.cinemaMediaMime=payload.media_mime||state.cinemaMediaMime;
       }
     }
-    if(!url||(youtubeMedia?!/^https:\\/\\/www\\.youtube-nocookie\\.com\\/embed\\/[A-Za-z0-9_-]{11}/.test(url):(!payload.media_path&&!isAllowedCinemaMedia(url))))
+    if(!url||(youtubeMedia?!/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}/.test(url):(!payload.media_path&&!isAllowedCinemaMedia(url))))
       throw new Error('共有動画の参照先が不正です。');
     state.cinemaControllerId=payload.controller_id||null;
     state.cinemaVideoQueueId=payload.queue_item_id||null;video.dataset.queueId=state.cinemaVideoQueueId||'';
@@ -249,7 +249,7 @@ replaceRange(
       video.pause();video.removeAttribute('src');video.load();state.cinemaTexture?.dispose?.();state.cinemaTexture=null;
       if(state.cinemaScreen){state.cinemaScreen.material.map=null;if(state.cinemaScreen.material.color)state.cinemaScreen.material.color.set(0xffffff);state.cinemaScreen.material.needsUpdate=true;}
       destroyCinemaYoutubePlayer();state.cinemaEmbedUrl=url;
-      const id=url.match(/\\/embed\\/([A-Za-z0-9_-]{11})/)[1];
+      const id=url.match(/\/embed\/([A-Za-z0-9_-]{11})/)[1];
       const iframe=document.createElement('iframe');iframe.id='cinema-embed-player';
       iframe.title='YouTube映画館上映';iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
       iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.style.cssText='width:100%;height:100%;border:0;background:#000';
@@ -352,8 +352,8 @@ replaceRange(
 const indexPath='public/index.html';
 let index=fs.readFileSync(indexPath,'utf8');
 if(!index.includes('classroom_payload.part-'))throw new Error('Payload loader missing.');
-index=index.replace(/classroom-config\\.js\\?v=[^"']+/,'classroom-config.js?v=20261226-cinema-visible-stairs-youtube-v50');
-index=index.replace(/classroom-media\\.js\\?v=[^"']+/,'classroom-media.js?v=20261226-cinema-visible-stairs-youtube-v50');
+index=index.replace(/classroom-config\.js\?v=[^"']+/,'classroom-config.js?v=20261226-cinema-visible-stairs-youtube-v50');
+index=index.replace(/classroom-media\.js\?v=[^"']+/,'classroom-media.js?v=20261226-cinema-visible-stairs-youtube-v50');
 fs.writeFileSync(indexPath,index);
 
 // Parse the inline main JavaScript.
@@ -372,7 +372,7 @@ function parseYoutube(raw){
   if(host==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';
   else if(['youtube.com','www.youtube.com','m.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'].includes(host)){
     if(u.pathname==='/watch')id=u.searchParams.get('v')||'';
-    else{const m=u.pathname.match(/^\\/(?:embed|shorts|live)\\/([A-Za-z0-9_-]{11})\\/?$/);if(m)id=m[1];}
+    else{const m=u.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/);if(m)id=m[1];}
   }
   return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
 }
