@@ -82,7 +82,6 @@ const main=html.slice(start,end);
 new vm.Script(main,{filename:"classroom-main.js"});
 for(const key of [
 "const cinSeatGlowMaterial=cinemaSeatGlowMaterial",
-"window.cinSeatGlowMaterial=cinemaSeatGlowMaterial",
 "addSoftFurnitureCushion(bankGroup,.84,.24,1.08,localX,.91,0,cinSeatGlowMaterial,true)",
 "cinemaStairTreadMaterial","cinemaStairRiserMaterial","cinemaStairEdgeMaterial",
 "tread.userData.visibleStairTread=true","riser.userData.cinemaStairRiser=true",
