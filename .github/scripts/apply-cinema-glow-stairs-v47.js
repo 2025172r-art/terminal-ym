@@ -10,7 +10,7 @@ function replaceRange(a,b,replacement,label){const i=html.indexOf(a),j=html.inde
 // world-building scope, and expose a defensive global alias for any helper callback.
 const glowDecl="const cinemaSeatGlowMaterial=cinemaSeatMat.clone();cinemaSeatGlowMaterial.emissive=new THREE.Color(0x620012);cinemaSeatGlowMaterial.emissiveIntensity=.12;state.cinemaSeatGlowMaterial=cinemaSeatGlowMaterial;";
 once(glowDecl,
-glowDecl+"const cinSeatGlowMaterial=cinemaSeatGlowMaterial;window.cinSeatGlowMaterial=cinSeatGlowMaterial;state.cinSeatGlowMaterial=cinSeatGlowMaterial;",
+glowDecl+"const cinSeatGlowMaterial=cinemaSeatGlowMaterial;state.cinSeatGlowMaterial=cinSeatGlowMaterial;",
 "declare seat glow compatibility alias");
 once(
 "addSoftFurnitureCushion(bankGroup,.84,.24,1.08,localX,.91,0,cinemaSeatGlowMaterial,true);",
