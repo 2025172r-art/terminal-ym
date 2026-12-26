@@ -137,10 +137,8 @@ range(
 
 // The queue stores the embed URL in media_path and a distinct mime marker.
 // Existing RPC preserves ordering and one-pending-video-per-requester behavior.
-range(
+once(
 "async function uploadCinemaFile(file){",
-"async function finishCinemaPlayback(){",
-[
 "async function queueCinemaEmbedUrl(){",
 "  const input=$('cinema-embed-url'),raw=input.value.trim(),url=normalizeCinemaEmbedUrl(raw);",
 "  if(!url){toast('YouTubeまたはVimeoの埋め込みURLを入力してください。');input.focus();return;}",
@@ -160,9 +158,8 @@ range(
 "    if(error.code==='23505')toast('あなたの動画はすでに予約中または上映中です。');else toast('埋め込みURLを予約できませんでした：'+(error.message||error));",
 "  }finally{state.cinemaQueueBusy=false;renderCinemaQueue();}",
 "}",
-"async function uploadCinemaFile(file){"
-].join("\n"),
-"add queue action for embedded URL"
+"async function uploadCinemaFile(file){",
+"insert URL queue helper without removing file uploader"
 );
 
 // Update cinema playback state for either file media or an approved iframe embed.
