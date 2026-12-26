@@ -1,0 +1,71 @@
+name: Keep local player hidden while seated v91
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/seated-first-person-v91.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch seated local-avatar visibility, validate, and repack
+        run: |
+          node <<'NODE'
+          const fs=require('fs');
+          const zlib=require('zlib');
+          const vm=require('vm');
+          const files=Array.from({length:12},(_,i)=>`public/classroom_payload.part-${String(i+1).padStart(2,'0')}.b64`);
+          const oldPacked=Buffer.from(files.map(f=>fs.readFileSync(f,'utf8').trim()).join(''),'base64');
+          const source=zlib.gunzipSync(oldPacked).toString('utf8');
+          const target='state.playerAvatar.visible=true;';
+          const count=source.split(target).length-1;
+          if(count!==2) throw new Error('Expected exactly 2 local-avatar show assignments, found '+count);
+          const patched=source.replaceAll(target,'state.playerAvatar.visible=false;');
+          if(patched.includes(target)) throw new Error('A seated local-avatar show assignment remains');
+          const scripts=[...patched.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+            .filter(m=>!/(?:^|\\s)src\\s*=/.test(m[1])&&!/application\\/(?:json|ld\\+json)/i.test(m[1]));
+          let parsed=0;
+          for(const m of scripts){const code=m[2].trim();if(!code)continue;new vm.Script(code,{filename:'inline-'+(++parsed)+'.js'});}
+          if(parsed===0)throw new Error('No inline JavaScript parsed');
+          const packed=zlib.gzipSync(Buffer.from(patched,'utf8'),{level:9,mtime:0});
+          if(zlib.gunzipSync(packed).toString('utf8')!==patched)throw new Error('Gzip roundtrip mismatch');
+          const b64=packed.toString('base64');
+          const capacities=[10000,...Array(11).fill(8000)];
+          let offset=0;
+          for(let i=0;i<12;i++){
+            const chunk=b64.slice(offset,offset+capacities[i]);
+            if(!chunk)throw new Error('Missing chunk '+(i+1));
+            fs.writeFileSync(files[i],chunk+'\\n');
+            offset+=chunk.length;
+          }
+          if(offset!==b64.length)throw new Error('Payload exceeds 12 chunk capacity: '+offset+'/'+b64.length);
+          const rebuilt=Buffer.from(files.map(f=>fs.readFileSync(f,'utf8').trim()).join(''),'base64');
+          if(zlib.gunzipSync(rebuilt).toString('utf8')!==patched)throw new Error('12-part reconstruction mismatch');
+          const indexPath='public/index.html';
+          let index=fs.readFileSync(indexPath,'utf8');
+          const oldToken='20261226-cinema-screen-to-ceiling-v90';
+          const newToken='20261226-seated-first-person-v91';
+          const tokenCount=index.split(oldToken).length-1;
+          if(tokenCount!==2)throw new Error('Expected 2 cache tokens, found '+tokenCount);
+          index=index.replaceAll(oldToken,newToken);
+          fs.writeFileSync(indexPath,index);
+          console.log('SEATED_FIRST_PERSON_V91');
+          console.log(JSON.stringify({avatarShowAssignmentsFound:count,avatarShowAssignmentsRemaining:patched.split(target).length-1,inlineScriptsParsed:parsed,packedBase64Chars:b64.length,parts:12,cacheToken:newToken}));
+          NODE
+      - name: Commit payload and remove temporary workflow
+        if: success()
+        run: |
+          git rm .github/workflows/seated-first-person-v91.yml
+          git add public/index.html public/classroom_payload.part-*.b64
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Keep seated local player hidden in first-person view"
+          git push
+      - name: Cleanup temporary workflow if validation fails
+        if: failure()
+        run: |
+          git rm .github/workflows/seated-first-person-v91.yml || true
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Remove failed temporary first-person workflow" || true
+          git push || true
