@@ -1,0 +1,35 @@
+name: Inspect chair registration lifecycle v85
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-chair-registration-v85.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect all furniture creation and registration paths
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib');let b='';
+          for(let i=1;i<=12;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=z.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          const terms=['function refreshBuildableSeats','function loadWorldObjects','async function loadWorldObjects','buildChair(','registerChair(','registerBuildable(','state.buildables.set(','function updateBuildDrag','function finishBuildDrag','function commitBuildDrag','state.buildables.set'];
+          for(const term of terms){
+            let start=0,count=0;
+            while((start=h.indexOf(term,start))>=0&&count<7){
+              console.log('\n### '+term+' #'+(++count)+' @'+start+'\n'+h.slice(Math.max(0,start-220),Math.min(h.length,start+1700)));
+              start+=term.length;
+            }
+          }
+          const calls=[...h.matchAll(/makeNameSprite\s*\(/g)];
+          console.log('\nNAME_SPRITE_CALLS',calls.map(m=>h.slice(Math.max(0,m.index-300),Math.min(h.length,m.index+400)).replace(/\n/g,' ')));
+          const remote=[...h.matchAll(/remoteAvatars\.(?:set|get|delete)|createRemote|avatar\.label|nameSprite/g)];
+          console.log('\nREMOTE_LABEL_PATHS',remote.slice(0,35).map(m=>h.slice(Math.max(0,m.index-180),Math.min(h.length,m.index+420)).replace(/\n/g,' ')));
+          NODE
+          git rm -f .github/workflows/inspect-chair-registration-v85.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary chair registration inspector"
+          git push
