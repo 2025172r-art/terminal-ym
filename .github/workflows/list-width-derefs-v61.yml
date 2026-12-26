@@ -1,0 +1,22 @@
+name: List exact width dereferences v61
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/list-width-derefs-v61.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib');
+          let b='';for(let i=1;i<=12;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=z.gunzipSync(Buffer.from(b,'base64')).toString('utf8'),lines=h.split(String.fromCharCode(10));
+          for(let i=0;i<lines.length;i++)if(/\\.width\\b/.test(lines[i]))console.log((i+1)+': '+lines[i].slice(0,1000));
+          NODE
+          git rm -f .github/workflows/list-width-derefs-v61.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary width dereference report"
+          git push
