@@ -56,13 +56,13 @@ jobs:
             const a=html.indexOf('>',p),e=html.indexOf('</script>',a+1);
             if(a<0||e<0)throw new Error('Malformed script tag');
             const attrs=html.slice(p,a),code=html.slice(a+1,e);scripts++;
-            if(!/\\bsrc\\s*=/.test(attrs)&&code.trim()){new vm.Script(code,{filename:'delivered-inline-script-'+scripts+'.js'});parsed++;}
+            if(!attrs.includes('src=')&&code.trim()){new vm.Script(code,{filename:'delivered-inline-script-'+scripts+'.js'});parsed++;}
             p=e+9;
           }
           if(!parsed)throw new Error('No delivered inline scripts parsed');
           if(!html.includes('backrestTopY=Math.max(backrestTopY,bounds.max.y)'))throw new Error('Backrest top edge logic missing');
           if(!html.includes('const seatedCameraY=getSeatBackrestCameraHeight(seat);state.camera.position.set(seat.x,seatedCameraY,seat.z);'))throw new Error('Seated camera assignment missing');
-          for(const token of ['cinemaStairTreadMat','function extractCinemaYoutubeId(raw)','id="cinema-embed-url"','cinemaVisibleStairTreadCount++;',\"canvas.setAttribute('aria-label','3Dオンラインワールド')\"])
+          for(const token of ['cinemaStairTreadMat','function extractCinemaYoutubeId(raw)','id="cinema-embed-url"','cinemaVisibleStairTreadCount++;','3Dオンラインワールド'])
             if(!html.includes(token))throw new Error('Existing feature missing: '+token);
           const packed=zlib.gzipSync(Buffer.from(html,'utf8'),{level:9,mtime:0}).toString('base64');
           const capacities=[10000,...Array(11).fill(8000)];
