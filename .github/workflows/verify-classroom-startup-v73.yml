@@ -1,0 +1,53 @@
+name: Verify full classroom startup after stair fix v73
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verify-classroom-startup-v73.yml]
+permissions:
+  contents: write
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+      - name: Verify full live boot with WebGL
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+            const page=await browser.newPage({viewport:{width:1440,height:900}});
+            page.on('pageerror',e=>console.log('PAGE_ERROR',e.stack||e.message));
+            page.on('console',m=>{if(m.type()==='error')console.log('CONSOLE_ERROR',m.text());});
+            try{
+              const response=await page.goto('https://terminal-ym.onrender.com',{waitUntil:'domcontentloaded',timeout:120000});
+              console.log('HTTP_STATUS',response?.status());
+              await page.waitForTimeout(18000);
+              const status=await page.evaluate(()=>({
+                canvasCount:document.querySelectorAll('canvas#world').length,
+                webgl:!!document.getElementById('world')?.getContext('webgl2')||!!document.getElementById('world')?.getContext('webgl'),
+                blockerDisplay:getComputedStyle(document.getElementById('boot-blocker')).display,
+                blockerText:document.getElementById('boot-blocker').innerText,
+                authModal:document.getElementById('auth-modal')?.classList.contains('show'),
+                connection:document.getElementById('connection-status')?.textContent,
+                cinemaUrlInput:!!document.getElementById('cinema-embed-url')
+              }));
+              console.log('LIVE_STARTUP_RESULT',JSON.stringify(status));
+              if(status.canvasCount!==1||!status.webgl||status.blockerText.includes('3D表示を開始できませんでした'))process.exitCode=2;
+            }catch(e){console.log('SMOKE_TEST_ERROR',e.stack||e.message);process.exitCode=2;}
+            await browser.close();
+          })();
+          NODE
+      - name: Remove verification workflow
+        if: always()
+        run: |
+          git rm -f .github/workflows/verify-classroom-startup-v73.yml || true
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary classroom startup verification" || true
+          git push || true
