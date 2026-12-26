@@ -35,7 +35,7 @@ replaceOnce(
 
 // Three visible treads (each about 13.3 cm high) form one 40 cm level transition.
 replaceRange(
-  '    // Each aisle contains three-step flights. Each tread rises 40cm and three treads form one stacked flight.',
+  '    // Three visible mini-treads make each 40cm row rise readable in the dark auditorium.',
   '    for(const bank of cinemaBanks){',
   `    // Three high-contrast treads per aisle. A complete flight rises 40 cm.
     if(row<9){
