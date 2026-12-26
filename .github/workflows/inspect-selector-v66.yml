@@ -1,0 +1,24 @@
+name: Inspect selector definition and world creation tail v66
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/inspect-selector-v66.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib');
+          let b='';for(let i=1;i<=12;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=z.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          console.log('### TOP\n'+h.slice(0,8500));
+          const a=h.indexOf('function createWorld(){'),e=h.indexOf('function setupInput(',a);
+          console.log('\n### CREATEWORLD_TAIL\n'+h.slice(Math.max(a,e-6500),e));
+          NODE
+          git rm -f .github/workflows/inspect-selector-v66.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary selector inspection workflow"
+          git push
