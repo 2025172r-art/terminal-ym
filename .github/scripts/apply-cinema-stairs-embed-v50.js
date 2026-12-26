@@ -336,7 +336,7 @@ fs.writeFileSync(indexPath,index);
 const marker='const SUPABASE_URL',at=html.indexOf(marker),open=html.lastIndexOf('<script',at);
 const scriptStart=html.indexOf('>',open)+1,scriptEnd=html.indexOf('</script>',at);
 if(at<0||open<0||scriptStart<=0||scriptEnd<0)throw new Error('Main inline JS block not found.');
-const mainSource=html.slice(scriptStart,scriptEnd); const mainLines=mainSource.split(String.fromCharCode(10)); console.log('MAIN_LINECOUNT '+mainLines.length); console.log(mainLines.slice(-45).map((line,i)=>(mainLines.length-44+i)+': '+line).join(String.fromCharCode(10))); new vm.Script(mainSource,{filename:'classroom-main.js'});
+const mainSource=html.slice(scriptStart,scriptEnd); const mainLines=mainSource.split(String.fromCharCode(10)); console.log('MAIN_LINECOUNT '+mainLines.length); console.log(mainLines.slice(-45).map((line,i)=>(mainLines.length-44+i)+': '+line).join(String.fromCharCode(10))); const noFinalClose=mainSource.replace(/\\s*\\}\\)\\(\\);\\s*$/,''); try{new vm.Script(noFinalClose,{filename:'classroom-main-without-final-closure.js'});console.log('MAIN_WITHOUT_FINAL_IIFE_CLOSURE_PARSES');}catch(debugError){console.log('MAIN_WITHOUT_FINAL_IIFE_CLOSURE_STILL_FAILS '+debugError.message);} new vm.Script(mainSource,{filename:'classroom-main.js'});
 
 // Functional URL tests include the exact Google Images URL submitted in the chat.
 function parseYoutube(raw){
