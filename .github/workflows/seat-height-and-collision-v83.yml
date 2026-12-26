@@ -1,0 +1,162 @@
+name: Raise seated view and prevent chair penetration v83
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/seat-height-and-collision-v83.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Raise seated view, offset avatar, and harden chair collisions
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          const parts=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          let encoded='';for(const p of parts){if(!fs.existsSync(p))throw new Error('Missing '+p);encoded+=fs.readFileSync(p,'utf8').trim();}
+          let html=zlib.gunzipSync(Buffer.from(encoded,'base64')).toString('utf8');
+          function replaceOnce(before,after,label){
+            const count=html.split(before).length-1;
+            if(count!==1)throw new Error(label+': expected 1 match, found '+count);
+            html=html.replace(before,after);
+          }
+          const oldHeight=`function getSeatBackrestCameraHeight(seat){
+            if(seat?.group){
+              seat.group.updateMatrixWorld(true);
+              let backrestTopY=-Infinity,count=0;
+              seat.group.traverse(object=>{
+                if(!object.userData?.seatBackrest)return;
+                const bounds=new THREE.Box3().setFromObject(object);
+                if(bounds.isEmpty())return;
+                backrestTopY=Math.max(backrestTopY,bounds.max.y);
+                count++;
+              });
+              if(count&&Number.isFinite(backrestTopY))return backrestTopY;
+            }
+            return Math.max(1.25,(Number(seat?.avatarYOffset)||0)+1.3);
+          }`;
+          const newHeight=`function getSeatBackrestCameraHeight(seat){
+            if(seat?.group){
+              seat.group.updateMatrixWorld(true);
+              let backrestTopY=-Infinity,count=0;
+              seat.group.traverse(object=>{
+                if(!object.userData?.seatBackrest)return;
+                const bounds=new THREE.Box3().setFromObject(object);
+                if(bounds.isEmpty())return;
+                backrestTopY=Math.max(backrestTopY,bounds.max.y);
+                count++;
+              });
+              if(count&&Number.isFinite(backrestTopY))return backrestTopY+.55;
+            }
+            return Math.max(1.25,(Number(seat?.avatarYOffset)||0)+1.3)+.55;
+          }
+          function getSeatedAvatarPosition(seat){
+            const position=new THREE.Vector3(seat.x,seat.avatarYOffset||0,seat.z);
+            let nearestDistance=Infinity,forwardX=0,forwardZ=0;
+            if(seat?.group){
+              seat.group.updateMatrixWorld(true);
+              const center=new THREE.Vector3();
+              seat.group.traverse(object=>{
+                if(!object.userData?.seatBackrest)return;
+                const bounds=new THREE.Box3().setFromObject(object);
+                if(bounds.isEmpty())return;
+                bounds.getCenter(center);
+                const dx=seat.x-center.x,dz=seat.z-center.z;
+                const distance=dx*dx+dz*dz;
+                if(distance>.0025&&distance<nearestDistance){
+                  nearestDistance=distance;
+                  const length=Math.sqrt(distance);
+                  forwardX=dx/length;forwardZ=dz/length;
+                }
+              });
+            }
+            if(nearestDistance===Infinity){
+              const yaw=Number.isFinite(seat?.yaw)?seat.yaw:0;
+              forwardX=Math.sin(yaw);forwardZ=Math.cos(yaw);
+            }
+            position.x+=forwardX*.22;position.z+=forwardZ*.22;
+            return position;
+          }`;
+          replaceOnce(oldHeight,newHeight,'seated camera height and avatar placement helpers');
+          const oldCollider=`function collidesAt(x,z,radius=.36){
+            const feet=Math.max(0,Number(state.cinemaGroundY)||0)+Math.max(0,Number(state.jumpHeight)||0);
+            const bodyHeight=state.crouched?1.22:1.78;
+            for(const b of state.colliders){
+              // Ignore objects fully above or below the player's capsule; otherwise test the X/Z footprint.
+              if(b.minY>=feet+bodyHeight || b.maxY<=feet+.02)continue;
+              const px=Math.max(b.minX,Math.min(x,b.maxX));const pz=Math.max(b.minZ,Math.min(z,b.maxZ));
+              const dx=x-px,dz=z-pz;if(dx*dx+dz*dz<radius*radius)return true;
+            }
+            return false;
+          }`;
+          const newCollider=`function collidesAt(x,z,radius=.36){
+            const feet=Math.max(0,Number(state.cinemaGroundY)||0)+Math.max(0,Number(state.jumpHeight)||0);
+            const bodyHeight=state.crouched?1.22:1.78;
+            for(const b of state.colliders){
+              // Ignore objects fully above or below the player's capsule; otherwise test the X/Z footprint.
+              if(b.minY>=feet+bodyHeight || b.maxY<=feet+.02)continue;
+              const px=Math.max(b.minX,Math.min(x,b.maxX));const pz=Math.max(b.minZ,Math.min(z,b.maxZ));
+              const dx=x-px,dz=z-pz;if(dx*dx+dz*dz<radius*radius)return true;
+            }
+            // Also test registered chair groups directly. This covers chairs placed after the
+            // initial world-collider scan, whose meshes are not yet in state.colliders.
+            const checkedSeatGroups=new Set();
+            for(const seat of state.seats||[]){
+              if(seat?.type!=='chair')continue;
+              const group=seat.group;
+              if(!group||!group.visible||checkedSeatGroups.has(group))continue;
+              checkedSeatGroups.add(group);
+              group.updateMatrixWorld(true);
+              const bounds=new THREE.Box3().setFromObject(group);
+              if(bounds.isEmpty()||bounds.min.y>=feet+bodyHeight||bounds.max.y<=feet+.02)continue;
+              const px=Math.max(bounds.min.x,Math.min(x,bounds.max.x));
+              const pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+              const dx=x-px,dz=z-pz;
+              if(dx*dx+dz*dz<radius*radius)return true;
+            }
+            return false;
+          }`;
+          replaceOnce(oldCollider,newCollider,'dynamic registered chair collision');
+          replaceOnce(
+            'state.playerAvatar.position.set(seat.x,seat.avatarYOffset||0,seat.z);state.playerAvatar.rotation.y=yaw;',
+            'state.playerAvatar.position.copy(getSeatedAvatarPosition(seat));state.playerAvatar.rotation.y=yaw;',
+            'initial seated avatar position'
+          );
+          replaceOnce(
+            'state.playerAvatar.position.set(state.seatedAt.x,state.seatedAt.avatarYOffset||0,state.seatedAt.z);state.playerAvatar.rotation.y=state.yaw;',
+            'state.playerAvatar.position.copy(getSeatedAvatarPosition(state.seatedAt));state.playerAvatar.rotation.y=state.yaw;',
+            'per-frame seated avatar position'
+          );
+          let p=0,scripts=0,parsed=0;
+          while((p=html.indexOf('<script',p))>=0){
+            const a=html.indexOf('>',p),e=html.indexOf('</script>',a+1);
+            if(a<0||e<0)throw new Error('Malformed script tag');
+            const attrs=html.slice(p,a),code=html.slice(a+1,e);scripts++;
+            if(!attrs.includes('src=')&&code.trim()){new vm.Script(code,{filename:'delivered-inline-script-'+scripts+'.js'});parsed++;}
+            p=e+9;
+          }
+          if(!parsed)throw new Error('No delivered inline scripts parsed');
+          for(const token of ['return backrestTopY+.55;','function getSeatedAvatarPosition(seat)','position.x+=forwardX*.22;position.z+=forwardZ*.22;','const checkedSeatGroups=new Set();','state.playerAvatar.position.copy(getSeatedAvatarPosition(seat));','state.playerAvatar.position.copy(getSeatedAvatarPosition(state.seatedAt));'])
+            if(!html.includes(token))throw new Error('Missing required chair fix: '+token);
+          for(const token of ['cinemaStairTreadMat','function extractCinemaYoutubeId(raw)','id="cinema-embed-url"','cinemaVisibleStairTreadCount++;','3Dオンラインワールド'])
+            if(!html.includes(token))throw new Error('Existing feature missing: '+token);
+          const packed=zlib.gzipSync(Buffer.from(html,'utf8'),{level:9,mtime:0}).toString('base64');
+          const capacities=[10000,...Array(11).fill(8000)];
+          if(packed.length>capacities.reduce((a,b)=>a+b,0))throw new Error('12-part payload capacity exceeded');
+          let offset=0;for(let i=0;i<parts.length;i++){const chunk=packed.slice(offset,offset+capacities[i]);fs.writeFileSync(parts[i],chunk);offset+=capacities[i];}
+          const roundtrip=zlib.gunzipSync(Buffer.from(parts.map(p=>fs.readFileSync(p,'utf8').trim()).join(''),'base64')).toString('utf8');
+          if(roundtrip!==html)throw new Error('12-part gzip roundtrip failed');
+          let index=fs.readFileSync('public/index.html','utf8');
+          const current='20261226-seated-view-backrest-top-v80';
+          if(!index.includes(current))throw new Error('Expected current cache token v80 not found');
+          index=index.replaceAll(current,'20261226-seated-view-chair-collision-v83');
+          fs.writeFileSync('public/index.html',index);
+          console.log('SEATED_VIEW_AND_CHAIR_COLLISION_V83',JSON.stringify({htmlBytes:Buffer.byteLength(html),packedBytes:packed.length,parts:parts.length,inlineScriptsParsed:parsed,cameraOffsetAboveBackrestTop:0.55,avatarForwardOffset:0.22,dynamicRegisteredChairCollision:true}));
+          NODE
+          git add public/index.html public/classroom_payload.part-*.b64
+          git rm -f .github/workflows/seat-height-and-collision-v83.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Raise seated view and prevent chair penetration"
+          git push
