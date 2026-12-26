@@ -29,15 +29,13 @@ jobs:
           replaceCount('for(const x of [-7.2,0,7.2])addCinemaSpeaker(cinemaRoomRoot,1.62,3.25,.46,x,7.0,21.39);','for(const x of [-15.2,-7.6,0,7.6,15.2])addCinemaSpeaker(cinemaRoomRoot,1.5,2.2,.46,x,10.77,21.39);',1,'five aligned screen channels');
           // Two symmetric overhead arrays, aligned to the left/right-center channels and away from the central projector beam.
           replaceCount('for(const x of [-12,-4,4,12])for(const z of [34,50]){','for(const x of [-7.6,7.6])for(const z of [31,40,49,58]){',1,'overhead surround arrays');
-          const oldRails=String.raw`  const cinemaHandrailMat=mat(0x252a31,.42,.62);
-          for(const side of [-1,1])for(let transition=1;transition<=9;transition++){
-            const stairCenterZ=30.675+transition*3.25,baseHeight=(transition-1)*.4,railX=side*19.28;
-            const rail=new THREE.Group();rail.position.set(railX,baseHeight+1.2,stairCenterZ);
-            rail.rotation.x=-Math.atan2(.4,.78);cinemaRoomRoot.add(rail);
-            cinemaBox(rail,.065,.065,.94,0,0,0,cinemaHandrailMat);
-          }`;
-          const handrailReplacement="  const cinemaHandrailMat=mat(0x252a31,.42,.62);\n  for(const side of [-1,1])for(let transition=1;transition<=9;transition++){\n    const stairCenterZ=30.675+transition*3.25,baseHeight=(transition-1)*.4,railX=side*19.28;\n    const rail=new THREE.Group();rail.position.set(railX,baseHeight+1.2,stairCenterZ);\n    rail.rotation.x=-Math.atan2(.4,.78);cinemaRoomRoot.add(rail);\n    const topRail=addBox(rail,.10,.08,.94,0,0,0,cinemaHandrailMat,false,false);topRail.userData.forceCollider=true;\n    const lowerRail=addBox(rail,.09,.06,.94,0,-.42,0,cinemaHandrailMat,false,false);lowerRail.userData.forceCollider=true;\n    for(const end of [-.39,.39]){\n      const post=addBox(cinemaRoomRoot,.10,1.16,.10,railX,baseHeight+.58,stairCenterZ+end,cinemaHandrailMat,false,false);post.userData.forceCollider=true;\n    }\n  }";
-          replaceCount(oldRails,handrailReplacement,1,'physical stair handrails');
+          const railMarker='cinemaBox(rail,.065,.065,.94,0,0,0,cinemaHandrailMat);';
+          const railMarkerCount=source.split(railMarker).length-1;
+          if(railMarkerCount!==1){const at=source.indexOf('cinemaHandrailMat');console.log('HANDRAIL_SOURCE='+source.slice(Math.max(0,at-180),Math.min(source.length,at+1100)));throw new Error('Expected one cinema handrail marker, found '+railMarkerCount);}
+          const physicalRails=String.raw`const topRail=addBox(rail,.10,.08,.94,0,0,0,cinemaHandrailMat,false,false);topRail.userData.forceCollider=true;
+          const lowerRail=addBox(rail,.09,.06,.94,0,-.42,0,cinemaHandrailMat,false,false);lowerRail.userData.forceCollider=true;
+          for(const end of [-.39,.39]){const post=addBox(cinemaRoomRoot,.10,1.16,.10,railX,baseHeight+.58,stairCenterZ+end,cinemaHandrailMat,false,false);post.userData.forceCollider=true;}`;
+          replaceCount(railMarker,physicalRails,1,'physical stair handrails');
           replaceCount('if(box.max.y<.42||box.min.y>2.25||size.x<.075||size.z<.075)return;','if(((box.max.y<.42||box.min.y>2.25)&&!obj.userData.forceCollider)||size.x<.075||size.z<.075)return;',1,'elevated handrail collider range');
           replaceCount('const screen=state.cinemaScreen;screen.updateMatrixWorld(true);','const screen=state.cinemaScreen;screen.updateMatrixWorld(true);const screenNormal=new THREE.Vector3(0,0,1).applyQuaternion(screen.getWorldQuaternion(new THREE.Quaternion())).normalize();const cameraSide=screenNormal.dot(state.camera.position.clone().sub(screen.getWorldPosition(new THREE.Vector3())));if(cameraSide<=.05){stage.style.display=\'none\';return;}',1,'screen overlay front-side guard');
           // Static route audit: both side clearances exceed the avatar width and the stair rail leaves the stair center clear.
