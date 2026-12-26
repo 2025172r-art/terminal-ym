@@ -1,0 +1,24 @@
+name: Locate DOM selector and null canvas reads v67
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/locate-selector-v67.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib');let b='';
+          for(let i=1;i<=12;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=z.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          for(const term of ['getElementById','querySelector(','$=','const $','let $','var $','canvas.width','texture.image','image.width']){
+            let p=-1,n=0;while((p=h.indexOf(term,p+1))>=0&&n++<10)console.log('\n### '+term+' @'+p+'\n'+h.slice(Math.max(0,p-180),Math.min(h.length,p+360)));
+          }
+          NODE
+          git rm -f .github/workflows/locate-selector-v67.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary selector diagnosis workflow"
+          git push
