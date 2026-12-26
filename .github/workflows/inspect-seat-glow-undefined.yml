@@ -1,0 +1,25 @@
+name: Inspect cinema seat glow identifiers
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/inspect-seat-glow-undefined.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan seat glow names and declarations
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const ps=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          const h=zlib.gunzipSync(Buffer.from(ps.map(p=>fs.readFileSync(p,'utf8').trim()).join(''),'base64')).toString('utf8');
+          for(const term of ['cinSeatGlowMaterial','cinemaSeatGlowMaterial','cinemaSeatGlowMeshes','cinSeatMat','cinemaSeatMat']){
+            let i=-1,n=0;while((i=h.indexOf(term,i+1))>=0&&n++<20)console.log('\\n### '+term+' @'+i+'\\n'+h.slice(Math.max(0,i-400),Math.min(h.length,i+850)));
+          }
+          NODE
+          git rm -f .github/workflows/inspect-seat-glow-undefined.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary seat glow inspection workflow"
+          git push
