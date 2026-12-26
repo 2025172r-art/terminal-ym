@@ -1,0 +1,33 @@
+name: Diagnose runtime inline JavaScript v53
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/diagnose-runtime-v53.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse every inline script from delivered HTML
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib'),vm=require('vm');
+          let b='';for(let i=1;i<=12;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=z.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          const re=/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi;let m,n=0;
+          while((m=re.exec(h))){
+            const attrs=m[1],src=/\\bsrc\\s*=/.test(attrs),code=m[2];
+            console.log('SCRIPT',++n,'src='+src,'chars='+code.length,'offset='+m.index);
+            if(src||!code.trim())continue;
+            try{new vm.Script(code,{filename:'inline-script-'+n+'.js'});console.log('SCRIPT_PARSE_OK',n);}
+            catch(e){console.log('SCRIPT_PARSE_FAIL',n,e.message);const lines=code.split('\\n'),ln=Number((e.stack.match(/inline-script-\\d+\\.js:(\\d+)/)||[])[1]||0);console.log(lines.slice(Math.max(0,ln-4),ln+3).map((x,i)=>(Math.max(0,ln-4)+i+1)+': '+x).join('\\n'));}
+          }
+          console.log('TOTAL_SCRIPT_TAGS',n);
+          const idx=h.indexOf('async function applyCinemaVideoState');
+          console.log('CINEMA_STATE_HANDLER\n'+h.slice(idx,idx+4500));
+          NODE
+          git rm -f .github/workflows/diagnose-runtime-v53.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary runtime diagnosis workflow"
+          git push
