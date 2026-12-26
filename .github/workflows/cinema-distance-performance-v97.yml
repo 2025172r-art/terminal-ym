@@ -1,0 +1,106 @@
+name: Cinema viewing distance and performance v97
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cinema-distance-performance-v97.yml'
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Move seats back and instance repeated cinema geometry
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          const files=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          const packed=files.map(f=>fs.readFileSync(f,'utf8').trim()).join('');
+          let source=zlib.gunzipSync(Buffer.from(packed,'base64')).toString('utf8');
+          function replaceCount(from,to,expected){const count=source.split(from).length-1;if(count!==expected)throw new Error('Expected '+expected+' occurrences but found '+count+': '+from);source=source.split(from).join(to);}
+          // Move the closest physical seat edge from roughly 5.6 m to roughly 10.1 m from the screen.
+          replaceCount('const rowZ=27.8+row*3.25,rowHeight=row*.4;','const rowZ=32.3+row*3.25,rowHeight=row*.4;',1);
+          replaceCount('const z=27.8+row*3.25,y=.22+row*.4;','const z=32.3+row*3.25,y=.22+row*.4;',1);
+          replaceCount('26.175+transition*3.25','30.675+transition*3.25',3);
+          replaceCount('(z-26.175)/3.25','(z-30.675)/3.25',1);
+          // Reduce decorative timber slat density without losing the acoustic-panel appearance.
+          replaceCount('for(let rib=0;rib<13;rib++){','for(let rib=0;rib<7;rib++){',1);
+          replaceCount('for(let rib=0;rib<17;rib++){','for(let rib=0;rib<7;rib++){',1);
+          replaceCount('for(let fin=0;fin<29;fin++){','for(let fin=0;fin<17;fin++){',1);
+          // Replace the 378 x 3 individual stair meshes with four InstancedMeshes (1,134 draw objects -> 4).
+          const seatAnchor='  let cinemaSeatSerial=0,cinemaVisibleStairTreadCount=0;';
+          const instanceSetup=String.raw`
+          const cinemaStairInstanceCapacity=cinemaStairLaneXs.length*9*6;
+          const cinemaStairEdgeInstanceCapacity=cinemaStairLaneXs.length*9*2;
+          const cinemaStairTreadInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1.48,.04,.78/6),cinemaStairTreadMaterial,cinemaStairInstanceCapacity);
+          const cinemaStairRiserInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1.48,.4/6,.035),cinemaStairRiserMaterial,cinemaStairInstanceCapacity);
+          const cinemaStairNosingInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1.515,.025,.055),cinemaStairNosingMat,cinemaStairInstanceCapacity);
+          const cinemaStairEdgeInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,.08,.82),cinemaStairEdgeMaterial,cinemaStairEdgeInstanceCapacity);
+          for(const [mesh,name] of [[cinemaStairTreadInstances,'CinemaStairTreads'],[cinemaStairRiserInstances,'CinemaStairRisers'],[cinemaStairNosingInstances,'CinemaStairNosings'],[cinemaStairEdgeInstances,'CinemaStairEdges']]){mesh.name=name;mesh.userData.nonCollidingDecoration=true;cinemaRoomRoot.add(mesh);}
+          const cinemaStairTransform=new THREE.Object3D();
+          const placeCinemaStairInstance=(mesh,index,x,y,z)=>{cinemaStairTransform.position.set(x,y,z);cinemaStairTransform.rotation.set(0,0,0);cinemaStairTransform.scale.set(1,1,1);cinemaStairTransform.updateMatrix();mesh.setMatrixAt(index,cinemaStairTransform.matrix);};
+          let cinemaStairInstanceIndex=0,cinemaStairEdgeInstanceIndex=0;
+          `;
+          replaceCount(seatAnchor,seatAnchor+'\n'+instanceSetup,1);
+          const laneStart=source.indexOf('      for(const laneX of cinemaStairLaneXs){',source.indexOf('const stepCount=6'));
+          const laneEnd=source.indexOf('\n      }\n    }\n    for(const bank of cinemaBanks)',laneStart);
+          if(laneStart<0||laneEnd<0)throw new Error('Cannot locate stair lane block for instancing');
+          const laneBlock=String.raw`
+                for(let laneIndex=0;laneIndex<cinemaStairLaneXs.length;laneIndex++){
+                  const laneX=cinemaStairLaneXs[laneIndex];
+                  for(let step=0;step<stepCount;step++){
+                    const topHeight=baseHeight+(step+1)*stepRise;
+                    const treadZ=flightStartZ+(step+.5)*treadDepth;
+                    const index=cinemaStairInstanceIndex++;
+                    placeCinemaStairInstance(cinemaStairTreadInstances,index,laneX,topHeight-.02,treadZ);
+                    placeCinemaStairInstance(cinemaStairRiserInstances,index,laneX,baseHeight+step*stepRise+stepRise/2,flightStartZ+(step+1)*treadDepth-.0175);
+                    placeCinemaStairInstance(cinemaStairNosingInstances,index,laneX,topHeight-.0125,flightStartZ+step*treadDepth+.025);
+                    cinemaVisibleStairTreadCount++;
+                  }
+                  for(const side of [-1,1]){
+                    const index=cinemaStairEdgeInstanceIndex++;
+                    placeCinemaStairInstance(cinemaStairEdgeInstances,index,laneX+side*(stairWidth/2-.025),baseHeight+.035,stairCenterZ);
+                  }
+                }`;
+          source=source.slice(0,laneStart)+laneBlock+source.slice(laneEnd);
+          const countAnchor='  if(cinemaSeatSerial!==240)throw new Error(\'Cinema seat count mismatch: \'+cinemaSeatSerial);';
+          const countUpdate=String.raw`
+          if(cinemaStairInstanceIndex!==cinemaStairInstanceCapacity||cinemaStairEdgeInstanceIndex!==cinemaStairEdgeInstanceCapacity)throw new Error('Cinema stair instance count mismatch');
+          for(const mesh of [cinemaStairTreadInstances,cinemaStairRiserInstances,cinemaStairNosingInstances,cinemaStairEdgeInstances]){mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();}
+          `;
+          replaceCount(countAnchor,countUpdate+'\n'+countAnchor,1);
+          // Replace the high-object-count v96 equipment block with a lighter version.
+          const oldStart=source.indexOf('  // Additional cinema-grade systems:');
+          const oldEnd=source.indexOf('  // Discreet warm aisle-edge guidance and row-number plaques on both outer aisles.',oldStart);
+          if(oldStart<0||oldEnd<0)throw new Error('Cannot locate v96 cinema equipment block');
+          const lightBlock="  // Lightweight cinema-grade systems. Repeated trim is deliberately kept to a small mesh count.\n  const cinemaSpeakerCabinetMat=mat(0x111720,.58,.42),cinemaSpeakerGrilleMat=mat(0x252d37,.72,.3);\n  const cinemaVentMat=mat(0x303944,.62,.42),cinemaVentDarkMat=mat(0x10151b,.9,.12),cinemaRackMat=mat(0x171c23,.52,.58);\n  const cinemaDecoration=(object)=>{object.userData.nonCollidingDecoration=true;return object;};\n  const cinemaBox=(parent,w,h,d,x,y,z,material)=>cinemaDecoration(addBox(parent,w,h,d,x,y,z,material,false,false));\n  const addCinemaSpeaker=(parent,w,h,d,x,y,z,rotationY=0)=>{\n    const speaker=new THREE.Group();speaker.position.set(x,y,z);speaker.rotation.y=rotationY;\n    cinemaBox(speaker,w,h,d,0,0,0,cinemaSpeakerCabinetMat);\n    cinemaBox(speaker,w*.76,h*.82,.025,0,0,d/2+.014,cinemaSpeakerGrilleMat);\n    parent.add(speaker);return speaker;\n  };\n  // Three screen channels and four subwoofer enclosures behind the screen.\n  for(const x of [-7.2,0,7.2])addCinemaSpeaker(cinemaRoomRoot,1.62,3.25,.46,x,7.0,21.39);\n  for(const x of [-3.6,-1.2,1.2,3.6])addCinemaSpeaker(cinemaRoomRoot,1.02,.92,.48,x,.86,21.38);\n  // Twelve side surrounds and four rear surrounds, aligned with the shifted seating field.\n  for(const side of [-1,1])for(const z of [32.3,38.5,44.7,50.9,57.1,63.3])\n    addCinemaSpeaker(cinemaRoomRoot,.78,1.02,.38,side*20.34,8.35,z,side===-1?Math.PI/2:-Math.PI/2);\n  for(const x of [-14,-7,7,14])addCinemaSpeaker(cinemaRoomRoot,.86,1.12,.38,x,8.15,63.92,Math.PI);\n  // Eight compact ceiling effects speakers.\n  const cinemaOverheadSpeakerMat=mat(0x252c35,.56,.46);\n  for(const x of [-12,-4,4,12])for(const z of [34,50]){\n    const puck=new THREE.Mesh(new THREE.CylinderGeometry(.29,.34,.13,16),cinemaOverheadSpeakerMat);\n    puck.position.set(x,15.56,z);cinemaRoomRoot.add(cinemaDecoration(puck));\n  }\n  // Supply diffusers and rear return-air grilles; remove individually modeled grille fins.\n  for(const side of [-1,1])for(const z of [33.5,42.5,51.5,60.5]){\n    const x=side*15.7;\n    cinemaBox(cinemaRoomRoot,.24,.065,4.4,x,15.66,z,cinemaVentMat);\n    cinemaBox(cinemaRoomRoot,.14,.018,4.1,x,15.62,z,cinemaVentDarkMat);\n  }\n  for(const x of [-14,14]){\n    cinemaBox(cinemaRoomRoot,2.2,1.42,.10,x,11.0,64.12,cinemaVentMat);\n    cinemaBox(cinemaRoomRoot,2.0,1.22,.025,x,11.0,64.055,cinemaVentDarkMat);\n  }\n  // Two projection equipment racks with minimal status lamps.\n  const rackLedMaterials=[new THREE.MeshStandardMaterial({color:0x43c68a,emissive:0x16814a,emissiveIntensity:.9}),new THREE.MeshStandardMaterial({color:0x6ca8df,emissive:0x245d9c,emissiveIntensity:.8})];\n  for(const side of [-1,1]){\n    const rack=new THREE.Group();rack.position.set(side*2.2,13.15,61.5);cinemaRoomRoot.add(rack);\n    cinemaBox(rack,.82,2.35,.94,0,0,0,cinemaRackMat);\n    cinemaBox(rack,.72,2.17,.035,0,0,.49,cinemaVentDarkMat);\n    for(let led=0;led<2;led++){\n      const lamp=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),rackLedMaterials[led]);\n      lamp.position.set(-.12+led*.24,1.0,.55);rack.add(cinemaDecoration(lamp));\n    }\n  }\n  // Outside aisle handrails only; no central aisle width is reduced.\n  const cinemaHandrailMat=mat(0x252a31,.42,.62);\n  for(const side of [-1,1])for(let transition=1;transition<=9;transition++){\n    const stairCenterZ=30.675+transition*3.25,baseHeight=(transition-1)*.4,railX=side*19.28;\n    const rail=new THREE.Group();rail.position.set(railX,baseHeight+1.2,stairCenterZ);\n    rail.rotation.x=-Math.atan2(.4,.78);cinemaRoomRoot.add(rail);\n    cinemaBox(rail,.065,.065,.94,0,0,0,cinemaHandrailMat);\n  }\n  // Visual emergency fittings only; actual code compliance requires a professional design.\n  const cinemaExtinguisherMat=new THREE.MeshStandardMaterial({color:0xb3262d,roughness:.62,metalness:.08});\n  for(const side of [-1,1]){\n    const extinguisher=new THREE.Group();extinguisher.position.set(side*19.3,1.03,19.2);cinemaRoomRoot.add(extinguisher);\n    const canister=new THREE.Mesh(new THREE.CylinderGeometry(.13,.14,.72,12),cinemaExtinguisherMat);\n    extinguisher.add(cinemaDecoration(canister));\n    cinemaBox(extinguisher,.31,.9,.08,0,0,-.14,cinemaVentMat);\n    cinemaBox(cinemaRoomRoot,.42,.22,.07,side*19.3,1.76,19.2,cinemaExtinguisherMat);\n  }\n  const cinemaDetectorMat=mat(0xbfc6ce,.52,.12),cinemaSprinklerMat=mat(0x8b949e,.34,.68);\n  for(const x of [-13,0,13])for(const z of [28,42,56]){\n    const detector=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.055,12),cinemaDetectorMat);\n    detector.position.set(x,15.68,z);cinemaRoomRoot.add(cinemaDecoration(detector));\n    const sprinkler=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,.07,10),cinemaSprinklerMat);\n    sprinkler.position.set(x,15.66,z+2.0);cinemaRoomRoot.add(cinemaDecoration(sprinkler));\n  }\n  // Acoustic portal lining.\n  for(const side of [-1,1]){\n    cinemaBox(cinemaRoomRoot,.22,3.4,.52,side*1.32,2.05,17.15,cinemaAcousticFrame);\n    cinemaBox(cinemaRoomRoot,.12,3.05,.16,side*1.47,2.05,17.18,cinemaAcousticFabric);\n  }";
+          source=source.slice(0,oldStart)+lightBlock+'\n'+source.slice(oldEnd);
+          const scripts=[...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
+          if(!scripts.length)throw new Error('No inline app script found');
+          scripts.forEach((script,i)=>new vm.Script(script,{filename:'classroom-inline-'+i+'.js'}));
+          if(!source.includes('const rowZ=32.3+row*3.25'))throw new Error('First row shift not applied');
+          if(!source.includes('new THREE.InstancedMesh(new THREE.BoxGeometry(1.48,.04,.78/6)'))throw new Error('Stair instancing missing');
+          const b64=zlib.gzipSync(Buffer.from(source,'utf8'),{level:9,mtime:0}).toString('base64');
+          if(b64.length>120000)throw new Error('12-part capacity exceeded: '+b64.length);
+          for(let i=0;i<12;i++)fs.writeFileSync(files[i],b64.slice(i*10000,(i+1)*10000)+'\n');
+          const rebuilt=files.map(f=>fs.readFileSync(f,'utf8').trim()).join('');
+          if(zlib.gunzipSync(Buffer.from(rebuilt,'base64')).toString('utf8')!==source)throw new Error('Chunk roundtrip mismatch');
+          const indexPath='public/index.html',index=fs.readFileSync(indexPath,'utf8');
+          if(!index.includes('20261226-cinema-systems-v96'))throw new Error('Expected v96 cache token missing');
+          fs.writeFileSync(indexPath,index.replaceAll('20261226-cinema-systems-v96','20261226-cinema-distance-performance-v97'));
+          console.log('INLINE_SCRIPTS_PARSED='+scripts.length);console.log('PACKED_BASE64_CHARS='+b64.length);console.log('CHUNKS=12_ROUNDTRIP=PASS');
+          console.log('SEAT_DISTANCE_SCREEN_TO_FRONT_EDGE_METERS='+(32.3-.54-21.70).toFixed(2));
+          console.log('STAIR_MESH_OBJECTS_REPLACED=1134_TO_4');console.log('SEATS_PRESERVED=240');
+          NODE
+      - name: Commit optimized cinema payload and remove workflow
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add public/index.html public/classroom_payload.part-*.b64
+          git rm .github/workflows/cinema-distance-performance-v97.yml
+          git commit -m "Increase cinema screen clearance and reduce render load"
+          git push
