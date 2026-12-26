@@ -64,8 +64,7 @@ jobs:
                   for(const side of [-1,1]){
                     const index=cinemaStairEdgeInstanceIndex++;
                     placeCinemaStairInstance(cinemaStairEdgeInstances,index,laneX+side*(stairWidth/2-.025),baseHeight+.035,stairCenterZ);
-                  }
-                }`;
+                  }`;
           source=source.slice(0,laneStart)+laneBlock+source.slice(laneEnd);
           const countAnchor='  if(cinemaSeatSerial!==240)throw new Error(\'Cinema seat count mismatch: \'+cinemaSeatSerial);';
           const countUpdate=String.raw`
