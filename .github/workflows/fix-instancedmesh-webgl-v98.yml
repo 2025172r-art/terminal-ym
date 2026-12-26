@@ -53,3 +53,5 @@ jobs:
           git commit -m "Fix cinema InstancedMesh compatibility for WebGL startup"
           git push
 # Re-save after workflow registration so the repair job runs on the next push.
+
+# Retry after the previous push was rejected by a newer workflow registration commit.
