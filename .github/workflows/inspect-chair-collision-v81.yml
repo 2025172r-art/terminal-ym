@@ -1,0 +1,26 @@
+name: Inspect chair collision and seated avatar v81
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-chair-collision-v81.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect collider and seated pose handling
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib');let b='';
+          for(let i=1;i<=12;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=z.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          for(const term of ['function buildWorldColliders','function canMoveTo','function movementAllowed','function buildChair','function addSoftFurnitureCushion','function applyAvatarPose','function setSeated','function animate(']){
+            const p=h.indexOf(term);console.log('\n### '+term+' @'+p+'\n'+(p>=0?h.slice(p,Math.min(h.length,p+5200)):'NOT FOUND'));
+          }
+          NODE
+          git rm -f .github/workflows/inspect-chair-collision-v81.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary chair collision inspector"
+          git push
