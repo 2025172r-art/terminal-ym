@@ -1,0 +1,23 @@
+name: Apply visible cinema stairs and YouTube embed reservation v50
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/apply-cinema-stairs-embed-v50.yml"
+      - ".github/scripts/apply-cinema-stairs-embed-v50.js"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch source, verify syntax and payload
+        run: |
+          node --check .github/scripts/apply-cinema-stairs-embed-v50.js
+          node .github/scripts/apply-cinema-stairs-embed-v50.js
+          git add public/index.html public/classroom_payload.part-*.b64
+          git rm -f .github/scripts/apply-cinema-stairs-embed-v50.js
+          git rm -f .github/workflows/apply-cinema-stairs-embed-v50.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Show cinema aisle stairs and support YouTube URL booking"
+          git push
