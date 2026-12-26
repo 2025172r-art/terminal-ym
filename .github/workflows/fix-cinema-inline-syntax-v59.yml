@@ -1,0 +1,23 @@
+name: Fix cinema inline script syntax v59
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fix-cinema-inline-syntax-v59.yml"
+      - ".github/scripts/fix-cinema-inline-syntax-v59.js"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove duplicate declaration and verify actual delivered script
+        run: |
+          node --check .github/scripts/fix-cinema-inline-syntax-v59.js
+          node .github/scripts/fix-cinema-inline-syntax-v59.js
+          git add public/index.html public/classroom_payload.part-*.b64
+          git rm -f .github/scripts/fix-cinema-inline-syntax-v59.js
+          git rm -f .github/workflows/fix-cinema-inline-syntax-v59.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Fix duplicate cinema media function declaration"
+          git push
