@@ -1,0 +1,23 @@
+name: Inspect each seat type registration v76
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/inspect-seat-types-v76.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib');let b='';
+          for(let i=1;i<=12;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=z.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          const terms=['function buildSofa(','function buildChair(','const seatBack=','cinemaBackMat','seatTargets.push','registerSeat(\x60cinema','registerSeat(\x60terminal','state.seatedAt=seat'];
+          for(const term of terms){const p=h.indexOf(term);console.log('\n### '+term+' @'+p+'\n'+(p>=0?h.slice(Math.max(0,p-500),Math.min(h.length,p+3000)):'NOT FOUND'));}
+          NODE
+          git rm -f .github/workflows/inspect-seat-types-v76.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary seat type inspector"
+          git push
