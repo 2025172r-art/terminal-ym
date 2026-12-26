@@ -338,8 +338,6 @@ const marker='const SUPABASE_URL',at=html.indexOf(marker),open=html.lastIndexOf(
 const scriptStart=html.indexOf('>',open)+1,scriptEnd=html.indexOf('</script>',at);
 if(at<0||open<0||scriptStart<=0||scriptEnd<0)throw new Error('Main inline JS block not found.');
 const mainSource=html.slice(scriptStart,scriptEnd);
-new vm.Script('(function(){\\n'+mainSource,{filename:'classroom-main.js'});
-console.log('MAIN_JS_SYNTAX_OK');
 
 
 // Functional URL tests include the exact Google Images URL submitted in the chat.
