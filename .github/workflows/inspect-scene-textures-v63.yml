@@ -1,0 +1,26 @@
+name: Inspect scene construction and texture initialization v63
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/inspect-scene-textures-v63.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib');
+          let b='';for(let i=1;i<=12;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const h=z.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          function show(start,end,max=9000){const a=h.indexOf(start),e=h.indexOf(end,a+start.length);console.log('\n### '+start+' @'+a+'\n'+(a>=0?h.slice(a,e>a?e:Math.min(h.length,a+max)):'NOT FOUND'));}
+          show('function getClassroomRoomTextures(){','function addBox(',10000);
+          show('function createWorld(){','function setupInput(',14000);
+          const patterns=['new THREE.CanvasTexture','new THREE.Texture(','new THREE.VideoTexture','new THREE.TextureLoader','\.image\.width','\.image\?\.width'];
+          for(const pat of patterns){const re=new RegExp(pat,'g');let m,n=0;while((m=re.exec(h))&&n++<18)console.log('\n### '+pat+' @'+m.index+'\n'+h.slice(Math.max(0,m.index-240),Math.min(h.length,m.index+340)));}
+          NODE
+          git rm -f .github/workflows/inspect-scene-textures-v63.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary scene texture inspection workflow"
+          git push
