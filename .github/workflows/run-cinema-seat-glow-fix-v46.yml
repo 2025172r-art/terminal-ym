@@ -1,0 +1,23 @@
+name: Fix cinema seat glow identifier v46
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/run-cinema-seat-glow-fix-v46.yml"
+      - ".github/scripts/fix-cinema-seat-glow-v46.js"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix identifier and validate payload
+        run: |
+          node --check .github/scripts/fix-cinema-seat-glow-v46.js
+          node .github/scripts/fix-cinema-seat-glow-v46.js
+          git rm -f .github/scripts/fix-cinema-seat-glow-v46.js
+          git rm -f .github/workflows/run-cinema-seat-glow-fix-v46.yml
+          git add public/index.html public/classroom_payload.part-*.b64
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Fix cinema seat glow material typo"
+          git push
