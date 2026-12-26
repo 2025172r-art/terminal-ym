@@ -1,0 +1,158 @@
+name: Upgrade cinema architecture and seat collision v89
+on:
+  push:
+    paths:
+      - '.github/workflows/update-cinema-grand-screen-collision-v89.yml'
+permissions:
+  contents: write
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Patch, validate and repack classroom
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          const files=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          const packed=files.map(p=>fs.readFileSync(p,'utf8').trim()).join('');
+          let html=zlib.gunzipSync(Buffer.from(packed,'base64')).toString('utf8');
+          const replaceExactly=(oldText,newText,label)=>{
+            const count=html.split(oldText).length-1;
+            if(count!==1)throw new Error(label+': expected one match, got '+count);
+            html=html.replace(oldText,newText);
+          };
+
+          // Raise the cinema room shell and ceiling by 4 metres.
+          replaceExactly('new THREE.PlaneGeometry(19.84,12)','new THREE.PlaneGeometry(19.84,16)','entrance wall height');
+          replaceExactly('cinemaFacingWall.position.set(entranceCenterX,6,16.365)','cinemaFacingWall.position.set(entranceCenterX,8,16.365)','entrance wall center');
+          replaceExactly('addRoomShell(cinemaRoomRoot,0,40,42,48,12,false,true,0,0,{floor:cinemaFloorMaterial,wall:cinemaWallMaterial,strip:cinemaStripMaterial});','addRoomShell(cinemaRoomRoot,0,40,42,48,16,false,true,0,0,{floor:cinemaFloorMaterial,wall:cinemaWallMaterial,strip:cinemaStripMaterial});','cinema wall height');
+          replaceExactly('const cinemaCeiling=addBox(cinemaRoomRoot,42.45,.42,48.45,0,12.02,40,cinemaCeilingMaterial,false,true);','const cinemaCeiling=addBox(cinemaRoomRoot,42.45,.42,48.45,0,16.02,40,cinemaCeilingMaterial,false,true);','ceiling height');
+          replaceExactly('-17.1+i*5.7,11.79,40,ceilingPanelMaterial','-17.1+i*5.7,15.79,40,ceilingPanelMaterial','ceiling panel height');
+          replaceExactly('light.position.set(lx,10.85,lz)','light.position.set(lx,14.85,lz)','ceiling light height');
+          replaceExactly('addBox(cinemaRoomRoot,1.65,.075,.32,lx,11.69,lz,cinemaFixtureMaterial,false,false)','addBox(cinemaRoomRoot,1.65,.075,.32,lx,15.69,lz,cinemaFixtureMaterial,false,false)','ceiling fixture height');
+
+          // Enlarge the screen to 40 x 12.4 metres and keep the projection aimed at its centre.
+          replaceExactly('addBox(cinemaRoomRoot,36,8.4,.38,0,4.75,21.92,mat(0x171a20,.32,.34),false,false)','addBox(cinemaRoomRoot,41,13.4,.38,0,6.9,21.92,mat(0x171a20,.32,.34),false,false)','screen frame');
+          replaceExactly('new THREE.PlaneGeometry(35.2,7.8)','new THREE.PlaneGeometry(40,12.4)','screen surface');
+          replaceExactly('screenPlane.position.set(0,4.75,21.70)','screenPlane.position.set(0,6.9,21.70)','screen surface center');
+          replaceExactly("addTextSign(cinemaRoomRoot,'SCREEN',0,9.05,21.61,0,3.3,.48","addTextSign(cinemaRoomRoot,'SCREEN',0,13.85,21.61,0,3.3,.48",'screen title position');
+          replaceExactly('cinemaProjector.position.set(0,10.45,60.2)','cinemaProjector.position.set(0,14.45,60.2)','projector height');
+          replaceExactly('projectorTarget.position.set(0,4.75,21.6)','projectorTarget.position.set(0,6.9,21.6)','projector target');
+          replaceExactly('projectorBeam.position.set(0,10.35,59.7)','projectorBeam.position.set(0,14.35,59.7)','projector beam height');
+
+          // Six treads now span the same 78 cm flight and the same 40 cm rise.
+          replaceExactly('// Three high-contrast treads per aisle. A complete flight rises 40 cm.','// Six high-contrast treads per aisle. A complete flight rises 40 cm.','stair comment');
+          replaceExactly('const baseHeight=row*.4,stepRise=.4/3,treadDepth=.26,stairWidth=1.48;\n      const flightStartZ=stairCenterZ-(treadDepth*3)/2;\n      for(const laneX of cinemaStairLaneXs){\n        for(let step=0;step<3;step++){',
+            'const stepCount=6,baseHeight=row*.4,stepRise=.4/stepCount,treadDepth=.78/stepCount,stairWidth=1.48;\n      const flightStartZ=stairCenterZ-(treadDepth*stepCount)/2;\n      for(const laneX of cinemaStairLaneXs){\n        for(let step=0;step<stepCount;step++){',
+            'six-step stair generation');
+          replaceExactly('const tread=addBox(cinemaRoomRoot,stairWidth,.14,treadDepth,laneX,topHeight-.07,treadZ,cinemaStairTreadMat,false,true);',
+            'const tread=addBox(cinemaRoomRoot,stairWidth,.04,treadDepth,laneX,topHeight-.02,treadZ,cinemaStairTreadMat,false,true);','stair tread thickness');
+          replaceExactly('const riser=addBox(cinemaRoomRoot,stairWidth,stepRise,.065,laneX,baseHeight+step*stepRise+stepRise/2,flightStartZ+(step+1)*treadDepth-.032,cinemaStairRiserMat,false,true);',
+            'const riser=addBox(cinemaRoomRoot,stairWidth,stepRise,.035,laneX,baseHeight+step*stepRise+stepRise/2,flightStartZ+(step+1)*treadDepth-.0175,cinemaStairRiserMat,false,true);','stair riser');
+          replaceExactly('const nosing=addBox(cinemaRoomRoot,stairWidth+.035,.032,.085,laneX,topHeight-.016,flightStartZ+step*treadDepth+.045,cinemaStairNosingMat,false,false);',
+            'const nosing=addBox(cinemaRoomRoot,stairWidth+.035,.025,.055,laneX,topHeight-.0125,flightStartZ+step*treadDepth+.025,cinemaStairNosingMat,false,false);','stair nosing');
+          replaceExactly('if(cinemaVisibleStairTreadCount!==189)','if(cinemaVisibleStairTreadCount!==378)','stair count assertion');
+
+          const replaceFunction=(name,nextName,newBody)=>{
+            const start=html.indexOf('function '+name+'(');
+            const end=html.indexOf('\nfunction '+nextName+'(',start);
+            if(start<0||end<0)throw new Error('Could not locate function '+name+' through '+nextName);
+            const count=html.split('function '+name+'(').length-1;
+            if(count!==1)throw new Error('Expected one '+name+' declaration, got '+count);
+            html=html.slice(0,start)+newBody+html.slice(end);
+          };
+          replaceFunction('getCinemaGroundHeight','isInsideRoom1',`function getCinemaGroundHeight(x,z){
+            if(!isInsideCinema(x,z))return 0;
+            const onStairLane=getCinemaStairLaneCenters().some(laneX=>Math.abs(x-laneX)<=.82);
+            if(!onStairLane){const row=Math.floor((z-26.175)/3.25);return Math.max(0,Math.min(9,row))*.4;}
+            const stepCount=6,stepRise=.4/stepCount,treadDepth=.78/stepCount;
+            for(let transition=1;transition<=9;transition++){
+              const center=26.175+transition*3.25,start=center-treadDepth*stepCount/2,base=(transition-1)*.4;
+              if(z<start)return base;
+              for(let step=0;step<stepCount;step++){
+                if(z<start+(step+1)*treadDepth)return base+(step+1)*stepRise;
+              }
+            }
+            return 3.6;
+          }`);
+          replaceFunction('collidesAt','onResize',`function collidesAt(x,z,radius=.36){
+            // Use the candidate position's floor height, not the previous frame's cached height.
+            const feet=Math.max(0,Number(getCinemaGroundHeight(x,z))||0)+Math.max(0,Number(state.jumpHeight)||0);
+            const bodyHeight=state.crouched?1.22:1.78;
+            for(const b of state.colliders){
+              if(b.minY>=feet+bodyHeight || b.maxY<=feet+.02)continue;
+              const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(z,b.maxZ));
+              const dx=x-px,dz=z-pz;
+              if(dx*dx+dz*dz<radius*radius)return true;
+            }
+            // Cinema benches are registered with type "cinema", not "chair".
+            // Check full seat-bank groups so elevated back rows cannot be walked through.
+            const checkedSeatGroups=new Set();
+            for(const group of state.buildables?.values?.()||[]){
+              if(!group||group.userData?.buildType!=='chair'||!group.visible||checkedSeatGroups.has(group))continue;
+              checkedSeatGroups.add(group);
+              group.updateMatrixWorld(true);
+              const bounds=new THREE.Box3().setFromObject(group);
+              if(bounds.isEmpty()||bounds.min.y>=feet+bodyHeight||bounds.max.y<=feet+.02)continue;
+              const px=Math.max(bounds.min.x,Math.min(x,bounds.max.x)),pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+              const dx=x-px,dz=z-pz;
+              if(dx*dx+dz*dz<radius*radius)return true;
+            }
+            for(const seat of state.seats||[]){
+              if(!seat?.group||!['chair','cinema','sofa'].includes(seat.type)||!seat.group.visible||checkedSeatGroups.has(seat.group))continue;
+              const group=seat.group;
+              checkedSeatGroups.add(group);
+              group.updateMatrixWorld(true);
+              const bounds=new THREE.Box3().setFromObject(group);
+              if(bounds.isEmpty()||bounds.min.y>=feet+bodyHeight||bounds.max.y<=feet+.02)continue;
+              const px=Math.max(bounds.min.x,Math.min(x,bounds.max.x)),pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+              const dx=x-px,dz=z-pz;
+              if(dx*dx+dz*dz<radius*radius)return true;
+            }
+            return false;
+          }`);
+          
+          // Confirm the critical changes before packing.
+          for(const [label,needle] of [
+            ['six-step floor mapping','const stepCount=6,stepRise=.4/stepCount,treadDepth=.78/stepCount'],
+            ['378 stair treads','cinemaVisibleStairTreadCount!==378'],
+            ['cinema group collision',"!['chair','cinema','sofa'].includes(seat.type)"],
+            ['huge screen','new THREE.PlaneGeometry(40,12.4)'],
+            ['higher ceiling','42.45,.42,48.45,0,16.02,40']
+          ])if(!html.includes(needle))throw new Error('Verification failed: '+label);
+          const scriptBodies=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/.test(m[1])&&m[2].trim());
+          let parsed=0;
+          for(const script of scriptBodies){new vm.Script(script[2]);parsed++;}
+          if(!parsed)throw new Error('No inline script found for syntax validation');
+          const rebuilt=zlib.gzipSync(Buffer.from(html,'utf8'),{level:9,mtime:0});
+          const b64=rebuilt.toString('base64');
+          const limits=[10000,...Array(11).fill(8000)];
+          if(b64.length>limits.reduce((a,b)=>a+b,0))throw new Error('Packed payload exceeds the 12-part capacity: '+b64.length);
+          let offset=0;
+          for(let i=0;i<12;i++){const chunk=b64.slice(offset,offset+limits[i]);offset+=limits[i];fs.writeFileSync(files[i],chunk);}
+          if(offset<b64.length)throw new Error('Payload was not fully split');
+          const check=zlib.gunzipSync(Buffer.from(files.map(p=>fs.readFileSync(p,'utf8')).join(''),'base64')).toString('utf8');
+          if(check!==html)throw new Error('Packed payload round-trip mismatch');
+          const indexPath='public/index.html',index=fs.readFileSync(indexPath,'utf8');
+          const oldToken='20261226-name-tags-chair-collision-v86';
+          if(!index.includes(oldToken))throw new Error('Expected cache token not found in index.html');
+          fs.writeFileSync(indexPath,index.replaceAll(oldToken,'20261226-cinema-grand-screen-6-step-collision-v89'));
+          console.log('CINEMA_GRAND_SCREEN_COLLISION_V89',JSON.stringify({
+            htmlBytes:Buffer.byteLength(html),packedBytes:b64.length,parts:12,inlineScriptsParsed:parsed,
+            screenPlane:[40,12.4],ceilingHeight:16,stepsPerFlight:6,totalVisibleTreads:378,
+            stairFloorHeightUsesSixSteps:true,collisionChecksCinemaSeatBanks:true,collisionUsesCandidateGroundHeight:true
+          }));
+          NODE
+          git add public/index.html public/classroom_payload.part-*.b64
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Raise cinema ceiling and enlarge screen; fix seat collisions and six-step aisles"
+          git push
+      - name: Remove temporary workflow
+        if: success()
+        run: |
+          git rm .github/workflows/update-cinema-grand-screen-collision-v89.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary cinema upgrade workflow"
+          git push
