@@ -324,30 +324,6 @@ replaceOnce(
   'bind YouTube URL button'
 );
 
-// Playhead sync supports YouTube, preserving the existing owner-only permission check.
-replaceRange(
-  'function syncCinemaPlayhead(){',
-  'async function enableDeveloperMode',
-  `function syncCinemaPlayhead(){
-  const video=$('cinema-video'),youtube=state.cinemaYoutubePlayer;
-  const queueId=video.dataset.queueId||state.cinemaVideoQueueId;
-  if(!queueId||state.cinemaControllerId!==state.user?.id||Date.now()-state.lastCinemaSyncAt<5000)return;
-  let playing=false,time=0;
-  if(youtube){try{playing=youtube.getPlayerState()===1;time=Number(youtube.getCurrentTime())||0;}catch(_){return;}}
-  else{if(!video.src||video.paused)return;playing=true;time=video.currentTime;}
-  if(!playing)return;
-  state.lastCinemaSyncAt=Date.now();
-  const payload={queue_item_id:queueId,media_path:state.cinemaMediaPath,media_name:state.cinemaMediaName,
-    media_mime:state.cinemaMediaMime,time,action:'play',controller_id:state.user.id,updated_at:new Date().toISOString()};
-  if(state.worldChannel)state.worldChannel.send({type:'broadcast',event:'cinema_video',payload});
-  state.supabase.rpc('whitespace_update_cinema_playhead',{
-    p_queue_id:queueId,p_playhead_seconds:Math.min(86399,Math.max(0,time))
-  }).then(({error})=>{if(error)console.warn('cinema playhead',error);});
-}
-`,
-  'sync YouTube and file playback positions'
-);
-
 // Cache-bust both script payload and media adapter.
 const indexPath='public/index.html';
 let index=fs.readFileSync(indexPath,'utf8');
