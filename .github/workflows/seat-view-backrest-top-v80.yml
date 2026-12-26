@@ -1,0 +1,83 @@
+name: Align seated camera with backrest top edge v80
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/seat-view-backrest-top-v80.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set seated camera at exact backrest top edge
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          const parts=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          let encoded='';for(const p of parts){if(!fs.existsSync(p))throw new Error('Missing '+p);encoded+=fs.readFileSync(p,'utf8').trim();}
+          let html=zlib.gunzipSync(Buffer.from(encoded,'base64')).toString('utf8');
+          const oldHelper=`function getSeatBackrestCameraHeight(seat){
+            if(seat?.group){
+              seat.group.updateMatrixWorld(true);
+              let totalY=0,count=0;
+              seat.group.traverse(object=>{
+                if(!object.userData?.seatBackrest)return;
+                const bounds=new THREE.Box3().setFromObject(object);
+                if(bounds.isEmpty())return;
+                totalY+=(bounds.min.y+bounds.max.y)/2;
+                count++;
+              });
+              if(count)return totalY/count;
+            }
+            return Math.max(1.25,(Number(seat?.avatarYOffset)||0)+1.3);
+          }`;
+          const newHelper=`function getSeatBackrestCameraHeight(seat){
+            if(seat?.group){
+              seat.group.updateMatrixWorld(true);
+              let backrestTopY=-Infinity,count=0;
+              seat.group.traverse(object=>{
+                if(!object.userData?.seatBackrest)return;
+                const bounds=new THREE.Box3().setFromObject(object);
+                if(bounds.isEmpty())return;
+                backrestTopY=Math.max(backrestTopY,bounds.max.y);
+                count++;
+              });
+              if(count&&Number.isFinite(backrestTopY))return backrestTopY;
+            }
+            return Math.max(1.25,(Number(seat?.avatarYOffset)||0)+1.3);
+          }`;
+          const n=html.split(oldHelper).length-1;
+          if(n!==1)throw new Error('Expected exactly one backrest helper; found '+n);
+          html=html.replace(oldHelper,newHelper);
+          let p=0,scripts=0,parsed=0;
+          while((p=html.indexOf('<script',p))>=0){
+            const a=html.indexOf('>',p),e=html.indexOf('</script>',a+1);
+            if(a<0||e<0)throw new Error('Malformed script tag');
+            const attrs=html.slice(p,a),code=html.slice(a+1,e);scripts++;
+            if(!/\\bsrc\\s*=/.test(attrs)&&code.trim()){new vm.Script(code,{filename:'delivered-inline-script-'+scripts+'.js'});parsed++;}
+            p=e+9;
+          }
+          if(!parsed)throw new Error('No delivered inline scripts parsed');
+          if(!html.includes('backrestTopY=Math.max(backrestTopY,bounds.max.y)'))throw new Error('Backrest top edge logic missing');
+          if(!html.includes('const seatedCameraY=getSeatBackrestCameraHeight(seat);state.camera.position.set(seat.x,seatedCameraY,seat.z);'))throw new Error('Seated camera assignment missing');
+          for(const token of ['cinemaStairTreadMat','function extractCinemaYoutubeId(raw)','id="cinema-embed-url"','cinemaVisibleStairTreadCount++;',\"canvas.setAttribute('aria-label','3Dオンラインワールド')\"])
+            if(!html.includes(token))throw new Error('Existing feature missing: '+token);
+          const packed=zlib.gzipSync(Buffer.from(html,'utf8'),{level:9,mtime:0}).toString('base64');
+          const capacities=[10000,...Array(11).fill(8000)];
+          if(packed.length>capacities.reduce((a,b)=>a+b,0))throw new Error('12-part payload capacity exceeded');
+          let offset=0;for(let i=0;i<parts.length;i++){const chunk=packed.slice(offset,offset+capacities[i]);fs.writeFileSync(parts[i],chunk);offset+=capacities[i];}
+          const roundtrip=zlib.gunzipSync(Buffer.from(parts.map(p=>fs.readFileSync(p,'utf8').trim()).join(''),'base64')).toString('utf8');
+          if(roundtrip!==html)throw new Error('12-part gzip roundtrip failed');
+          let index=fs.readFileSync('public/index.html','utf8');
+          const current='20261226-seated-view-backrest-v77';
+          if(!index.includes(current))throw new Error('Expected current cache token v77 not found');
+          index=index.replaceAll(current,'20261226-seated-view-backrest-top-v80');
+          fs.writeFileSync('public/index.html',index);
+          console.log('SEATED_CAMERA_BACKREST_TOP_EDGE_V80',JSON.stringify({htmlBytes:Buffer.byteLength(html),packedBytes:packed.length,parts:parts.length,inlineScriptsParsed:parsed,expectedTopEdge:true,existingFeaturesPreserved:true}));
+          NODE
+          git add public/index.html public/classroom_payload.part-*.b64
+          git rm -f .github/workflows/seat-view-backrest-top-v80.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Align seated camera with backrest top edge"
+          git push
