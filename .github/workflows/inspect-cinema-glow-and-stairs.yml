@@ -1,0 +1,28 @@
+name: Inspect current cinema stairs and glow identifiers
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-cinema-glow-and-stairs.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect current 3D source
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const ps=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          const html=zlib.gunzipSync(Buffer.from(ps.map(p=>fs.readFileSync(p,'utf8').trim()).join(''),'base64')).toString('utf8');
+          const terms=['cinSeatGlowMaterial','cinemaSeatGlowMaterial','cinSeatMat','cinemaSeatMat','cinSeatGlow','cinemaSeatGlow','cinemaStairLaneXs','cinemaStairStep','stairFlight','stepWithinFlight','rowHeight=row*.4','cinemaSeatSerial!==240','getCinemaGroundHeight','function buildWorldColliders'];
+          for(const term of terms){
+            let i=-1,n=0;while((i=html.indexOf(term,i+1))>=0&&n++<20)console.log('\\n### '+term+' @'+i+'\\n'+html.slice(Math.max(0,i-220),Math.min(html.length,i+480)));
+            if(!n)console.log('\\n### '+term+' NOT FOUND');
+          }
+          NODE
+          git rm -f .github/workflows/inspect-cinema-glow-and-stairs.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Remove temporary cinema source inspection workflow"
+          git push
