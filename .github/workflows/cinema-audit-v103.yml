@@ -16,22 +16,23 @@ jobs:
       - name: Unpack and inspect cinema systems
         run: |
           node <<'NODE'
-          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          const fs=require('fs'),zlib=require('zlib');
           const chunks=Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim());
           const packed=chunks.join('');
           const html=zlib.gunzipSync(Buffer.from(packed,'base64')).toString('utf8');
           if(!html.toLowerCase().includes('<html')) throw new Error('Payload unpack failed');
-          const scripts=[...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
-          for(const s of scripts) new vm.Script(s);
-          console.log('AUDIT_META',JSON.stringify({packedChars:packed.length,htmlChars:html.length,inlineScripts:scripts.length,chunkCount:chunks.length,allChunksNonEmpty:chunks.every(Boolean)}));
-          const terms=['canMoveTo','collidesAt','getCinemaGroundHeight','buildWorldColliders','cinemaDoor','activeDoor','cinemaStairLaneXs','cinemaScreenBacking','transparent','depthWrite','DoubleSide','forceCollider','solidCollider','isInsideCinema','exit','emergency','fire'];
-          for(const term of terms){
-            const re=new RegExp(term,'gi'); let m,count=0; while((m=re.exec(html))&&count<30){count++; const start=Math.max(0,m.index-240),end=Math.min(html.length,m.index+900); if(count===1||['canMoveTo','collidesAt','getCinemaGroundHeight','buildWorldColliders','cinemaDoor','cinemaStairLaneXs','cinemaScreenBacking','isInsideCinema'].includes(term)) console.log('AUDIT_TERM',term,count,html.slice(start,end).replace(/\\s+/g,' '));}
-            console.log('AUDIT_COUNT',term,count);
+          console.log('AUDIT_META',JSON.stringify({packedChars:packed.length,htmlChars:html.length,inlineScriptTags:html.split('<script').length-1,chunkCount:chunks.length,allChunksNonEmpty:chunks.every(Boolean)}));
+          function showFunction(name){
+            const i=html.indexOf('function '+name+'(');
+            if(i<0){console.log('FUNCTION_NOT_FOUND',name);return;}
+            const end=html.indexOf('\\n}',i);
+            console.log('AUDIT_FUNCTION_'+name,html.slice(i,end>i?end+2:i+7000).slice(0,7000));
           }
-          for(const fn of ['canMoveTo','collidesAt','getCinemaGroundHeight','buildWorldColliders']){
-            const i=html.indexOf('function '+fn);
-            console.log('AUDIT_FUNCTION',fn,i,i>=0?html.slice(i,i+6500).replace(/\\s+/g,' '):'NOT_FOUND');
+          for(const fn of ['canMoveTo','collidesAt','getCinemaGroundHeight','buildWorldColliders','getCinemaStairLaneCenters','movePlayer'])showFunction(fn);
+          const terms=['cinemaDoor','activeDoor','cinemaStairLaneXs','cinemaScreenBacking','transparent:true','depthWrite:false','DoubleSide','forceCollider=true','solidCollider=true','isInsideCinema','getCinemaGroundHeight','cinemaBankCounts','addEndWall'];
+          for(const term of terms){let i=html.indexOf(term);console.log('AUDIT_TERM_'+term,i,i>=0?html.slice(Math.max(0,i-380),Math.min(html.length,i+1700)):'NOT_FOUND');}
+          for(const term of ['new THREE.MeshBasicMaterial','new THREE.MeshStandardMaterial','new THREE.MeshPhysicalMaterial']){
+            let from=0,count=0;while((from=html.indexOf(term,from))>=0&&count<40){const sample=html.slice(from,Math.min(html.length,from+260));if(/transparent|opacity|side:|depthWrite/.test(sample))console.log('AUDIT_MATERIAL',term,count,sample);from+=term.length;count++;}
           }
           fs.rmSync('.github/workflows/cinema-audit-v103.yml',{force:true});
           NODE
