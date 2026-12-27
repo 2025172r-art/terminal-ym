@@ -1,0 +1,42 @@
+name: Cinema playback reconciliation audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cinema-playback-reconciliation-audit.yml"
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract playback synchronization and overlay code
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const source=zlib.gunzipSync(Buffer.from(Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim()).join(''),'base64')).toString('utf8');
+          const names=['updateCinemaScreenOverlay','loadCinemaState','loadCinemaQueue','queueCinemaYoutubeUrl','shareCinemaVideo','finishCinemaPlayback','unlockCinemaAudio','resizeCinemaEmbedStage','updateCinemaProjection'];
+          for(const name of names){
+            let start=source.indexOf('function '+name+'(');
+            if(start<0)start=source.indexOf('async function '+name+'(');
+            if(start<0)start=source.indexOf(name+'=');
+            if(start>=0)console.log('\n===== '+name+' OFFSET '+start+' =====\n'+source.slice(start,Math.min(source.length,start+3600)).replace(/\n/g,' '));
+            else console.log('\n===== '+name+' NOT_FOUND =====');
+          }
+          for(const term of ["$('cinema-embed-submit').addEventListener","$('cinema-share').addEventListener","loadCinemaQueue();await loadCinemaState()","function resize()","updateCinemaScreenOverlay();"]){
+            let p=source.indexOf(term);
+            console.log('\n===== '+term+' ====='+(p>=0?'\n'+source.slice(Math.max(0,p-650),Math.min(source.length,p+1900)).replace(/\n/g,' '):'NOT_FOUND'));
+          }
+          NODE
+      - name: Remove audit workflow
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/cinema-playback-reconciliation-audit.yml || true
+          git commit -m "Remove temporary cinema playback reconciliation audit" || true
+          git push || true
