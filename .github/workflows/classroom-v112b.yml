@@ -1,0 +1,95 @@
+name: Fix missing addCylinder helper v112
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Add missing 3D helper and rebuild payload
+        run: |
+          node <<'NODE'
+          const fs=require('fs'), zlib=require('zlib'), vm=require('vm');
+          const dir='public';
+          const names=Array.from({length:12},(_,i)=>'classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          const parts=names.map(n=>fs.readFileSync(dir+'/'+n,'utf8').trim());
+          const encoded=parts.join('');
+          if(!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded) || encoded.length%4!==0) throw new Error('Input payload is not valid base64');
+          const html=zlib.gunzipSync(Buffer.from(encoded,'base64')).toString('utf8');
+          const helper=`function addCylinder(parent, radiusTop, radiusBottom, height, x, y, z, material, radialSegments = 24) {
+            const geometry = new THREE.CylinderGeometry(radiusTop, radiusBottom, height, radialSegments);
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(x, y, z);
+            parent.add(mesh);
+            return mesh;
+          }
+          `;
+          const anchor=/(^[\\t ]*(?:function\\s+addBox\\s*\\(|(?:const|let|var)\\s+addBox\\s*=))/m;
+          const found=html.match(anchor);
+          if(!found) throw new Error('Cannot locate addBox helper scope');
+          const existing=(html.match(/(?:function\\s+addCylinder\\s*\\(|(?:const|let|var)\\s+addCylinder\\s*=|addCylinder\\s*:\\s*function)/g)||[]).length;
+          if(existing!==0) throw new Error('Unexpected existing addCylinder definition count: '+existing);
+          let patched=html.replace(anchor, helper+'\\n'+found[1]);
+          const refs=(patched.match(/\\baddCylinder\\s*\\(/g)||[]).length;
+          const defs=(patched.match(/function\\s+addCylinder\\s*\\(/g)||[]).length;
+          if(defs!==1 || refs<4) throw new Error('addCylinder reference/definition validation failed refs='+refs+' defs='+defs);
+          let scripts=0;
+          const scriptRe=/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi;
+          let m;
+          while((m=scriptRe.exec(patched))){
+            const attrs=m[1]||'', body=m[2]||'';
+            if(/\\bsrc\\s*=/.test(attrs) || !body.trim()) continue;
+            const type=(attrs.match(/\\btype\\s*=\\s*["']([^"']+)["']/i)||[])[1]||'';
+            if(type && !/(?:javascript|ecmascript|module)/i.test(type)) continue;
+            new vm.Script(body,{filename:'inline-script-'+(++scripts)+'.js'});
+          }
+          if(!scripts) throw new Error('No inline JavaScript was syntax checked');
+          const gz=zlib.gzipSync(Buffer.from(patched,'utf8'),{level:9,mtime:0});
+          const b64=gz.toString('base64');
+          if(!/^[A-Za-z0-9+/]*={0,2}$/.test(b64) || b64.length%4!==0) throw new Error('Generated base64 validation failed');
+          const quantum=Math.ceil(b64.length/12/4)*4;
+          const out=[];
+          for(let i=0;i<12;i++){
+            const chunk=b64.slice(i*quantum,(i+1)*quantum);
+            if(!chunk || chunk.length%4!==0) throw new Error('Chunk '+(i+1)+' is empty or not base64-aligned');
+            fs.writeFileSync(dir+'/'+names[i],chunk+'\\n');
+            out.push(chunk);
+          }
+          const rebuilt=Buffer.from(out.join(''),'base64');
+          if(!rebuilt.equals(gz) || zlib.gunzipSync(rebuilt).toString('utf8')!==patched) throw new Error('Payload roundtrip failed');
+          const indexPath='public/index.html';
+          let index=fs.readFileSync(indexPath,'utf8');
+          if(!index.includes('20261227-room2-grand-lounge-v111')) throw new Error('Expected cache token not found');
+          index=index.replaceAll('20261227-room2-grand-lounge-v111','20261227-room2-grand-lounge-v112');
+          fs.writeFileSync(indexPath,index);
+          console.log('ADD_CYLINDER_REFS='+refs+' DEFINITIONS='+defs);
+          console.log('INLINE_SCRIPT_SYNTAX=PASS scripts='+scripts);
+          console.log('ALIGNED_12_CHUNKS=PASS bytes='+gz.length+' b64='+b64.length+' chunkSize='+quantum);
+          NODE
+      - name: Remove temporary repair workflow
+        if: always()
+        run: rm -f .github/workflows/classroom-v112b.yml
+      - name: Commit and push repaired payload
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Fix missing addCylinder helper in Room 02"
+          git push
+      - name: Commit workflow cleanup if repair failed
+        if: failure()
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Remove temporary v112b workflow"
+            git push
+          fi
