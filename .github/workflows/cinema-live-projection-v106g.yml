@@ -1,0 +1,83 @@
+name: Cinema live projection recovery v106g
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cinema-live-projection-v106g.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Restore cinema projection from queue and report real playback
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          let html=zlib.gunzipSync(Buffer.from(Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim()).join(''),'base64')).toString('utf8');
+          function scoped(a,b,oldText,newText,label){const s=html.indexOf(a);if(s<0)throw new Error('MISSING_SCOPE '+label);const e=b?html.indexOf(b,s+a.length):html.length;if(e<0)throw new Error('MISSING_END '+label);const p=html.slice(s,e),i=p.indexOf(oldText);if(i<0)throw new Error('MISSING_TARGET '+label);if(p.indexOf(oldText,i+oldText.length)>=0)throw new Error('DUPLICATE_TARGET '+label);html=html.slice(0,s)+p.slice(0,i)+newText+p.slice(i+oldText.length)+html.slice(e);}
+          scoped('cinemaScreen:null,','renderer:null,','cinemaChannelReady:false, applyingCinemaSync:false',"cinemaChannelReady:false, cinemaStateLoaded:false, cinemaPlaybackStatus:'idle', applyingCinemaSync:false",'state');
+          scoped('state.cinemaScreen=screenPlane;',"addTextSign(cinemaRoomRoot,'SCREEN'",'state.cinemaScreen=screenPlane;','state.cinemaScreen=screenPlane;attachCinemaTextureToProjector();if(state.cinemaEmbedUrl)updateCinemaScreenOverlay();','screen reattach');
+          scoped('function applyCinemaVideoState','async function loadCinemaState','state.applyingCinemaSync=true;',"state.applyingCinemaSync=true;state.cinemaPlaybackStatus=payload?.clear?'idle':(payload?.action==='pause'?'paused':'loading');",'status start');
+          scoped('function applyCinemaVideoState','async function loadCinemaState','state.cinemaControllerId=null;state.cinemaVideoQueueId=null;',"state.cinemaControllerId=null;state.cinemaVideoQueueId=null;state.cinemaPlaybackStatus='idle';",'status clear');
+          scoped('async function attachCinemaYoutubePlayer','function destroyCinemaYoutubePlayer','if(event.data===0)finishCinemaPlayback();',"if(event.data===0){state.cinemaPlaybackStatus='idle';finishCinemaPlayback();}",'YT ended');
+          scoped('async function attachCinemaYoutubePlayer','function destroyCinemaYoutubePlayer','if(event.data===1)state.cinemaDesiredPlaying=true;',"if(event.data===1){state.cinemaDesiredPlaying=true;state.cinemaPlaybackStatus='playing';renderCinemaQueue();}",'YT playing');
+          scoped('async function attachCinemaYoutubePlayer','function destroyCinemaYoutubePlayer','if(event.data===2)state.cinemaDesiredPlaying=false;',"if(event.data===2){state.cinemaDesiredPlaying=false;state.cinemaPlaybackStatus='paused';renderCinemaQueue();}if(event.data===3){state.cinemaPlaybackStatus='loading';renderCinemaQueue();}",'YT pause');
+          scoped('function applyCinemaVideoState','async function loadCinemaState',"if(payload.action==='play'){try{await video.play();}catch(_){/* Browser may require a local audio gesture. */}}","if(payload.action==='play'){try{await video.play();state.cinemaPlaybackStatus='playing';renderCinemaQueue();}catch(error){state.cinemaPlaybackStatus='error';console.warn('cinema video play',error);renderCinemaQueue();toast('動画の自動再生に失敗しました。「この端末の音声を有効化」を押して再生を開始してください。');}}",'HTML video play');
+          const ls=html.indexOf('async function loadCinemaState(){'),le=html.indexOf('function cinemaCanCancel(',ls);if(ls<0||le<0)throw new Error('LOAD_STATE_BLOCK_MISSING');
+          const load=[
+          'async function restoreCinemaPlaybackFromQueue(){',
+          "const current=(state.cinemaQueue||[]).find(item=>item.queue_status==='playing');",
+          'if(!current||!current.media_path)return false;',
+          "const video=$('cinema-video');const youtube=String(current.media_mime||'').toLowerCase()==='video/youtube';",
+          'const hasSource=youtube?Boolean(state.cinemaEmbedUrl):Boolean(video.currentSrc||video.src);',
+          "if(state.cinemaVideoQueueId===current.id&&hasSource&&state.cinemaPlaybackStatus!=='error')return true;",
+          "await applyCinemaVideoState({queue_item_id:current.id,media_path:current.media_path,media_name:current.media_name,media_mime:current.media_mime,time:0,action:'play',controller_id:current.requester_id},false);",
+          "return state.cinemaVideoQueueId===current.id&&(youtube?Boolean(state.cinemaEmbedUrl):Boolean(video.src));",
+          '}',
+          'async function loadCinemaState(){',
+          'if(!state.supabase)return;',
+          "const {data,error}=await state.supabase.from('whitespace_cinema_state').select('*').eq('id',1).maybeSingle();",
+          "if(error){console.warn('cinema state',error);state.cinemaStateLoaded=true;await restoreCinemaPlaybackFromQueue();return;}",
+          'if(data?.media_path||data?.media_url){',
+          "await applyCinemaVideoState({queue_item_id:data.queue_item_id,media_path:data.media_path,media_name:data.media_name,media_mime:data.media_mime,url:data.media_url,time:Number(data.playhead_seconds)||0,action:data.is_playing?'play':'pause',controller_id:data.updated_by},false);",
+          "const current=(state.cinemaQueue||[]).find(item=>item.queue_status==='playing');if(current&&current.id!==state.cinemaVideoQueueId)await restoreCinemaPlaybackFromQueue();",
+          "}else{const restored=await restoreCinemaPlaybackFromQueue();if(!restored)await applyCinemaVideoState({clear:true},false);}",
+          'state.cinemaStateLoaded=true;',
+          '}'
+          ].join(' ');
+          html=html.slice(0,ls)+load+html.slice(le);
+          scoped('async function loadCinemaQueue(){','async function cancelCinemaQueueItem(','state.cinemaQueue=data||[];','state.cinemaQueue=data||[];if(state.cinemaStateLoaded)await restoreCinemaPlaybackFromQueue();','queue reload');
+          scoped("table:'whitespace_cinema_state'","table:'whitespace_cinema_queue'","else applyCinemaVideoState({clear:true},false);","else if((state.cinemaQueue||[]).some(item=>item.queue_status==='playing'))restoreCinemaPlaybackFromQueue();else applyCinemaVideoState({clear:true},false);",'state deleted');
+          scoped('function renderCinemaQueue(){','async function loadCinemaQueue',"'上映中：'+String(current.media_name||'動画')","(state.cinemaVideoQueueId!==current.id?'映像を準備中：':state.cinemaPlaybackStatus==='error'?'再生エラー：':state.cinemaPlaybackStatus==='paused'?'一時停止中：':state.cinemaPlaybackStatus==='playing'?'上映中：':'映像を準備中：')+String(current.media_name||'動画')",'live label');
+          scoped('function renderCinemaQueue(){','async function loadCinemaQueue',"item.queue_status==='playing'?'▶ 上映中 · ':'予約待ち · '","item.queue_status!=='playing'?'予約待ち · ':state.cinemaVideoQueueId!==item.id?'映像準備中 · ':state.cinemaPlaybackStatus==='error'?'再生エラー · ':state.cinemaPlaybackStatus==='paused'?'一時停止中 · ':state.cinemaPlaybackStatus==='playing'?'▶ 上映中 · ':'映像準備中 · '",'queue label');
+          scoped('function bindUI(){','function authRedirectOptions()',"$('cinema-video').addEventListener('error',()=>toast('映画館の動画を読み込めませんでした。ファイル形式を確認してください。'));","$('cinema-video').addEventListener('playing',()=>{state.cinemaPlaybackStatus='playing';renderCinemaQueue();});$('cinema-video').addEventListener('waiting',()=>{if(state.cinemaDesiredPlaying){state.cinemaPlaybackStatus='loading';renderCinemaQueue();}});$('cinema-video').addEventListener('error',()=>{state.cinemaPlaybackStatus='error';renderCinemaQueue();toast('映画館の動画を読み込めませんでした。ファイル形式・保存先・アクセス権を確認してください。');});",'video events');
+          const re=/<script\b[^>]*>([\s\S]*?)<\/script>/gi;let m,n=0;while((m=re.exec(html))){if(m[1].trim()){new vm.Script(m[1]);n++;}}if(!n)throw new Error('NO_INLINE_SCRIPT_VALIDATED');
+          const packed=zlib.gzipSync(Buffer.from(html,'utf8'),{level:9,mtime:0}).toString('base64');if(packed.length>120000)throw new Error('PACKED_TOO_LARGE '+packed.length);
+          const parts=Array.from({length:12},(_,i)=>packed.slice(i*10000,(i+1)*10000));if(parts.some(p=>!p)||zlib.gunzipSync(Buffer.from(parts.join(''),'base64')).toString('utf8')!==html)throw new Error('PACKED_ROUNDTRIP_FAILED');
+          parts.forEach((p,i)=>fs.writeFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64',p+'\n'));
+          let index=fs.readFileSync('public/index.html','utf8');if(!index.includes('20261227-cinema-accessible-v105'))throw new Error('CACHE_TOKEN_MISSING');fs.writeFileSync('public/index.html',index.replaceAll('20261227-cinema-accessible-v105','20261227-cinema-live-projection-v106'));
+          console.log('INLINE_SCRIPTS_PARSED='+n);console.log('QUEUE_FALLBACK=ADDED SCREEN_REATTACH=ADDED PLAYBACK_EVENTS=ADDED');console.log('PACKED_BASE64_CHARS='+packed.length+' CHUNKS=12 ROUNDTRIP=PASS');
+          NODE
+      - name: Commit payload and remove temporary workflow
+        if: success()
+        run: |
+          git rm .github/workflows/cinema-live-projection-v106g.yml
+          git add public/index.html public/classroom_payload.part-*.b64
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Recover cinema live projection v106"
+          git push
+      - name: Remove temporary workflow after failure
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/cinema-live-projection-v106g.yml || true
+          git commit -m "Remove failed cinema projection workflow" || true
+          git push || true
