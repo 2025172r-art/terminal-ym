@@ -1,0 +1,52 @@
+name: Cinema playback pipeline audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cinema-playback-audit.yml"
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inspect compressed classroom playback pipeline
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const parts=Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim());
+          const html=zlib.gunzipSync(Buffer.from(parts.join(''),'base64')).toString('utf8');
+          const tokens=[
+            'cinemaScreen','cinemaVideo','screenVideo','youtube.com/embed','youtube-nocookie',
+            '上映中','現在の上映','currentShow','currentMovie','playback','embedUrl',
+            'cinema-media','videoUrl','video_url','iframe','<video','TextureLoader',
+            'VideoTexture','cinemaVideoTexture','cinema-screen','screenMaterial'
+          ];
+          console.log('SOURCE_CHARS='+html.length);
+          for(const token of tokens){
+            let from=0,count=0;
+            while(count<3){
+              const at=html.toLowerCase().indexOf(token.toLowerCase(),from);
+              if(at<0)break;
+              const start=Math.max(0,at-440),end=Math.min(html.length,at+900);
+              console.log('\n===== TOKEN '+token+' MATCH '+(count+1)+' OFFSET '+at+' =====\n'+html.slice(start,end).replace(/\n/g,' '));
+              from=at+token.length;count++;
+            }
+            if(count===0)console.log('\n===== TOKEN '+token+' NO MATCH =====');
+          }
+          const scriptRe=/<script\b[^>]*>([\s\S]*?)<\/script>/gi;let m,n=0;
+          while((m=scriptRe.exec(html))){if(m[1].trim()){new Function(m[1]);n++;}}
+          console.log('\nINLINE_SCRIPT_PARSE_COUNT='+n);
+          NODE
+      - name: Remove audit workflow
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/cinema-playback-audit.yml || true
+          git commit -m "Remove temporary cinema playback audit workflow" || true
+          git push || true
