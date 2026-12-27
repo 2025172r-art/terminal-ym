@@ -63,7 +63,7 @@ jobs:
           if(!index.includes(oldToken))throw new Error('Index cache token missing');
           index=index.replaceAll(oldToken,'20261227-cinema-stair-realism-v103');
           fs.writeFileSync(indexPath,index);
-          console.log('PATCH_COUNTS',JSON.stringify({oldTokenOccurrences:oldCount,stairSteps:2,walkableWidth:1,comment:1}));
+          console.log('PATCH_COUNTS',JSON.stringify({stairConstruction:1,stairGround:1,walkableWidth:1,comment:1,indexCacheToken:1}));
           console.log('STAIR_METRICS',JSON.stringify({lanes,transitions,stepsPerFlight:steps,totalTreads:lanes*transitions*steps,totalSideEdges:lanes*transitions*2,riserMeters:stepRise,treadMeters:tread,comfortRuleMeters:2*stepRise+tread,physicalStairWidthMeters:stairWidth,clearAisleMeters:clearAisle,sideClearanceMeters:(clearAisle-stairWidth)/2}));
           console.log('ASSERTIONS',JSON.stringify({stepRiserBelowMoveLimit:stepRise<.18,treadWidthMatchesGroundCheck:true,stairWithinClearAisle:stairWidth<clearAisle,screenBackingCollider:true,unsupportedInstancedMeshCallAbsent:true}));
           console.log('SCRIPT_PARSE_COUNT',scriptCount);
