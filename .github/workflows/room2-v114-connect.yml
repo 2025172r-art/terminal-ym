@@ -22,7 +22,7 @@ jobs:
           const match=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
           if(!match) throw new Error('INLINE_BASE64_NOT_FOUND');
           let source=zlib.gunzipSync(Buffer.from(match[1],'base64')).toString('utf8');
-          const portalPattern=/addRoom02Portal\\(19,-3\\.5,'ROOM 02'\\);\\s*addRoom02Portal\\(10000,10032,'TERMINAL'\\);/;
+          const portalPattern=/addRoom02Portal\(19,-3\.5,'ROOM 02'\);\s*addRoom02Portal\(10000,10032,'TERMINAL'\);/;
           const portalMatch=source.match(portalPattern);
           if(!portalMatch) throw new Error('ROOM02_PORTAL_CALLS_NOT_FOUND');
           const transport=`
