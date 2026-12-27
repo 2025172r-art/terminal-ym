@@ -46,6 +46,10 @@
     "#classroom-google-search .cgs-video{display:block;overflow:hidden;border:1px solid #dbe5df;border-radius:12px;background:#fff;color:#1c3032;text-decoration:none}",
     "#classroom-google-search .cgs-video img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e8eeea}",
     "#classroom-google-search .cgs-video{display:block;width:100%;padding:0;text-align:left;border:1px solid #dbe5df;border-radius:12px;background:#fff;color:#1c3032;overflow:hidden;cursor:pointer;font:inherit}",
+    "#classroom-google-search .cgs-video-wrap{display:flex;flex-direction:column;gap:6px;min-width:0}",
+    "#classroom-google-search .cgs-copy-embed{min-height:34px;padding:7px 10px;border:1px solid #a9c4b7;border-radius:9px;background:#e9f3ec;color:#204d43;font:700 12px system-ui,sans-serif;cursor:pointer}",
+    "#classroom-google-search .cgs-copy-embed:disabled{opacity:.55;cursor:default}",
+    "#classroom-google-search .cgs-player-copy{flex:0 0 auto;min-height:36px;padding:6px 10px}",
     "#classroom-google-search .cgs-player{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;background:#071015;color:#fff}",
     "#classroom-google-search .cgs-player.open{display:flex}",
     "#classroom-google-search .cgs-player-head{height:54px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#15353d;border-bottom:1px solid #42636b}",
@@ -76,7 +80,7 @@
   panel.innerHTML =
     '<header class="cgs-header"><div class="cgs-title">CLASSROOM　／　GOOGLE SEARCH</div><button class="cgs-close" id="cgs-close" type="button" aria-label="閉じる">×</button></header>' +
     '<div class="cgs-content"><div class="cgs-frame"><div class="cgs-setup" id="cgs-setup" hidden></div><div id="cgs-search-root"></div></div></div>' +
-    '<div class="cgs-player" id="cgs-player" aria-label="動画プレイヤー"><div class="cgs-player-head"><div class="cgs-player-title" id="cgs-player-title">動画を再生中</div><button class="cgs-player-close" id="cgs-player-close" type="button" aria-label="閉じてメニューに戻る">×</button></div><iframe class="cgs-player-frame" id="cgs-player-frame" title="CLASSROOM内YouTubeプレイヤー" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" ></iframe><p class="cgs-player-note">動画はCLASSROOM内で再生します。動画投稿者が埋め込みを禁止している場合や、YouTube側の年齢・地域制限がある場合は再生できないことがあります。</p></div>' +
+    '<div class="cgs-player" id="cgs-player" aria-label="動画プレイヤー"><div class="cgs-player-head"><div class="cgs-player-title" id="cgs-player-title">動画を再生中</div><button class="cgs-copy-embed cgs-player-copy" id="cgs-player-copy" type="button" disabled>埋め込みURLをコピー</button><button class="cgs-player-close" id="cgs-player-close" type="button" aria-label="閉じてメニューに戻る">×</button></div><iframe class="cgs-player-frame" id="cgs-player-frame" title="CLASSROOM内YouTubeプレイヤー" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" ></iframe><p class="cgs-player-note">動画はCLASSROOM内で再生します。動画投稿者が埋め込みを禁止している場合や、YouTube側の年齢・地域制限がある場合は再生できないことがあります。</p></div>' +
     '<div class="cgs-web-viewer" id="cgs-web-viewer" aria-label="CLASSROOM内ウェブページ"><div class="cgs-web-viewer-head"><div class="cgs-web-viewer-nav"><button class="cgs-nav-button" id="cgs-page-back" type="button" aria-label="前のページへ戻る" title="戻る">←<span class="cgs-nav-label">戻る</span></button><button class="cgs-nav-button" id="cgs-page-forward" type="button" aria-label="次のページへ進む" title="進む">→<span class="cgs-nav-label">進む</span></button><button class="cgs-nav-button" id="cgs-page-reload" type="button" aria-label="ページを再読み込み" title="再読み込み">↻<span class="cgs-nav-label">再読み込み</span></button></div><div class="cgs-web-viewer-title" id="cgs-web-viewer-title">検索結果</div><button class="cgs-web-viewer-close" id="cgs-web-viewer-close" type="button" aria-label="閉じてメニューに戻る">×</button></div><iframe class="cgs-web-viewer-frame" id="cgs-web-viewer-frame" title="CLASSROOM内ウェブページ" sandbox="allow-scripts allow-forms allow-presentation" referrerpolicy="strict-origin-when-cross-origin"></iframe><p class="cgs-web-viewer-note">ページはCLASSROOM内に表示します。サイト側の埋め込み制限により表示できないページもあります。戻る・進むはCLASSROOM内で開いた検索結果ページの履歴を移動します。</p></div>';
   document.body.appendChild(panel);
 
@@ -86,6 +90,8 @@
   const playerFrame = panel.querySelector("#cgs-player-frame");
   const playerTitle = panel.querySelector("#cgs-player-title");
   const playerClose = panel.querySelector("#cgs-player-close");
+  const playerCopy = panel.querySelector("#cgs-player-copy");
+  let currentYoutubeVideoId = null;
   const webViewer = panel.querySelector("#cgs-web-viewer");
   const webFrame = panel.querySelector("#cgs-web-viewer-frame");
   const webViewerTitle = panel.querySelector("#cgs-web-viewer-title");
@@ -100,6 +106,9 @@
   function stopYoutubePlayer() {
     playerFrame.src = "about:blank";
     player.classList.remove("open");
+    currentYoutubeVideoId = null;
+    playerCopy.disabled = true;
+    playerCopy.textContent = "埋め込みURLをコピー";
   }
   function stopWebViewer() {
     webFrame.src = "about:blank";
@@ -582,10 +591,58 @@
     return "";
   }
 
+  function youtubeEmbedUrl(videoId) {
+    const id = String(videoId || "");
+    return /^[A-Za-z0-9_-]{11}$/.test(id)
+      ? "https://www.youtube.com/embed/" + encodeURIComponent(id)
+      : "";
+  }
+
+  async function copyYoutubeEmbedUrl(videoId, button) {
+    const url = youtubeEmbedUrl(videoId);
+    if (!url) return false;
+    let copied = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied) {
+      const field = document.createElement("textarea");
+      field.value = url;
+      field.setAttribute("readonly", "");
+      field.setAttribute("aria-hidden", "true");
+      field.style.position = "fixed";
+      field.style.left = "-10000px";
+      field.style.top = "0";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      try { copied = document.execCommand("copy") === true; } catch (_) {}
+      field.remove();
+    }
+    if (button) {
+      button.textContent = copied ? "コピーしました" : "コピーできません";
+      button.disabled = copied;
+      window.setTimeout(() => {
+        if (!button.isConnected) return;
+        button.textContent = button === playerCopy ? "埋め込みURLをコピー" : "埋め込みURLをコピー";
+        button.disabled = false;
+      }, 1800);
+    }
+    return copied;
+  }
+
   function openYoutubePlayer(videoId, title) {
     const id = String(videoId || "");
     if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
     stopWebViewer();
+    currentYoutubeVideoId = id;
+    playerCopy.disabled = false;
+    playerCopy.textContent = "埋め込みURLをコピー";
     playerTitle.textContent = String(title || "YouTube動画");
     const origin = encodeURIComponent(window.location.origin);
     playerFrame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) +
@@ -637,6 +694,10 @@
       }
       payload.videos.forEach(video => {
         if (!video || !video.videoId) return;
+        const videoId = String(video.videoId || "");
+        if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return;
+        const wrap = document.createElement("div");
+        wrap.className = "cgs-video-wrap";
         const card = document.createElement("button");
         card.type = "button";
         card.className = "cgs-video";
@@ -648,8 +709,21 @@
         const title = document.createElement("span");
         title.textContent = String(video.title || "YouTube動画");
         card.append(img, title);
-        card.addEventListener("click", () => openYoutubePlayer(video.videoId, video.title));
-        results.appendChild(card);
+        card.addEventListener("click", () => openYoutubePlayer(videoId, video.title));
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "cgs-copy-embed";
+        copyButton.textContent = "埋め込みURLをコピー";
+        copyButton.addEventListener("click", async event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const copied = await copyYoutubeEmbedUrl(videoId, copyButton);
+          note.textContent = copied
+            ? "埋め込みURLをコピーしました。映画館の「埋め込みURL」欄に貼り付けてください。"
+            : "コピーできませんでした。もう一度押すか、動画プレビューのコピー操作を試してください。";
+        });
+        wrap.append(card, copyButton);
+        results.appendChild(wrap);
       });
     };
     script.onerror = () => {
@@ -697,6 +771,11 @@
     openYoutubePlayer(videoId, link.textContent || "YouTube動画");
   }, true);
 
+  playerCopy.addEventListener("click", async () => {
+    if (!currentYoutubeVideoId) return;
+    const copied = await copyYoutubeEmbedUrl(currentYoutubeVideoId, playerCopy);
+    if (copied) player.querySelector(".cgs-player-note").textContent = "埋め込みURLをコピーしました。映画館の「埋め込みURL」欄に貼り付けてください。";
+  });
   closeButton.addEventListener("click", () => closeSearch(true));
   playerClose.addEventListener("click", () => closeSearch(true));
   webViewerClose.addEventListener("click", () => closeSearch(true));
