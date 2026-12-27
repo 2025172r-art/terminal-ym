@@ -1,0 +1,164 @@
+name: Cinema accessible viewing and PC URL handoff v105
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/cinema-accessible-viewing-v105.yml]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add step-free viewing bays and direct URL handoff
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          const names=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          const chunks=names.map(p=>fs.readFileSync(p,'utf8').trim());
+          if(chunks.every(x=>!x))throw new Error('Compressed game payload missing');
+          let html=zlib.gunzipSync(Buffer.from(chunks.join(''),'base64')).toString('utf8');
+          function replaceOnce(source,oldText,newText,label){
+            const count=source.split(oldText).length-1;
+            if(count!==1)throw new Error(label+' expected exactly once, found '+count);
+            return source.replace(oldText,newText);
+          }
+          const bayCode = String.raw`
+          // Two step-free wheelchair viewing positions beside the first row.
+          // The outer-side route remains on the level entrance floor and stays clear of the stairs.
+          const accessibleBayFillMat=new THREE.MeshStandardMaterial({color:0x174c59,roughness:.94,metalness:0});
+          const accessibleBayLineMat=new THREE.MeshStandardMaterial({color:0xb9edf0,roughness:.55,metalness:0,emissive:0x244e55,emissiveIntensity:.12});
+          const accessibleRouteMat=new THREE.MeshStandardMaterial({color:0x6eafb5,roughness:.72,metalness:0,emissive:0x16363a,emissiveIntensity:.08});
+          const accessibleIconCanvas=document.createElement('canvas');accessibleIconCanvas.width=256;accessibleIconCanvas.height=256;
+          const accessibleIconCtx=accessibleIconCanvas.getContext('2d');
+          accessibleIconCtx.strokeStyle='#efffff';accessibleIconCtx.fillStyle='#efffff';accessibleIconCtx.lineWidth=17;
+          accessibleIconCtx.lineCap='round';accessibleIconCtx.lineJoin='round';
+          accessibleIconCtx.beginPath();accessibleIconCtx.arc(137,164,48,0,Math.PI*2);accessibleIconCtx.stroke();
+          accessibleIconCtx.beginPath();accessibleIconCtx.arc(100,47,15,0,Math.PI*2);accessibleIconCtx.fill();
+          accessibleIconCtx.beginPath();accessibleIconCtx.moveTo(107,72);accessibleIconCtx.lineTo(137,101);accessibleIconCtx.lineTo(137,132);accessibleIconCtx.lineTo(174,132);accessibleIconCtx.lineTo(193,165);accessibleIconCtx.stroke();
+          accessibleIconCtx.beginPath();accessibleIconCtx.moveTo(137,101);accessibleIconCtx.lineTo(99,145);accessibleIconCtx.lineTo(150,145);accessibleIconCtx.stroke();
+          const accessibleIconTexture=new THREE.CanvasTexture(accessibleIconCanvas);accessibleIconTexture.colorSpace=THREE.SRGBColorSpace;
+          for(const side of [-1,1]){
+            const bayX=side*15.72,bayZ=32.3;
+            const bay=addBox(cinemaRoomRoot,.98,.018,1.58,bayX,.012,bayZ,accessibleBayFillMat,false,false);
+            bay.userData.nonCollidingDecoration=true;bay.userData.accessibleViewingBay=true;
+            const bayLines=[
+              [.035,.014,1.58,bayX-.49,.032,bayZ],
+              [.035,.014,1.58,bayX+.49,.032,bayZ],
+              [.98,.014,.035,bayX,.032,bayZ-.79],
+              [.98,.014,.035,bayX,.032,bayZ+.79]
+            ];
+            for(const [w,h,d,x,y,z] of bayLines){const line=addBox(cinemaRoomRoot,w,h,d,x,y,z,accessibleBayLineMat,false,false);line.userData.nonCollidingDecoration=true;}
+            const icon=new THREE.Mesh(new THREE.PlaneGeometry(.56,.56),new THREE.MeshBasicMaterial({map:accessibleIconTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+            icon.rotation.x=-Math.PI/2;icon.position.set(bayX,.043,bayZ);icon.renderOrder=4;icon.userData.nonCollidingDecoration=true;cinemaRoomRoot.add(icon);
+            // A 1.42 m clear painted guide strip reaches the bay from the front-side passage.
+            for(const routeX of [side*16.34,side*17.76]){
+              const guide=addBox(cinemaRoomRoot,.035,.014,8.55,routeX,.024,27.22,accessibleRouteMat,false,false);
+              guide.userData.nonCollidingDecoration=true;guide.userData.accessibleRouteMarking=true;
+            }
+            for(const arrowZ of [23.8,27.2,30.5]){
+              const stem=addBox(cinemaRoomRoot,.045,.014,.36,side*17.05,.027,arrowZ,accessibleRouteMat,false,false);
+              stem.userData.nonCollidingDecoration=true;
+              for(const turn of [-1,1]){
+                const wing=addBox(cinemaRoomRoot,.045,.014,.23,side*17.05,.027,arrowZ+.16,accessibleRouteMat,false,false);
+                wing.rotation.y=turn*.65;wing.userData.nonCollidingDecoration=true;
+              }
+            }
+            // Side-wall wayfinding is aimed into the auditorium.
+            addTextSign(cinemaRoomRoot,'車椅子観覧スペース  /  STEP-FREE',side*20.16,2.55,bayZ,side===-1?Math.PI/2:-Math.PI/2,2.7,.42,'#143a43','#f1ffff');
+          }
+`;
+          const marker='if(cinemaStairInstanceIndex!==cinemaStairInstanceCapacity';
+          if(html.split(marker).length-1!==1)throw new Error('Cinema stair-count validation insertion point not found');
+          html=html.replace(marker,bayCode+'\n'+marker);
+          const oldToken='20261227-cinema-copy-url-v104',newToken='20261227-cinema-accessible-v105';
+          const mediaPath='public/classroom-media.js';
+          let media=fs.readFileSync(mediaPath,'utf8');
+          media=replaceOnce(media,
+            '"#classroom-google-search .cgs-copy-embed:disabled{opacity:.55;cursor:default}",',
+            '"#classroom-google-search .cgs-copy-embed:disabled{opacity:.55;cursor:default}",\n    "#classroom-google-search .cgs-video-actions{display:flex;gap:6px;min-width:0}",\n    "#classroom-google-search .cgs-video-actions .cgs-copy-embed{flex:1;min-width:0;padding:7px 6px;font-size:11px}",',
+            'direct handoff button styling');
+          const cardAnchor='''        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "cgs-copy-embed";
+        copyButton.textContent = "埋め込みURLをコピー";''';
+          if(!media.includes(cardAnchor))throw new Error('Video-card copy button anchor missing');
+          const cardReplacement=cardAnchor+String.raw`
+        const useCinemaButton = document.createElement("button");
+        useCinemaButton.type = "button";
+        useCinemaButton.className = "cgs-copy-embed";
+        useCinemaButton.textContent = "映画館にセット";
+        useCinemaButton.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const cinemaInput = document.getElementById("cinema-embed-url");
+          if (!cinemaInput) {
+            note.textContent = "映画館のURL欄が見つかりません。先に映画館パネルを開いてください。";
+            return;
+          }
+          cinemaInput.value = youtubeEmbedUrl(videoId);
+          cinemaInput.dispatchEvent(new Event("input", { bubbles: true }));
+          cinemaInput.dispatchEvent(new Event("change", { bubbles: true }));
+          cinemaInput.focus({ preventScroll: true });
+          note.textContent = "URLを映画館の入力欄にセットしました。映画館パネルの「完了」を押すと予約できます。";
+        });
+`;
+          media=replaceOnce(media,cardAnchor,cardReplacement,'direct handoff action');
+          const appendAnchor='''        wrap.append(card, copyButton);
+        results.appendChild(wrap);''';
+          const appendReplacement='''        const actions = document.createElement("div");
+        actions.className = "cgs-video-actions";
+        actions.append(copyButton, useCinemaButton);
+        wrap.append(card, actions);
+        results.appendChild(wrap);''';
+          media=replaceOnce(media,appendAnchor,appendReplacement,'direct handoff action mounting');
+          new vm.Script(media);
+          let cursor=0,scriptCount=0;
+          while((cursor=html.indexOf('<script',cursor))>=0){
+            const openEnd=html.indexOf('>',cursor);
+            if(openEnd<0)throw new Error('Malformed script start');
+            const close=html.indexOf('</script>',openEnd);
+            if(close<0)throw new Error('Malformed script end');
+            const source=html.slice(openEnd+1,close);
+            if(source.trim())new vm.Script(source);
+            scriptCount++;cursor=close+9;
+          }
+          const checks={
+            wheelchairBays:(html.match(/accessibleViewingBay/g)||[]).length,
+            routeMarkings:(html.match(/accessibleRouteMarking/g)||[]).length,
+            decorativeNonColliding:html.includes('line.userData.nonCollidingDecoration=true'),
+            directPCButton:media.includes('映画館にセット'),
+            directURLFill:media.includes('cinemaInput.value = youtubeEmbedUrl(videoId)'),
+            copyAPI:media.includes('navigator.clipboard.writeText(url)'),
+            copyFallback:media.includes('document.execCommand("copy")'),
+            enqueueRpc:html.includes("whitespace_enqueue_cinema_video"),
+            invalidCoalesceAbsent:!html.includes("pg_catalog.coalesce")
+          };
+          if(checks.wheelchairBays!==2||checks.routeMarkings!==4||!checks.directPCButton||!checks.directURLFill||!checks.copyAPI||!checks.copyFallback)throw new Error('Accessible bay / URL handoff checks failed: '+JSON.stringify(checks));
+          const m=z.gzipSync(Buffer.from(html,'utf8'),{level:9,mtime:0}).toString('base64');
+          const out=Array.from({length:12},(_,i)=>m.slice(i*10000,(i+1)*10000));
+          if(out.join('')!==m)throw new Error('Payload chunk split failed');
+          if(z.gunzipSync(Buffer.from(out.join(''),'base64')).toString('utf8')!==html)throw new Error('Payload gzip roundtrip failed');
+          for(let i=0;i<12;i++)fs.writeFileSync(names[i],out[i]);
+          fs.writeFileSync(mediaPath,media);
+          const indexPath='public/index.html';let index=fs.readFileSync(indexPath,'utf8');
+          const tokenCount=index.split(oldToken).length-1;
+          if(tokenCount!==2)throw new Error('Expected two old index cache tokens, got '+tokenCount);
+          index=index.replaceAll(oldToken,newToken);fs.writeFileSync(indexPath,index);
+          console.log('ACCESSIBLE_BAYS',JSON.stringify({count:2,widthMeters:.98,depthMeters:1.58,routeClearWidthMeters:1.42,routeLengthMeters:8.55,flatTierHeightMeters:0}));
+          console.log('PC_HANDOFF',JSON.stringify({copy:true,directSet:true,usesInputEvent:true,requiresUserConfirmButton:true}));
+          console.log('CHECKS',JSON.stringify(checks));
+          console.log('SCRIPT_PARSE_COUNT',scriptCount,'MEDIA_SCRIPT_PARSE=PASS');
+          console.log('PAYLOAD_ROUNDTRIP',JSON.stringify({compressedChars:m.length,chunkLengths:out.map(x=>x.length),verified:true}));
+          NODE
+      - name: Remove temporary workflow and commit app
+        run: |
+          git rm .github/workflows/cinema-accessible-viewing-v105.yml
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add public/index.html public/classroom-media.js public/classroom_payload.part-*.b64
+          git commit -m "Add step-free cinema viewing bays and PC video handoff v105"
+          git push
