@@ -22,9 +22,9 @@ jobs:
           const match=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
           if(!match) throw new Error('INLINE_BASE64_NOT_FOUND');
           let source=zlib.gunzipSync(Buffer.from(match[1],'base64')).toString('utf8');
-          const anchor="addRoom02Portal(19,-3.5,'ROOM 02'); addRoom02Portal(10000,10032,'TERMINAL');";
-          const count=source.split(anchor).length-1;
-          if(count!==1) throw new Error('ROOM02_PORTAL_ANCHOR_COUNT='+count);
+          const portalPattern=/addRoom02Portal\\(19,-3\\.5,'ROOM 02'\\);\\s*addRoom02Portal\\(10000,10032,'TERMINAL'\\);/;
+          const portalMatch=source.match(portalPattern);
+          if(!portalMatch) throw new Error('ROOM02_PORTAL_CALLS_NOT_FOUND');
           const transport=`
           addTextSign(world,'WALK THROUGH  //  ENTER ROOM 02',19,5.32,-3.5,0,3.0,.42,'#effcff','#155e75');
           addTextSign(world,'WALK THROUGH  //  RETURN',10000,5.32,10032,0,3.0,.42,'#effcff','#155e75');
@@ -67,7 +67,7 @@ jobs:
           }
           requestAnimationFrame(processRoom02Portals);
           `;
-          source=source.replace(anchor,anchor+transport);
+          source=source.replace(portalPattern,portalMatch[0]+transport);
           new vm.Script(source,{filename:'classroom-app.js'});
           const payload=zlib.gzipSync(Buffer.from(source,'utf8'),{level:9,mtime:0}).toString('base64');
           const roundtrip=zlib.gunzipSync(Buffer.from(payload,'base64')).toString('utf8');
