@@ -1,0 +1,43 @@
+name: Inspect Game Center coordinates and collisions
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-gamecenter.yml']
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inspect coordinates and room logic
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m)throw new Error('INLINE_PAYLOAD_NOT_FOUND');
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const keys=[
+            'function addRoomShell',
+            'function buildWorldColliders',
+            'function collidesAt',
+            'function canMoveTo',
+            'function updateRoomState',
+            'function buildDoor',
+            "buildDoor(world,-18.0,-16,1,true)",
+            "for(let i=2;i<=10;i++)buildDoor",
+            "addRoomShell(world,10000,10000,90,70,9,false,false)",
+            "const room2Gold",
+            "const room2DeskMat",
+            "buildDoor(world,10000,10032,'ROOM2_RETURN',true)",
+            "const doorHits="
+          ];
+          for(const k of keys){
+            const p=s.indexOf(k);
+            console.log('\n### '+k+' POS='+p+' ###');
+            if(p>=0)console.log(s.slice(Math.max(0,p-550),Math.min(s.length,p+4200)).replace(/\n/g,' '));
+          }
+          NODE
