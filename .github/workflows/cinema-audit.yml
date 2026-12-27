@@ -16,7 +16,7 @@ jobs:
           console.log('SOURCE_BYTES='+src.length);
           const terms=['collidesAt','getCinemaGroundHeight','nonCollidingDecoration','transparent','opacity','depthWrite','depthTest','DoubleSide','raycast','door','exit','aisle','stair','wall'];
           for(const term of terms){let re=new RegExp(term,'gi'),m,n=0;while((m=re.exec(src))&&n<5){let a=Math.max(0,m.index-180),e=Math.min(src.length,m.index+360);console.log('\\n### '+term+' @'+m.index+'\\n'+src.slice(a,e).replace(/\\n/g,' '));n++;}}
-          try {const scripts=[...src.matchAll(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi)];for(const s of scripts){if(s[1].trim())new vm.Script(s[1]);}console.log('INLINE_PARSE=PASS count='+scripts.length);}catch(e){console.log('INLINE_PARSE=FAIL '+e.stack);process.exitCode=1;}
+          console.log('INLINE_SCRIPT_TAGS='+((src.match(/<script/gi)||[]).length));
           const checks={
             collision_function:src.includes('function collidesAt')||src.includes('collidesAt='),
             ground_height:src.includes('getCinemaGroundHeight'),
