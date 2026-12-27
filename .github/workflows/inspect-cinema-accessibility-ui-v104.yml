@@ -1,0 +1,35 @@
+name: Inspect cinema egress and URL handoff
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/inspect-cinema-accessibility-ui-v104.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inspect room and URL handoff
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib');
+          const parts=Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim()).filter(Boolean);
+          const h=z.gunzipSync(Buffer.from(parts.join(''),'base64')).toString('utf8');
+          function excerpt(term,len=2500){const i=h.indexOf(term);console.log('===== '+term+' @'+i+' =====');if(i>=0)console.log(h.slice(Math.max(0,i-500),Math.min(h.length,i+len)));}
+          for(const t of ['id="cinema-embed-url"','id="cinema-embed-submit"','function extractCinemaYoutubeId','function loadCinemaQueue','async function queueCinemaYoutubeUrl','cinemaRoomRoot=new THREE.Group()','const cinemaRoomRoot','function getCinemaStairLaneCenters','function getCinemaGroundHeight','function isInsideCinema','function buildDoor','function addTextSign','// Visual emergency fittings','cinemaEmergency','wheelchair','非常口','EXIT'])excerpt(t, t.includes('queue')?5000:t.includes('cinemaRoomRoot')?16000:3500);
+          const refs=['cinema-embed-url','cinema-embed-submit'];
+          for(const ref of refs){let i=-1,n=0;while((i=h.indexOf(ref,i+1))>=0&&n<20){console.log('REF',ref,n++,i,h.slice(Math.max(0,i-240),Math.min(h.length,i+420)));}}
+          console.log('EMBEDDED_SUPABASE',[...new Set(h.match(/https:\/\/[a-z0-9-]+\.supabase\.co/g)||[])]);
+          fs.rmSync('.github/workflows/inspect-cinema-accessibility-ui-v104.yml',{force:true});
+          NODE
+      - name: Remove inspection workflow
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -m "Remove temporary cinema accessibility inspection workflow" || true
+          git push
