@@ -1,0 +1,36 @@
+name: Deep cinema collision and transparency audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cinema-deep-audit.yml']
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - name: Inspect movement, collision and materials
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          let b='';for(let i=1;i<=12;i++)b+=fs.readFileSync('public/classroom_payload.part-'+String(i).padStart(2,'0')+'.b64','utf8').trim();
+          const s=zlib.gunzipSync(Buffer.from(b,'base64')).toString('utf8');
+          const pats=[
+            /function buildWorldColliders\([\s\S]{0,6000}?\n\}/g,
+            /function collidesAt\([\s\S]{0,5000}?\n\}/g,
+            /function getCinemaGroundHeight\([\s\S]{0,5000}?\n\}/g,
+            /function canMoveTo\([\s\S]{0,3000}?\n\}/g,
+            /function movePlayer\([\s\S]{0,5000}?\n\}/g,
+            /function addBox\([\s\S]{0,1800}?\n\}/g
+          ];
+          for(const p of pats){const m=s.match(p)||[];for(const x of m.slice(0,3))console.log('\\n===== '+x.slice(0,6500)+' =====');}
+          for(const term of ['state.colliders=[]','forceCollider','solidCollider','nonCollidingDecoration','cinemaScreenBacking','cinemaBox(rail','new THREE.MeshBasicMaterial({color:0xffffff','transparent:true','depthWrite:false']){
+            let i=s.indexOf(term);if(i>=0)console.log('\\n### '+term+'\\n'+s.slice(Math.max(0,i-450),Math.min(s.length,i+1600)));
+          }
+          const bad=[];
+          if(s.includes('.computeBoundingSphere()'))bad.push('unsupported computeBoundingSphere');
+          if(!s.includes('cinemaScreenBacking.userData.solidCollider=true'))bad.push('screen collider absent');
+          if(!s.includes('forceCollider=true'))bad.push('handrail collider absent');
+          console.log('SOURCE_BYTES='+s.length+' AUDIT_FLAGS='+JSON.stringify(bad));
+          NODE
