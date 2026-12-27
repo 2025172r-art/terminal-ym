@@ -1,0 +1,32 @@
+name: Inspect cinema accessible seat helpers
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/inspect-cinema-accessible-seat-helpers.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract seat helper functions
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),z=require('zlib');
+          const p=Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim()).filter(Boolean);
+          const h=z.gunzipSync(Buffer.from(p.join(''),'base64')).toString('utf8');
+          for(const n of ['function registerSeat','function addSoftFurnitureCushion','function addFurnitureLeg','function cinemaBox','function addBox','function buildCinema','const cinemaBanks=','const cinemaStairLaneXs=']){
+            const i=h.indexOf(n);console.log('\n===== '+n+' @'+i+' =====');if(i>=0)console.log(h.slice(i,i+4500));
+          }
+          NODE
+      - name: Cleanup
+        run: |
+          git rm .github/workflows/inspect-cinema-accessible-seat-helpers.yml
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "Remove temporary accessible seating inspection workflow"
+          git push
