@@ -1,0 +1,33 @@
+name: Diagnose cinema stair assertion and safety lighting
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cinema-stair-diagnose.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inspect generated stair count and cinema lighting
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=zlib.gunzipSync(Buffer.from(Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim()).join(''),'base64')).toString('utf8');
+          for(const term of ['Cinema stair count mismatch','cinemaStair','fluores','emergency','aisleLight','cinemaLights']){
+            let i=-1,n=0;while((i=html.indexOf(term,i+1))>=0&&n++<8)console.log('\nTERM='+term+' AT='+i+'\n'+html.slice(Math.max(0,i-650),Math.min(html.length,i+950)).replace(/\n/g,' '));
+          }
+          NODE
+      - name: Remove temporary workflow
+        if: always()
+        run: |
+          git rm .github/workflows/cinema-stair-diagnose.yml || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Remove cinema diagnostic workflow" || true
+          git push || true
