@@ -1,0 +1,54 @@
+name: Diagnose addCylinder runtime error
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inspect bundled application
+        run: |
+          node <<'NODE'
+          const fs=require('fs'), zlib=require('zlib');
+          const dir='public';
+          const names=Array.from({length:12},(_,i)=>'classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+          const b64=names.map(n=>fs.readFileSync(dir+'/'+n,'utf8').trim()).join('');
+          const html=zlib.gunzipSync(Buffer.from(b64,'base64')).toString('utf8');
+          const hits=[];
+          let p=-1;
+          while((p=html.indexOf('addCylinder',p+1))>=0){
+            hits.push({at:p,context:html.slice(Math.max(0,p-260),Math.min(html.length,p+420)).replace(/\n/g,' ')});
+          }
+          const defs=[];
+          const re=/(?:function\s+addCylinder\s*\(|(?:const|let|var)\s+addCylinder\s*=|addCylinder\s*:\s*function)/g;
+          let m; while((m=re.exec(html))) defs.push({at:m.index,context:html.slice(Math.max(0,m.index-150),m.index+300).replace(/\n/g,' ')});
+          console.log('HTML_LENGTH='+html.length);
+          console.log('ADD_CYLINDER_OCCURRENCES='+hits.length);
+          console.log('ADD_CYLINDER_DEFINITIONS='+defs.length);
+          hits.forEach((h,i)=>console.log('HIT_'+i+'='+h.context));
+          defs.forEach((h,i)=>console.log('DEF_'+i+'='+h.context));
+          for (const name of ['addBox','addSphere','addTorus','addCylinder']) {
+            const re2=new RegExp('(?:function\\s+'+name+'\\s*\\(|(?:const|let|var)\\s+'+name+'\\s*=)','g');
+            let n=0; while(re2.exec(html)) n++;
+            console.log('HELPER_'+name+'='+n);
+          }
+          NODE
+      - name: Remove diagnostic workflow
+        if: always()
+        run: rm -f .github/workflows/classroom-v112a.yml
+      - name: Commit workflow cleanup
+        if: always()
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Remove temporary v112a diagnostic workflow"
+            git push
+          fi
