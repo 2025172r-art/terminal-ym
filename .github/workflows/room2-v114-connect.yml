@@ -68,7 +68,13 @@ jobs:
           requestAnimationFrame(processRoom02Portals);
           `;
           source=source.replace(portalPattern,portalMatch[0]+transport);
-          new vm.Script(source,{filename:'classroom-app.js'});
+          function verifyAppScript(appHtml,label){
+            const blocks=[...appHtml.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+            const app=blocks.map(item=>item[1]).find(code=>code.includes('processRoom02Portals'));
+            if(!app) throw new Error('PATCH_SCRIPT_BLOCK_NOT_FOUND');
+            new vm.Script(app,{filename:label});
+          }
+          verifyAppScript(source,'classroom-app.js');
           const payload=zlib.gzipSync(Buffer.from(source,'utf8'),{level:9,mtime:0}).toString('base64');
           const roundtrip=zlib.gunzipSync(Buffer.from(payload,'base64')).toString('utf8');
           if(roundtrip!==source) throw new Error('GZIP_ROUNDTRIP_FAILED');
@@ -77,7 +83,7 @@ jobs:
           fs.writeFileSync(file,updated);
           const verify=updated.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
           const decoded=zlib.gunzipSync(Buffer.from(verify[1],'base64')).toString('utf8');
-          new vm.Script(decoded,{filename:'classroom-app-verified.js'});
+          verifyAppScript(decoded,'classroom-app-verified.js');
           for(const required of ['processRoom02Portals','nearEntry','nearReturn','p.set(10000,1.68,9972)','p.set(15.2,1.68,-3.5)']){
             if(!decoded.includes(required)) throw new Error('MISSING_PATCH_MARKER '+required);
           }
