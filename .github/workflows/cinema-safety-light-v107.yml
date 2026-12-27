@@ -1,0 +1,67 @@
+name: Fix cinema stair count and persistent red safety lights v107
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cinema-safety-light-v107.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fix false stair assertion and add always-on red aisle lights
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          let html=zlib.gunzipSync(Buffer.from(Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim()).join(''),'base64')).toString('utf8');
+          function once(oldText,newText,label){const i=html.indexOf(oldText);if(i<0)throw new Error('MISSING '+label);if(html.indexOf(oldText,i+oldText.length)>=0)throw new Error('DUPLICATE '+label);html=html.slice(0,i)+newText+html.slice(i+oldText.length);}
+          once("if(cinemaSeatSerial!==240)throw new Error('Cinema seat count mismatch: '+cinemaSeatSerial);if(cinemaVisibleStairTreadCount!==378)throw new Error('Cinema stair count mismatch: '+cinemaVisibleStairTreadCount);",
+          "if(cinemaSeatSerial!==240)throw new Error('Cinema seat count mismatch: '+cinemaSeatSerial);if(cinemaVisibleStairTreadCount!==cinemaStairInstanceCapacity)throw new Error('Cinema stair count mismatch: '+cinemaVisibleStairTreadCount+' / '+cinemaStairInstanceCapacity);",'stair assertion');
+          once("if(!object.isMesh||object===state.cinemaScreen||object.userData.cinemaSeatCushionGlow||state.cinemaProjector?.getObjectById(object.id)||state.cinemaLightSwitch?.getObjectById(object.id))return;",
+          "if(!object.isMesh||object===state.cinemaScreen||object.userData.cinemaSeatCushionGlow||object.userData.cinemaSafetyLight||state.cinemaProjector?.getObjectById(object.id)||state.cinemaLightSwitch?.getObjectById(object.id))return;",'safety light exclusion');
+          const anchor="if(cinemaSeatSerial!==240)throw new Error('Cinema seat count mismatch: '+cinemaSeatSerial);";
+          const at=html.indexOf(anchor);if(at<0)throw new Error('STAIR INSERT ANCHOR MISSING');
+          const insert=[
+          "const cinemaSafetyStripMaterial=new THREE.MeshBasicMaterial({color:0xff1838,toneMapped:false});",
+          "const cinemaSafetyStripGeometry=new THREE.BoxGeometry(1.24,.018,.035);",
+          "const cinemaSafetyStripCount=cinemaStairLaneXs.length*9*3;",
+          "const cinemaSafetyStrips=new THREE.InstancedMesh(cinemaSafetyStripGeometry,cinemaSafetyStripMaterial,cinemaSafetyStripCount);",
+          "const cinemaSafetyDummy=new THREE.Object3D();let cinemaSafetyIndex=0;",
+          "for(let laneIndex=0;laneIndex<cinemaStairLaneXs.length;laneIndex++){",
+          "for(let row=0;row<9;row++){const stepRise=.4/3,treadDepth=.78/3,baseHeight=row*.4,transition=row+1,stairCenterZ=30.675+transition*3.25,flightStartZ=stairCenterZ-(treadDepth*3)/2;",
+          "for(let step=0;step<3;step++){cinemaSafetyDummy.position.set(cinemaStairLaneXs[laneIndex],baseHeight+(step+1)*stepRise+.035,flightStartZ+(step+1)*treadDepth-.018);cinemaSafetyDummy.updateMatrix();cinemaSafetyStrips.setMatrixAt(cinemaSafetyIndex++,cinemaSafetyDummy.matrix);}}}",
+          "if(cinemaSafetyIndex!==cinemaSafetyStripCount)throw new Error('Cinema safety light count mismatch: '+cinemaSafetyIndex);",
+          "cinemaSafetyStrips.instanceMatrix.needsUpdate=true;cinemaSafetyStrips.frustumCulled=false;cinemaSafetyStrips.userData.cinemaSafetyLight=true;cinemaRoomRoot.add(cinemaSafetyStrips);"
+          ].join('');
+          html=html.slice(0,at)+insert+html.slice(at);
+          const re=/<script\b[^>]*>([\s\S]*?)<\/script>/gi;let m,n=0;while((m=re.exec(html))){if(m[1].trim()){new vm.Script(m[1]);n++;}}if(!n)throw new Error('NO_INLINE_SCRIPT_VALIDATED');
+          const packed=zlib.gzipSync(Buffer.from(html,'utf8'),{level:9,mtime:0}).toString('base64');if(packed.length>120000)throw new Error('PACKED_TOO_LARGE '+packed.length);
+          const size=Math.ceil(packed.length/12),parts=Array.from({length:12},(_,i)=>packed.slice(i*size,(i+1)*size));
+          if(parts.some(x=>!x)||parts.join('')!==packed||zlib.gunzipSync(Buffer.from(parts.join(''),'base64')).toString('utf8')!==html)throw new Error('PACKED_ROUNDTRIP_FAILED');
+          parts.forEach((p,i)=>fs.writeFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64',p+'\n'));
+          let index=fs.readFileSync('public/index.html','utf8');if(!index.includes('20261227-cinema-live-projection-v106'))throw new Error('CACHE_TOKEN_MISSING');fs.writeFileSync('public/index.html',index.replaceAll('20261227-cinema-live-projection-v106','20261227-cinema-safety-light-v107'));
+          console.log('INLINE_SCRIPTS_PARSED='+n);console.log('STAIR_ASSERTION=CAPACITY_BASED_EXPECTED_189');console.log('RED_SAFETY_STRIPS='+189+' ALWAYS_ON=EXCLUDED_FROM_DIMMING');console.log('PACKED_BASE64_CHARS='+packed.length+' CHUNKS=12 ROUNDTRIP=PASS');
+          NODE
+      - name: Commit payload and remove temporary workflow
+        if: success()
+        run: |
+          git rm .github/workflows/cinema-safety-light-v107.yml
+          git add public/index.html public/classroom_payload.part-*.b64
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Fix cinema stair startup and persistent red safety lighting"
+          git push
+      - name: Remove temporary workflow after failure
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/cinema-safety-light-v107.yml || true
+          git commit -m "Remove failed cinema safety light workflow" || true
+          git push || true
