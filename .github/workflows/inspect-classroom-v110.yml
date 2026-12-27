@@ -1,0 +1,37 @@
+name: Inspect classroom source v109
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-classroom-v110.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect compressed app
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const parts=Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim());
+          const html=zlib.gunzipSync(Buffer.from(parts.join('').replace(/\\s+/g,''),'base64')).toString('utf8');
+          console.log('SOURCE_LENGTH='+html.length);
+          console.log('FUNCTIONS='+[...html.matchAll(/function\\s+([A-Za-z_$][\\w$]*)\\s*\\(/g)].map(m=>m[1]).filter((v,i,a)=>a.indexOf(v)===i).join(','));
+          const keys=['whitespace_chat_messages','whitespace_chat_mutes','postgres_changes','createClient','worldChannel','renderPresence','chatMessages','chat-message','notification','toast','roomId','room_id','terminal-chair','door','scene.add','new THREE.Scene','classroom-world'];
+          for(const key of keys){
+            const positions=[]; let p=-1;
+            while((p=html.indexOf(key,p+1))>=0 && positions.length<8) positions.push(p);
+            console.log('\\n### '+key+' count='+positions.length);
+            for(const pos of positions) console.log(html.slice(Math.max(0,pos-420),Math.min(html.length,pos+820)).replace(/\\n/g,' ').slice(0,1300));
+          }
+          console.log('INLINE_SCRIPTS='+[...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1].length).join(','));
+          NODE
+      - name: Remove inspection workflow
+        shell: bash
+        run: |
+          git rm .github/workflows/inspect-classroom-v110.yml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Remove temporary source inspection workflow'
+          git push
