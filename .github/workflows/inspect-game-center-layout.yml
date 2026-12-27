@@ -1,0 +1,55 @@
+name: Inspect Game Center geometry and text
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-game-center-layout.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract exact room geometry
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m)throw new Error('PAYLOAD_NOT_FOUND');
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const out=[];
+          const terms=[
+            'const portalFrameMat','function addRoom02Portal','addRoom02Portal(',
+            'addRoomShell(world,10000,10000','buildDoor(world,10000,10032',
+            'function isInsideRoom2','function updateRoomState',
+            "'02 // ROOM 02'","ROOM 02  ·  OTHER SPACE","WELCOME  ·  ROOM 02",
+            'const room2Gold','const room2DeskMat',
+            'buildDoor(world,-18.0,-16,1,true)','for(let i=2;i<=10;i++)buildDoor'
+          ];
+          for(const term of terms){
+            let p=s.indexOf(term),n=0;
+            out.push('\n===== '+term+' =====');
+            if(p<0){out.push('NOT FOUND');continue;}
+            while(p>=0&&n<3){
+              out.push('POS '+p+'\n'+s.slice(Math.max(0,p-700),Math.min(s.length,p+2800)));
+              n++;p=s.indexOf(term,p+term.length);
+            }
+          }
+          const start=s.indexOf('const room2Gold');
+          const end=s.indexOf("const wallMat=mat(0xe5d8c4",start);
+          if(start>=0&&end>start)out.push('\n===== FULL ROOM2 BUILD =====\n'+s.slice(start,end));
+          fs.writeFileSync('game-center-layout-report.txt',out.join('\n'));
+          console.log('REPORT sections='+terms.length+' bytes='+out.join('\n').length);
+          NODE
+      - name: Commit report
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add game-center-layout-report.txt
+          git commit -m "Add temporary Game Center layout report"
+          git push
