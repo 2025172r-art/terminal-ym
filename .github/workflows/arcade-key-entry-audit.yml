@@ -1,0 +1,31 @@
+name: Inspect room02 arcade entry and key handler
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/arcade-key-entry-audit.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const h=zlib.gunzipSync(Buffer.from(Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim()).join(''),'base64')).toString('utf8');
+          for(const term of ['function addRoomShell','function buildDoor','function onKeyDown','function createWorld(){','function isNearDoor','function canMoveTo(']){
+            const i=h.indexOf(term);console.log('\n### '+term+' @'+i+'\n'+(i>=0?h.slice(i,Math.min(h.length,i+3300)):'NOT FOUND'));
+          }
+          NODE
+      - if: always()
+        run: |
+          git rm .github/workflows/arcade-key-entry-audit.yml || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+users.noreply.github.com"
+          git commit -m "Remove arcade key entry audit" || true
+          git push || true
