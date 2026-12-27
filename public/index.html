@@ -44,7 +44,7 @@
     if(!html.toLowerCase().includes('<!doctype html') && !html.toLowerCase().includes('<html')) throw new Error('ゲーム本体の形式が正しくありません。');
     html = html.replace(/https?:\/\/(?:www\.)?onlineproxy\.eu\/?/gi, "#open-google-search");
     if(!html.includes('classroom-media.js')) {
-      const mediaScripts='\n<script src="./classroom-config.js?v=20261227-room2-chat-notifications-v110"><\/script>\n<script src="./classroom-media.js?v=20261227-room2-chat-notifications-v110"><\/script>\n';
+      const mediaScripts='\n<script src="./classroom-config.js?v=20261227-room2-grand-lounge-v111"><\/script>\n<script src="./classroom-media.js?v=20261227-room2-grand-lounge-v111"><\/script>\n';
       const bodyClose=html.toLowerCase().lastIndexOf('</body>');
       if(bodyClose>=0) html=html.slice(0,bodyClose)+mediaScripts+html.slice(bodyClose);
       else html+=mediaScripts;
