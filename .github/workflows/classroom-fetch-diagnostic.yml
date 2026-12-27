@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -18,7 +18,8 @@ jobs:
           const fs=require('fs'),zlib=require('zlib');
           (async()=>{
             const base='https://terminal-ym.onrender.com';
-            for(const path of ['/',...Array.from({length:12},(_,i)=>'/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64')]){
+            const paths=['/',...Array.from({length:12},(_,i)=>'/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64')];
+            for(const path of paths){
               try{
                 const r=await fetch(base+path,{cache:'no-store'});
                 const t=await r.text();
@@ -27,14 +28,15 @@ jobs:
             }
             const names=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
             const html=zlib.gunzipSync(Buffer.from(names.map(n=>fs.readFileSync(n,'utf8').trim()).join(''),'base64')).toString('utf8');
-            const matches=[...html.matchAll(/\\bfetch\\s*\\(/g)];
-            console.log('APP_FETCH_CALLS='+matches.length);
-            for(let i=0;i<Math.min(matches.length,24);i++){
-              const p=matches[i].index;
-              console.log('APP_FETCH_'+i+'='+html.slice(Math.max(0,p-220),Math.min(html.length,p+360)).replace(/\\s+/g,' '));
+            let p=0,n=0;
+            while((p=html.indexOf('fetch(',p))>=0 && n<30){
+              console.log('APP_FETCH_'+n+'='+html.slice(Math.max(0,p-220),Math.min(html.length,p+360)).split(String.fromCharCode(10)).join(' '));
+              p+=6;n++;
             }
-            const scripts=[...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/gi)].map(m=>m[1]);
-            console.log('EXTERNAL_SCRIPT_URLS='+JSON.stringify(scripts));
+            console.log('APP_FETCH_CALLS_SHOWN='+n);
+            const phrase='Failed to fetch';
+            let q=html.indexOf(phrase);
+            while(q>=0){console.log('FAILED_FETCH_CONTEXT='+html.slice(Math.max(0,q-180),Math.min(html.length,q+220)).split(String.fromCharCode(10)).join(' '));q=html.indexOf(phrase,q+phrase.length);}
           })().catch(e=>{console.error(e);process.exitCode=1});
           NODE
       - name: Remove diagnostic workflow
