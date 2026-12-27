@@ -36,10 +36,10 @@ jobs:
             "active?(index==='CINEMA'?'CINEMA // ENTER':'01 // YMcfaft')",
             "active?(index==='CINEMA'?'CINEMA // ENTER':String(index)==='2'?'02 // ROOM 02':index==='ROOM2_RETURN'?'RETURN // TERMINAL':'01 // YMcfaft')");
           // Replace the floating, non-interactive portal frames with a real interactive exit door.
-          const portalPattern=/const portalFrameMat=mat\(0x287d91[\s\S]*?requestAnimationFrame\(processRoom02Portals\);/;
-          const portalMatches=source.match(portalPattern);
-          if(!portalMatches||portalMatches.length!==1) throw new Error('ROOM2_PORTAL_BLOCK_COUNT='+(portalMatches?portalMatches.length:0));
-          source=source.replace(portalPattern,"buildDoor(world,10000,10032,'ROOM2_RETURN',true);");
+          const portalStart=source.indexOf("const portalFrameMat=mat(0x287d91");
+          const portalEnd=source.indexOf("const wallMat=mat(0xe5d8c4,.92);",portalStart);
+          if(portalStart<0||portalEnd<0) throw new Error('ROOM2_PORTAL_BLOCK_BOUNDS_NOT_FOUND');
+          source=source.slice(0,portalStart)+"buildDoor(world,10000,10032,'ROOM2_RETURN',true); "+source.slice(portalEnd);
           // Permit passage through any explicitly active, open door on the north wall.
           replaceOnce('NORTH_WALL_DOOR_RULE',
             "if(crossNorth&&(!state.activeDoor?.open||Math.abs(centerX+18)>.58))return false;",
