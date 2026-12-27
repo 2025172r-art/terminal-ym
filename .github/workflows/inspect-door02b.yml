@@ -1,0 +1,29 @@
+name: Inspect door builder and click handler
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-door02b.yml']
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract door function and events
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const p=s.indexOf('function buildDoor(');
+          if(p<0)throw new Error('BUILD_DOOR_NOT_FOUND');
+          const b=s.indexOf('{',p);let depth=0,end=b;
+          for(;end<s.length;end++){if(s[end]==='{')depth++;if(s[end]==='}'&&--depth===0)break;}
+          console.log('### BUILD DOOR FUNCTION ###\n'+s.slice(p,end+1));
+          const needles=['intersectObjects','pointerdown','userData.doorId','door_id'];
+          for(const n of needles){let q=0,count=0;while((q=s.indexOf(n,q))>=0&&count<12){console.log('### '+n+' #'+(++count)+' ###\n'+s.slice(Math.max(0,q-500),Math.min(s.length,q+1000)).replace(/\n/g,' '));q+=n.length;}console.log('TOTAL '+n+'='+count);}
+          NODE
