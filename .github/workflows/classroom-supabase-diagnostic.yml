@@ -1,0 +1,60 @@
+name: Diagnose Supabase app connection
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check Supabase endpoint and application initialization
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          (async()=>{
+            const base='https://cxnuodmwgjpyjmupimlp.supabase.co';
+            for(const path of ['/auth/v1/health','/auth/v1/settings','/rest/v1/']){
+              try{
+                const r=await fetch(base+path,{headers:{'accept':'application/json'}});
+                console.log('SUPABASE_HTTP',path,r.status,'TYPE',r.headers.get('content-type'));
+              }catch(e){console.log('SUPABASE_FETCH_ERROR',path,e.name,e.message)}
+            }
+            for(const path of ['/classroom-config.js','/classroom-media.js']){
+              try{const r=await fetch('https://terminal-ym.onrender.com'+path);console.log('APP_ASSET_HTTP',path,r.status,'BYTES',(await r.arrayBuffer()).byteLength);}
+              catch(e){console.log('APP_ASSET_ERROR',path,e.message)}
+            }
+            const names=Array.from({length:12},(_,i)=>'public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64');
+            const html=zlib.gunzipSync(Buffer.from(names.map(n=>fs.readFileSync(n,'utf8').trim()).join(''),'base64')).toString('utf8');
+            for(const term of ['createClient','supabase','getSession','getUser','signIn','auth.','.rpc(','classroom_arcade_get_wallet','cxnuodmwgjpyjmupimlp.supabase.co']){
+              let p=html.indexOf(term),n=0;
+              console.log('TERM_COUNT_'+term+'='+html.split(term).length-1);
+              while(p>=0 && n<3){
+                let ctx=html.slice(Math.max(0,p-220),Math.min(html.length,p+520)).split(String.fromCharCode(10)).join(' ');
+                ctx=ctx.replace(/[A-Za-z0-9_-]{80,}/g,'[LONG_TOKEN_REDACTED]');
+                console.log('TERM_CONTEXT_'+term+'_'+n+'='+ctx);
+                p=html.indexOf(term,p+term.length);n++;
+              }
+            }
+            const config=fs.readFileSync('public/classroom-config.js','utf8');
+            console.log('CONFIG_HAS_SUPABASE_URL='+config.includes('supabase.co'));
+            console.log('CONFIG_HAS_API_KEY='+config.toLowerCase().includes('apikey'));
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+      - name: Remove diagnostic workflow
+        if: always()
+        run: rm -f .github/workflows/classroom-supabase-diagnostic.yml
+      - name: Commit workflow cleanup
+        if: always()
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Remove temporary Supabase diagnostic workflow"
+            git push
+          fi
