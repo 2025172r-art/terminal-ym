@@ -50,15 +50,17 @@ jobs:
           if(updateStart<0||updateEnd<0) throw new Error('UPDATE_ROOM_STATE_ANCHORS_MISSING');
           const oldUpdatePrefix=source.slice(updateStart,updateEnd);
           if(!oldUpdatePrefix.includes("p.x-19")||!oldUpdatePrefix.includes("p.x-10000")) throw new Error('LEGACY_PORTAL_LOGIC_NOT_FOUND');
-          const newUpdatePrefix=\`function updateRoomState(){
-            const p=state.camera.position;
-            const entryDoor=state.doorMeshes.find(d=>String(d.index)==='2');
-            const returnDoor=state.doorMeshes.find(d=>String(d.index)==='ROOM2_RETURN');
-            if(state.room!=='game2'&&entryDoor?.open&&Math.abs(p.x-entryDoor.x)<1.35&&p.z<-16&&p.z>-20){
-              p.set(10000,1.68,9972);state.yaw=0;state.pitch=0;saveLastPosition();
-            }else if(state.room==='game2'&&returnDoor?.open&&Math.abs(p.x-returnDoor.x)<1.6&&p.z>10028.5){
-              p.set(15.2,1.68,-4.5);state.yaw=0;state.pitch=0;saveLastPosition();
-            }\`;
+          const newUpdatePrefix=[
+            "function updateRoomState(){",
+            "const p=state.camera.position;",
+            "const entryDoor=state.doorMeshes.find(d=>String(d.index)==='2');",
+            "const returnDoor=state.doorMeshes.find(d=>String(d.index)==='ROOM2_RETURN');",
+            "if(state.room!=='game2'&&entryDoor?.open&&Math.abs(p.x-entryDoor.x)<1.35&&p.z<-16&&p.z>-20){",
+            "p.set(10000,1.68,9972);state.yaw=0;state.pitch=0;saveLastPosition();",
+            "}else if(state.room==='game2'&&returnDoor?.open&&Math.abs(p.x-returnDoor.x)<1.6&&p.z>10028.5){",
+            "p.set(15.2,1.68,-4.5);state.yaw=0;state.pitch=0;saveLastPosition();",
+            "}"
+          ].join("");
           source=source.slice(0,updateStart)+newUpdatePrefix+source.slice(updateEnd);
           // Syntax-check the actual application script embedded in the HTML payload.
           function verifyAppScript(appHtml,label){
