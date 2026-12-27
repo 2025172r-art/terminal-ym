@@ -49,6 +49,8 @@
     "#classroom-google-search .cgs-video-wrap{display:flex;flex-direction:column;gap:6px;min-width:0}",
     "#classroom-google-search .cgs-copy-embed{min-height:34px;padding:7px 10px;border:1px solid #a9c4b7;border-radius:9px;background:#e9f3ec;color:#204d43;font:700 12px system-ui,sans-serif;cursor:pointer}",
     "#classroom-google-search .cgs-copy-embed:disabled{opacity:.55;cursor:default}",
+    "#classroom-google-search .cgs-video-actions{display:flex;gap:6px;min-width:0}",
+    "#classroom-google-search .cgs-video-actions .cgs-copy-embed{flex:1;min-width:0;padding:7px 6px;font-size:11px}",
     "#classroom-google-search .cgs-player-copy{flex:0 0 auto;min-height:36px;padding:6px 10px}",
     "#classroom-google-search .cgs-player{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;background:#071015;color:#fff}",
     "#classroom-google-search .cgs-player.open{display:flex}",
@@ -722,7 +724,28 @@
             ? "埋め込みURLをコピーしました。映画館の「埋め込みURL」欄に貼り付けてください。"
             : "コピーできませんでした。もう一度押すか、動画プレビューのコピー操作を試してください。";
         });
-        wrap.append(card, copyButton);
+        const useCinemaButton = document.createElement("button");
+        useCinemaButton.type = "button";
+        useCinemaButton.className = "cgs-copy-embed";
+        useCinemaButton.textContent = "映画館にセット";
+        useCinemaButton.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const cinemaInput = document.getElementById("cinema-embed-url");
+          if (!cinemaInput) {
+            note.textContent = "映画館のURL欄が見つかりません。映画館パネルを開いてから、もう一度押してください。";
+            return;
+          }
+          cinemaInput.value = youtubeEmbedUrl(videoId);
+          cinemaInput.dispatchEvent(new Event("input", { bubbles: true }));
+          cinemaInput.dispatchEvent(new Event("change", { bubbles: true }));
+          cinemaInput.focus({ preventScroll: true });
+          note.textContent = "URLを映画館の入力欄にセットしました。映画館パネルの「完了」を押すと予約できます。";
+        });
+        const actions = document.createElement("div");
+        actions.className = "cgs-video-actions";
+        actions.append(copyButton, useCinemaButton);
+        wrap.append(card, actions);
         results.appendChild(wrap);
       });
     };
