@@ -36,9 +36,6 @@ jobs:
           replaceOnce('Math.abs(x-laneX)<=.82','Math.abs(x-laneX)<=.71','stair walkable half-width');
           replaceOnce('A normal cinema stair riser is 6.7 cm; a 40 cm row tier is not a walkable step.','A normal cinema stair riser is 13.3 cm; a 40 cm row tier is not a walkable step.','stair movement comment');
           const oldToken='20261227-cinema-swept-physics-v102';
-          if(!html.includes(oldToken))throw new Error('Old build token missing from embedded game');
-          const oldCount=html.split(oldToken).length-1;
-          html=html.replaceAll(oldToken,'20261227-cinema-stair-realism-v103');
           // Parse each inline script without relying on regex escapes in YAML.
           let cursor=0,scriptCount=0;
           while((cursor=html.indexOf('<script',cursor))>=0){
