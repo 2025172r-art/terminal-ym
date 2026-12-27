@@ -64,39 +64,10 @@ jobs:
           const marker='if(cinemaStairInstanceIndex!==cinemaStairInstanceCapacity';
           html=once(html,marker,bayCode+'\n'+marker,'accessible bay insertion');
           const mediaPath='public/classroom-media.js';
-          let media=fs.readFileSync(mediaPath,'utf8');
-          media=once(media,
-            '"#classroom-google-search .cgs-copy-embed:disabled{opacity:.55;cursor:default}",',
-            '"#classroom-google-search .cgs-copy-embed:disabled{opacity:.55;cursor:default}",\n    "#classroom-google-search .cgs-video-actions{display:flex;gap:6px;min-width:0}",\n    "#classroom-google-search .cgs-video-actions .cgs-copy-embed{flex:1;min-width:0;padding:7px 6px;font-size:11px}",',
-            'video actions style');
-          const cardAnchor=[
-            '        const copyButton = document.createElement("button");',
-            '        copyButton.type = "button";',
-            '        copyButton.className = "cgs-copy-embed";',
-            '        copyButton.textContent = "埋め込みURLをコピー";'
-          ].join('\n');
-          const cardAddition=[
-            '        const useCinemaButton = document.createElement("button");',
-            '        useCinemaButton.type = "button";',
-            '        useCinemaButton.className = "cgs-copy-embed";',
-            '        useCinemaButton.textContent = "映画館にセット";',
-            '        useCinemaButton.addEventListener("click", event => {',
-            '          event.preventDefault();event.stopPropagation();',
-            '          const cinemaInput=document.getElementById("cinema-embed-url");',
-            '          if(!cinemaInput){note.textContent="映画館のURL欄が見つかりません。先に映画館パネルを開いてください。";return;}',
-            '          cinemaInput.value=youtubeEmbedUrl(videoId);',
-            '          cinemaInput.dispatchEvent(new Event("input",{bubbles:true}));',
-            '          cinemaInput.dispatchEvent(new Event("change",{bubbles:true}));',
-            '          cinemaInput.focus({preventScroll:true});',
-            '          note.textContent="URLを映画館の入力欄にセットしました。映画館パネルの「完了」を押すと予約できます。";',
-            '        });'
-          ].join('\n');
-          media=once(media,cardAnchor,cardAnchor+'\n'+cardAddition,'direct cinema handoff');
-          media=once(media,
-            ['        wrap.append(card, copyButton);','        results.appendChild(wrap);'].join('\n'),
-            ['        const actions=document.createElement("div");','        actions.className="cgs-video-actions";','        actions.append(copyButton,useCinemaButton);','        wrap.append(card,actions);','        results.appendChild(wrap);'].join('\n'),
-            'mount cinema handoff buttons');
+          const media=fs.readFileSync(mediaPath,'utf8');
           new vm.Script(media);
+          if(!media.includes('映画館にセット')||!media.includes('cinemaInput.value = youtubeEmbedUrl(videoId)'))throw new Error('PC direct URL handoff feature missing');
+          if(!media.includes('navigator.clipboard.writeText(url)')||!media.includes('document.execCommand("copy")'))throw new Error('Clipboard copy or fallback feature missing');
           let cursor=0,scriptCount=0;
           while((cursor=html.indexOf('<script',cursor))>=0){
             const openEnd=html.indexOf('>',cursor),close=html.indexOf('</script>',openEnd);
@@ -108,7 +79,7 @@ jobs:
             twoBaysFromSymmetricSideLoop:html.includes('for(const side of [-1,1])')&&html.includes('bay.userData.accessibleViewingBay=true'),
             nonCollidingFloorMarkings:html.includes('line.userData.nonCollidingDecoration=true')&&html.includes('icon.userData.nonCollidingDecoration=true'),
             directPCButton:media.includes('映画館にセット'),
-            directURLFill:media.includes('cinemaInput.value=youtubeEmbedUrl(videoId)'),
+            directURLFill:media.includes('cinemaInput.value = youtubeEmbedUrl(videoId)'),
             clipboardAPI:media.includes('navigator.clipboard.writeText(url)'),
             clipboardFallback:media.includes('document.execCommand("copy")'),
             reservationRPC:html.includes("whitespace_enqueue_cinema_video")
@@ -123,7 +94,7 @@ jobs:
           if(out.join('')!==packed)throw new Error('Chunk split mismatch');
           if(z.gunzipSync(Buffer.from(out.join(''),'base64')).toString('utf8')!==html)throw new Error('Gzip roundtrip mismatch');
           for(let i=0;i<12;i++)fs.writeFileSync(names[i],out[i]);
-          fs.writeFileSync(mediaPath,media);fs.writeFileSync('public/index.html',index);
+          fs.writeFileSync('public/index.html',index);
           console.log('ACCESSIBLE_BAYS',JSON.stringify({count:2,widthMeters:.98,depthMeters:1.58,stepFreeRouteWidthMeters:1.42,routeLengthMeters:8.55,groundHeightMeters:0}));
           console.log('PC_VIDEO_HANDOFF',JSON.stringify({copyButton:true,directSetButton:true,explicitReserveClickStillRequired:true}));
           console.log('CHECKS',JSON.stringify(checks));
