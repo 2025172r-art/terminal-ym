@@ -1,0 +1,45 @@
+name: Inspect embedded classroom world for Room 02
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-room2.yml']
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inspect embedded app
+        run: |
+          node <<'NODE'
+          const fs=require('fs');
+          const zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m) throw new Error('INLINE_BASE64_NOT_FOUND');
+          const source=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          console.log('HTML_BYTES='+html.length+' BASE64_BYTES='+m[1].length+' SOURCE_BYTES='+source.length);
+          const needles=['Room 02','ROOM 02','Room2','room2','10000,10000','addRoomShell(world','roomForPosition','room2Entrance','room2Return','10000,9972','10000,10032','ルーム2','部屋2'];
+          for(const needle of needles){
+            let from=0, count=0, p;
+            while((p=source.indexOf(needle,from))>=0 && count<5){
+              console.log('--- MATCH '+JSON.stringify(needle)+' #'+(++count)+' POS='+p+' ---');
+              console.log(source.slice(Math.max(0,p-500),Math.min(source.length,p+1000)).replace(/\n/g,' '));
+              from=p+needle.length;
+            }
+            console.log('COUNT '+JSON.stringify(needle)+'='+count);
+          }
+          const funcs=['function roomForPosition','function addRoomShell','function buildRoom','function teleport','roomForPosition=','addRoomShell('];
+          for(const needle of funcs){console.log('FUNC '+needle+' '+source.indexOf(needle));}
+          NODE
+      - name: Remove inspection workflow
+        if: always()
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git rm -f .github/workflows/inspect-room2.yml || true
+          git commit -m "Remove temporary Room 02 inspection workflow" || true
+          git push || true
