@@ -1,0 +1,31 @@
+name: Inspect resize and screen material configuration
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/graphics-quality-details.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const h=zlib.gunzipSync(Buffer.from(Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim()).join(''),'base64')).toString('utf8');
+          for(const t of ['function onResize(){','shadow.mapSize.set(','function attachCinemaTextureToProjector(){','const screenPlane=new THREE.Mesh(new THREE.PlaneGeometry(34,15.11)','function createWorld(){']){
+            const i=h.indexOf(t);console.log('\n### '+t+' @'+i+'\n'+(i>=0?h.slice(Math.max(0,i-250),Math.min(h.length,i+1500)):'NOT FOUND'));
+          }
+          NODE
+      - if: always()
+        run: |
+          git rm .github/workflows/graphics-quality-details.yml || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Remove graphics quality detail audit" || true
+          git push || true
