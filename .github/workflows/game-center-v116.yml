@@ -123,6 +123,7 @@ jobs:
             "addBox(gcReception,13.1,.16,2.15,0,1.13,0,room2Gold);",
             "addBox(gcReception,10.8,.1,.09,0,.63,1.02,mat(0xffe3a5,.28,.62),false,false);",
             "for(const x of [-5.7,5.7])addBox(gcReception,.16,1.45,.16,x,.72,-.12,room2Gold,false,false);",
+            "addTextSign(gcReception,'INFORMATION',0,1.95,1.08,0,4.5,.38,'#fff0cf','#1d333b');",
             "addSoftRoomLight(0xffd89a,1.25,26,10000,3.2,9974);",
             "const gcCabinetBody=mat(0x142d37,.3,.58),gcCabinetGold=mat(0xd1ad68,.28,.7);",
             "const gcCabinetColors=[0x38aaa4,0xd58b58,0x648cc4,0x9e75b2];",
