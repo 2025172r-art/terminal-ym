@@ -63,7 +63,7 @@ jobs:
           scripts.forEach((s,i)=>new vm.Script(s,{filename:'classroom-'+i+'.js'}));
           const b64=zlib.gzipSync(Buffer.from(source,'utf8'),{level:9,mtime:0}).toString('base64');
           if(b64.length>120000)throw new Error('12-chunk capacity exceeded: '+b64.length);
-          for(let i=0;i<12;i++)fs.writeFileSync(files[i],b64.slice(i*10000,(i+1)*10000)+'\\n');
+          for(let i=0;i<12;i++)fs.writeFileSync(files[i],b64.slice(i*10000,(i+1)*10000)+'\n');
           const rebuilt=files.map(f=>fs.readFileSync(f,'utf8').trim()).join('');
           if(zlib.gunzipSync(Buffer.from(rebuilt,'base64')).toString('utf8')!==source)throw new Error('Packed payload roundtrip failed');
           const ip='public/index.html',html=fs.readFileSync(ip,'utf8');
