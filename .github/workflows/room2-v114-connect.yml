@@ -69,9 +69,13 @@ jobs:
           `;
           source=source.replace(portalPattern,portalMatch[0]+transport);
           function verifyAppScript(appHtml,label){
-            const blocks=[...appHtml.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
-            const app=blocks.map(item=>item[1]).find(code=>code.includes('processRoom02Portals'));
-            if(!app) throw new Error('PATCH_SCRIPT_BLOCK_NOT_FOUND');
+            const markerAt=appHtml.indexOf('processRoom02Portals');
+            if(markerAt<0) throw new Error('PATCH_MARKER_NOT_FOUND');
+            const scriptStart=appHtml.lastIndexOf('<script',markerAt);
+            const openEnd=appHtml.indexOf('>',scriptStart);
+            const closeAt=appHtml.indexOf('</script>',markerAt);
+            if(scriptStart<0||openEnd<0||closeAt<0) throw new Error('PATCH_SCRIPT_BLOCK_NOT_FOUND');
+            const app=appHtml.slice(openEnd+1,closeAt);
             new vm.Script(app,{filename:label});
           }
           verifyAppScript(source,'classroom-app.js');
