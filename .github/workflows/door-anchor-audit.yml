@@ -1,0 +1,31 @@
+name: Inspect door anchors and world building order
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/door-anchor-audit.yml"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const h=zlib.gunzipSync(Buffer.from(Array.from({length:12},(_,i)=>fs.readFileSync('public/classroom_payload.part-'+String(i+1).padStart(2,'0')+'.b64','utf8').trim()).join(''),'base64')).toString('utf8');
+          for(const term of ['function buildDoor','createDoor(','function buildWorld(','// Main terminal','// Room 01','function updateRoomState','function openRoom']){
+           let p=-1,n=0;while((p=h.indexOf(term,p+1))>=0&&n++<8)console.log('\nTERM='+term+' @'+p+'\n'+h.slice(Math.max(0,p-420),Math.min(h.length,p+1600)).replace(/\n/g,' '));
+          }
+          NODE
+      - if: always()
+        run: |
+          git rm .github/workflows/door-anchor-audit.yml || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+users.noreply.github.com"
+          git commit -m "Remove door anchor audit workflow" || true
+          git push || true
