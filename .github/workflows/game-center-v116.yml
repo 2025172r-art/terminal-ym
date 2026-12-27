@@ -113,7 +113,7 @@ jobs:
           ].join('\n');
           source=source.slice(0,loungeStart)+lounge+source.slice(loungeEnd);
           // Add a reception desk, a gold-inlaid entrance runner, and free-play arcade cabinets on both side walls.
-          const room2DeskAnchor='const room2DeskMat=applyClassroomMaterialFinish(mat(0x8e7055,.58,.12),\\'wood\\');';
+          const room2DeskAnchor="const room2DeskMat=applyClassroomMaterialFinish(mat(0x8e7055,.58,.12),'wood');";
           if(source.split(room2DeskAnchor).length-1!==1)throw new Error('GAME_CENTER_DESK_ANCHOR_COUNT');
           const luxury=[
             "const gcCarpet=addBox(world,14,.035,4.4,10000,.012,9978.2,mat(0x203e47,.86,.08),false,false);gcCarpet.userData.nonCollidingDecoration=true;",
