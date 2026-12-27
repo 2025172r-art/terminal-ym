@@ -58,7 +58,7 @@ jobs:
           if(!source.includes('cinemaScreenBacking.userData.solidCollider=true'))throw new Error('Opaque screen backing collider missing');
           if(!source.includes('topRail.userData.forceCollider=true')||!source.includes('post.userData.forceCollider=true'))throw new Error('Physical handrail colliders missing');
           if(source.includes('.computeBoundingSphere()'))throw new Error('Unsupported InstancedMesh call found');
-          const scripts=[...source.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
+          const scripts=[...source.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
           if(!scripts.length)throw new Error('No application script');
           scripts.forEach((s,i)=>new vm.Script(s,{filename:'classroom-'+i+'.js'}));
           const b64=zlib.gzipSync(Buffer.from(source,'utf8'),{level:9,mtime:0}).toString('base64');
