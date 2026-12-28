@@ -40,7 +40,7 @@ jobs:
               n++;p=s.toLowerCase().indexOf(q,p+q.length);
             }
           }
-          const count=(term)=>{const re=new RegExp(term,'g');return (s.match(re)||[]).length;};
+          const count=(term)=>s.split(term).length-1;
           out.unshift('SUMMARY='+JSON.stringify({
             shopText:(s.match(/shop/ig)||[]).length,
             cosmeticRefs:(s.match(/classroom_cosmetic_/g)||[]).length,
