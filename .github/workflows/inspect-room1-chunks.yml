@@ -1,0 +1,41 @@
+name: Split Room 01 block for alignment
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-room1-chunks.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract build chunks
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const a=s.indexOf('addRoomShell(world,-18,-35'),b=s.indexOf('world.updateMatrixWorld(true)',a);
+          if(a<0||b<a)throw new Error('ROOM1_BOUNDS_NOT_FOUND');
+          const block=s.slice(a,b);
+          for(let i=0;i<5;i++){
+            const chunk=block.slice(i*6500,(i+1)*6500);
+            if(!chunk)break;
+            fs.writeFileSync('room1-block-'+(i+1)+'.txt',chunk);
+          }
+          const terms=['function isInsideRoom1','function isInsideRoom2','function updateRoomState','function canMoveTo','function buildWorldColliders'];
+          const extras=[];
+          for(const term of terms){const p=s.indexOf(term);extras.push('\n=== '+term+' ===\n'+(p>=0?s.slice(p,p+2400):'NOT FOUND'));}
+          fs.writeFileSync('room-bounds-functions.txt',extras.join('\n'));
+          console.log('ROOM1_BLOCK_BYTES='+block.length+' chunks='+Math.ceil(block.length/6500));
+          NODE
+      - name: Commit reports
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add room1-block-*.txt room-bounds-functions.txt
+          git commit -m "Add temporary Room 01 geometry chunks"
+          git push
