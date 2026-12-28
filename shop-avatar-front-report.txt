@@ -1,0 +1,775 @@
+SUMMARY={"shopText":16,"cosmeticRefs":3,"avatarRefs":2,"arcadeRefs":1,"buildPersonCount":0,"buildHandCount":0}
+
+===== classroom_arcade_get_wallet =====
+POS 279640
+dateGDisplay(){const s='G '+(Number(state.walletBalanceG)||0).toLocaleString('ja-JP');if($('cosmetic-g-balance'))$('cosmetic-g-balance').textContent=s;if($('menu-shop-balance'))$('menu-shop-balance').textContent=s;}
+async function loadAvatarWardrobeData(){
+ if(!state.supabase||!state.user)return;
+ try{const r=await Promise.all([state.supabase.rpc('classroom_arcade_get_wallet'),state.supabase.from('classroom_cosmetic_catalog').select('*').order('price_g',{ascending:false}),state.supabase.from('classroom_cosmetic_inventory').select('item_code'),state.supabase.rpc('classroom_avatar_get')]);
+  for(const x of r)if(x.error)throw x.error;state.walletBalanceG=Number(rpcRow(r[0].data)?.balance_g)||0;state.cosmeticCatalog=r[1].data||[];state.cosmeticOwned=new Set((r[2].data||[]).map(v=>v.item_code));
+  const saved=rpcRow(r[3].data);state.avatarEquippedItems=Array.isArray(saved?.equipped_items)?saved.equipped_items:[];state.avatarAppearance={height:1,legLength:1,build:'standard',headShape:'round',skin:'tone_3',...(saved?.appearance||{})};updateGDisplay();
+  if(typeof applyLocalProfileToAvatar==='function')applyLocalProfileToAvatar();if(state.worldChannel)trackPresence(true);
+ }catch(e){console.warn('wardrobe load',e);toast('ショップ情報を読み込めませんでした。通信を確認してください。');}
+}
+function buildFiveFingerHand(base){const g=new THREE.Group(),m=base.clone(),p=new THREE.Mesh(new THREE.SphereGeometry(.071,14,12),m);p.scale.set(.9,1.12,.48);p.position.set(0,.018,-.005);g.add(p);const xs=[-.047,-.016,.016,.047],ls=[.078,.098,.092,.074];for(let i=0;i<4;i++){const h=ls[i],f=new THREE.Mesh(new THREE.CylinderGeometry(.012,.016,h,8),m);f.position.set(xs[i],.071+h*.28,-.006);g.add(f);const t=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),m);t.position.set(xs[i],.071+h*.56,-.006);g.add(t);}const th=new THREE.Mesh(new THREE.CylinderGeometry(.014,.018,.075,8),m);th.position.set(-.078,.008,-.004);th.rotation.z=-.72;g.add(th);const tt=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),m);tt.position.set(-.105,.036,-.004);g.add(tt);g.userData.skinMaterial=m;return g;}
+function disposeWardrobeGroup(g){if(!g)return;g.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);ms.forEach(m=>m.dispos
+
+===== classroom_arcade_start_game =====
+NOT FOUND
+
+===== classroom_arcade_finish_game =====
+NOT FOUND
+
+===== classroom_cosmetic_catalog =====
+POS 279691
+anceG)||0).toLocaleString('ja-JP');if($('cosmetic-g-balance'))$('cosmetic-g-balance').textContent=s;if($('menu-shop-balance'))$('menu-shop-balance').textContent=s;}
+async function loadAvatarWardrobeData(){
+ if(!state.supabase||!state.user)return;
+ try{const r=await Promise.all([state.supabase.rpc('classroom_arcade_get_wallet'),state.supabase.from('classroom_cosmetic_catalog').select('*').order('price_g',{ascending:false}),state.supabase.from('classroom_cosmetic_inventory').select('item_code'),state.supabase.rpc('classroom_avatar_get')]);
+  for(const x of r)if(x.error)throw x.error;state.walletBalanceG=Number(rpcRow(r[0].data)?.balance_g)||0;state.cosmeticCatalog=r[1].data||[];state.cosmeticOwned=new Set((r[2].data||[]).map(v=>v.item_code));
+  const saved=rpcRow(r[3].data);state.avatarEquippedItems=Array.isArray(saved?.equipped_items)?saved.equipped_items:[];state.avatarAppearance={height:1,legLength:1,build:'standard',headShape:'round',skin:'tone_3',...(saved?.appearance||{})};updateGDisplay();
+  if(typeof applyLocalProfileToAvatar==='function')applyLocalProfileToAvatar();if(state.worldChannel)trackPresence(true);
+ }catch(e){console.warn('wardrobe load',e);toast('ショップ情報を読み込めませんでした。通信を確認してください。');}
+}
+function buildFiveFingerHand(base){const g=new THREE.Group(),m=base.clone(),p=new THREE.Mesh(new THREE.SphereGeometry(.071,14,12),m);p.scale.set(.9,1.12,.48);p.position.set(0,.018,-.005);g.add(p);const xs=[-.047,-.016,.016,.047],ls=[.078,.098,.092,.074];for(let i=0;i<4;i++){const h=ls[i],f=new THREE.Mesh(new THREE.CylinderGeometry(.012,.016,h,8),m);f.position.set(xs[i],.071+h*.28,-.006);g.add(f);const t=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),m);t.position.set(xs[i],.071+h*.56,-.006);g.add(t);}const th=new THREE.Mesh(new THREE.CylinderGeometry(.014,.018,.075,8),m);th.position.set(-.078,.008,-.004);th.rotation.z=-.72;g.add(th);const tt=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),m);tt.position.set(-.105,.036,-.004);g.add(tt);g.userData.skinMaterial=m;return g;}
+function disposeWardrobeGroup(g){if(!g)return;g.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);ms.forEach(m=>m.dispose());});}
+function applyAvatarCosmetics(root,equipp
+
+===== classroom_cosmetic_inventory =====
+POS 279788
+=s;if($('menu-shop-balance'))$('menu-shop-balance').textContent=s;}
+async function loadAvatarWardrobeData(){
+ if(!state.supabase||!state.user)return;
+ try{const r=await Promise.all([state.supabase.rpc('classroom_arcade_get_wallet'),state.supabase.from('classroom_cosmetic_catalog').select('*').order('price_g',{ascending:false}),state.supabase.from('classroom_cosmetic_inventory').select('item_code'),state.supabase.rpc('classroom_avatar_get')]);
+  for(const x of r)if(x.error)throw x.error;state.walletBalanceG=Number(rpcRow(r[0].data)?.balance_g)||0;state.cosmeticCatalog=r[1].data||[];state.cosmeticOwned=new Set((r[2].data||[]).map(v=>v.item_code));
+  const saved=rpcRow(r[3].data);state.avatarEquippedItems=Array.isArray(saved?.equipped_items)?saved.equipped_items:[];state.avatarAppearance={height:1,legLength:1,build:'standard',headShape:'round',skin:'tone_3',...(saved?.appearance||{})};updateGDisplay();
+  if(typeof applyLocalProfileToAvatar==='function')applyLocalProfileToAvatar();if(state.worldChannel)trackPresence(true);
+ }catch(e){console.warn('wardrobe load',e);toast('ショップ情報を読み込めませんでした。通信を確認してください。');}
+}
+function buildFiveFingerHand(base){const g=new THREE.Group(),m=base.clone(),p=new THREE.Mesh(new THREE.SphereGeometry(.071,14,12),m);p.scale.set(.9,1.12,.48);p.position.set(0,.018,-.005);g.add(p);const xs=[-.047,-.016,.016,.047],ls=[.078,.098,.092,.074];for(let i=0;i<4;i++){const h=ls[i],f=new THREE.Mesh(new THREE.CylinderGeometry(.012,.016,h,8),m);f.position.set(xs[i],.071+h*.28,-.006);g.add(f);const t=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),m);t.position.set(xs[i],.071+h*.56,-.006);g.add(t);}const th=new THREE.Mesh(new THREE.CylinderGeometry(.014,.018,.075,8),m);th.position.set(-.078,.008,-.004);th.rotation.z=-.72;g.add(th);const tt=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),m);tt.position.set(-.105,.036,-.004);g.add(tt);g.userData.skinMaterial=m;return g;}
+function disposeWardrobeGroup(g){if(!g)return;g.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);ms.forEach(m=>m.dispose());});}
+function applyAvatarCosmetics(root,equipped,appearance){
+ if(!root?.userData?.parts)return;const p=root.userData.parts,codes=(Array.isArra
+
+===== classroom_avatar_get =====
+POS 279859
+nc function loadAvatarWardrobeData(){
+ if(!state.supabase||!state.user)return;
+ try{const r=await Promise.all([state.supabase.rpc('classroom_arcade_get_wallet'),state.supabase.from('classroom_cosmetic_catalog').select('*').order('price_g',{ascending:false}),state.supabase.from('classroom_cosmetic_inventory').select('item_code'),state.supabase.rpc('classroom_avatar_get')]);
+  for(const x of r)if(x.error)throw x.error;state.walletBalanceG=Number(rpcRow(r[0].data)?.balance_g)||0;state.cosmeticCatalog=r[1].data||[];state.cosmeticOwned=new Set((r[2].data||[]).map(v=>v.item_code));
+  const saved=rpcRow(r[3].data);state.avatarEquippedItems=Array.isArray(saved?.equipped_items)?saved.equipped_items:[];state.avatarAppearance={height:1,legLength:1,build:'standard',headShape:'round',skin:'tone_3',...(saved?.appearance||{})};updateGDisplay();
+  if(typeof applyLocalProfileToAvatar==='function')applyLocalProfileToAvatar();if(state.worldChannel)trackPresence(true);
+ }catch(e){console.warn('wardrobe load',e);toast('ショップ情報を読み込めませんでした。通信を確認してください。');}
+}
+function buildFiveFingerHand(base){const g=new THREE.Group(),m=base.clone(),p=new THREE.Mesh(new THREE.SphereGeometry(.071,14,12),m);p.scale.set(.9,1.12,.48);p.position.set(0,.018,-.005);g.add(p);const xs=[-.047,-.016,.016,.047],ls=[.078,.098,.092,.074];for(let i=0;i<4;i++){const h=ls[i],f=new THREE.Mesh(new THREE.CylinderGeometry(.012,.016,h,8),m);f.position.set(xs[i],.071+h*.28,-.006);g.add(f);const t=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),m);t.position.set(xs[i],.071+h*.56,-.006);g.add(t);}const th=new THREE.Mesh(new THREE.CylinderGeometry(.014,.018,.075,8),m);th.position.set(-.078,.008,-.004);th.rotation.z=-.72;g.add(th);const tt=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),m);tt.position.set(-.105,.036,-.004);g.add(tt);g.userData.skinMaterial=m;return g;}
+function disposeWardrobeGroup(g){if(!g)return;g.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);ms.forEach(m=>m.dispose());});}
+function applyAvatarCosmetics(root,equipped,appearance){
+ if(!root?.userData?.parts)return;const p=root.userData.parts,codes=(Array.isArray(equipped)?equipped:[]).map(v=>typeof v==='string'?v:v?.item_code).fil
+
+===== classroom_avatar_save =====
+POS 294009
+se',{p_item_code:code});if(error)throw error;state.walletBalanceG=Number(rpcRow(data)?.balance_g)||0;state.cosmeticOwned.add(code);updateGDisplay();renderCosmeticItems();toast('購入しました。着用はプロフィールから選択してください。');}catch(e){toast(e.message||'購入できませんでした。');}}
+async function saveAvatarStyle(items,appearance){try{const {data,error}=await state.supabase.rpc('classroom_avatar_save',{p_equipped_items:items,p_appearance:appearance});if(error)throw error;const row=rpcRow(data);state.avatarEquippedItems=row?.equipped_items||items;state.avatarAppearance=row?.appearance||appearance;if(state.playerAvatar)applyAvatarCosmetics(state.playerAvatar,state.avatarEquippedItems,state.avatarAppearance);if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);renderEquipped();renderCosmeticItems();setWardrobeStatus('着用・外見設定を保存しました。');if(state.worldChannel)await trackPresence(true);return true;}catch(e){setWardrobeStatus(e.message||'保存できませんでした。',true);toast(e.message||'保存できませんでした。');return false;}}
+async function toggleCosmeticWear(code){const item=catItem(code);if(!item||!state.cosmeticOwned.has(code))return;const next=[...(state.avatarEquippedItems||[])],idx=next.findIndex(v=>(typeof v==='string'?v:v.item_code)===code);if(idx>=0)next.splice(idx,1);else{const same=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key===item.slot_key);if(item.slot_key==='outerwear'&&item.is_layerable&&same.length<2&&same.every(v=>catItem(typeof v==='string'?v:v.item_code)?.is_layerable))next.push({item_code:code});else{const keep=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key!==item.slot_key);keep.push({item_code:code});next.splice(0,next.length,...keep);}}await saveAvatarStyle(next,state.avatarAppearance);}
+async function saveCosmeticAppearance(){const a={...state.avatarAppearance,height:Number($('cosmetic-height').value),legLength:Number($('cosmetic-leg').value),build:$('cosmetic-build').value,headShape:$('cosmetic-head').value,skin:$('cosmetic-skin').value};await saveAvatarStyle(state.avatarEquippedItems,a);}
+function bindCosmeticWorkspace(){
+ $('cosmetic-workspace-close').addEventListener('click',closeCosmeticWorkspace);$('cosmetic-search').addEventLis
+
+===== shop-modal =====
+NOT FOUND
+
+===== shop-page =====
+NOT FOUND
+
+===== shop-catalog =====
+NOT FOUND
+
+===== function renderShop =====
+NOT FOUND
+
+===== function openShop =====
+NOT FOUND
+
+===== function openProfile =====
+POS 225651
+te.escapeImagePath=data.escape_image_path||null;state.notifyEnabled=data.notify_enabled!==false;state.profiles.set(data.user_id,data);state.lastSeenAt=performance.now();await loadEscapeImage();await state.supabase.from('whitespace_profiles').update({last_seen_at:new Date().toISOString()}).eq('user_id',state.user.id);applyLocalProfileToAvatar();}
+}
+function openProfileModal(first=false){exitWorldPointerLock();state.profileFirstSetup=first;$('profile-modal').classList.add('show');$('profile-title').textContent=first?'はじめてのプロフィール設定':'プロフィール';$('profile-intro').textContent=first?'名前・アカウント名・スキンを設定してください。':'表示名・アカウント名・スキンはいつでも変更できます。住所・電話番号などの個人情報は入力しないでください。';$('profile-cancel').style.display=first?'none':'inline-block';$('display-name').value=state.profile?.display_name||'';$('account-handle').value=state.profile?.handle||'';$('profile-error').textContent='';state.pendingSkin=state.profile?.skin_html||state.pendingSkin||'';state.pendingEscapeFile=null;$('profile-escape-file').value='';showSkinPreview();}
+async function saveProfile(){
+  const display=$('display-name').value.trim();const handle=$('account-handle').value.trim().toLowerCase();$('profile-error').textContent='';
+  if(display.length<2||display.length>20){$('profile-error').textContent='表示名は2〜20文字で入力してください。';return;}
+  if(!/^[a-z0-9_]{3,16}$/.test(handle)){$('profile-error').textContent='アカウント名は英小文字・数字・_ の3〜16文字にしてください。';return;}
+  if(state.pendingSkin.length>MAX_SKIN_CHARS){$('profile-error').textContent='HTMLスキンは40KB以内にしてください。';return;}
+  if(state.profileFirstSetup&&!state.escapeImagePath&&!state.pendingEscapeFile){$('profile-error').textContent='初回設定では緊急回避画像を1枚選択してください。';return;}
+  $('save-profile').disabled=true;let uploadedEscapePath=null;
+  try{
+    if(state.pendingEscapeFile){const file=state.pendingEscapeFile;if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024)throw new Error('緊急回避画像はJPEG・PNG・WebP・GIFの10MB以内にしてください。');uploadedEscapePath=`${state.user.id}/emergency_${crypto.randomUUID()}.${file.type.split('/')[1].replace('jpeg','jpg')}`;const {error:upErr}=await state.supabase.storage.from('whitespace-profile-assets').upload(uploadedEscapePath,file,{upsert:false,contentType:file.type});if(upErr)throw u
+
+===== function renderProfile =====
+NOT FOUND
+
+===== profile-modal =====
+POS 6876
+nd:#1d4ed8;color:#fff;border-radius:11px;padding:10px 12px;font-size:11px;font-weight:900}#compose-note{font-size:9px;color:#8792a2;margin:6px 2px 0}
+#chat-toast{position:fixed;z-index:60;right:18px;bottom:570px;max-width:340px;display:none;background:#172033;color:#fff;border-radius:12px;padding:10px 13px;font-size:11px;box-shadow:var(--shadow)}
+#profile-modal,#pc-app-modal,#notice-modal,#settings-modal{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.42);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}#profile-modal.show,#pc-app-modal.show,#notice-modal.show,#settings-modal.show{display:flex}.modal{width:min(520px,100%);max-height:min(90dvh,820px);overflow:auto;border-radius:22px;padding:20px}.modal h2{font-size:19px;margin:0 0 6px}.modal p{font-size:12px;color:var(--muted);line-height:1.55}.field{display:flex;flex-direction:column;gap:6px;margin:13px 0}.field label{font-size:11px;color:#526074;font-weight:800}.field input,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;font-size:13px}.field textarea{min-height:75px;resize:vertical}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.modal-help{font-size:10px;color:#718096}.skin-preview{height:130px;border:1px dashed #b9c5d5;border-radius:12px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden}.skin-preview iframe{width:100px;height:120px;border:0;pointer-events:none}.notice{padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:11px;line-height:1.5}
+#pc-app-modal{z-index:70;background:rgba(15,23,42,.58)}#pc-window{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;display:flex;flex-direction:column;border-radius:0;overflow:hidden;background:#e9e3d9;box-shadow:none}#pc-window-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #d7e0eb;font-size:12px;font-weight:800}#pc-frame{flex:1;min-height:0;width:100%;height:100%;border:0;background:#fff}#pc-fallback{padding:7px 12px;background:#fff;border-top:1px solid #e5eaf1;font-size:11px}#pc-specta
+POS 7093
+idth:340px;display:none;background:#172033;color:#fff;border-radius:12px;padding:10px 13px;font-size:11px;box-shadow:var(--shadow)}
+#profile-modal,#pc-app-modal,#notice-modal,#settings-modal{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.42);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}#profile-modal.show,#pc-app-modal.show,#notice-modal.show,#settings-modal.show{display:flex}.modal{width:min(520px,100%);max-height:min(90dvh,820px);overflow:auto;border-radius:22px;padding:20px}.modal h2{font-size:19px;margin:0 0 6px}.modal p{font-size:12px;color:var(--muted);line-height:1.55}.field{display:flex;flex-direction:column;gap:6px;margin:13px 0}.field label{font-size:11px;color:#526074;font-weight:800}.field input,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;font-size:13px}.field textarea{min-height:75px;resize:vertical}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.modal-help{font-size:10px;color:#718096}.skin-preview{height:130px;border:1px dashed #b9c5d5;border-radius:12px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden}.skin-preview iframe{width:100px;height:120px;border:0;pointer-events:none}.notice{padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:11px;line-height:1.5}
+#pc-app-modal{z-index:70;background:rgba(15,23,42,.58)}#pc-window{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;display:flex;flex-direction:column;border-radius:0;overflow:hidden;background:#e9e3d9;box-shadow:none}#pc-window-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #d7e0eb;font-size:12px;font-weight:800}#pc-frame{flex:1;min-height:0;width:100%;height:100%;border:0;background:#fff}#pc-fallback{padding:7px 12px;background:#fff;border-top:1px solid #e5eaf1;font-size:11px}#pc-spectator-note{font-size:11px;line-height:1.5;flex:0 0 auto}#pc-fallback a{color:#1d4ed8}
+#profile-menu{position:fixed;right:14px;top:66px;z-index:50;display:none;min-width:190px;padding:7px;border-radius:14px}#profile-menu
+POS 32052
+error" role="status" aria-live="polite"></div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
+      <button id="auth-switch" class="ui-btn soft">ログインはこちら</button>
+      <button id="auth-submit" class="ui-btn primary">確認メールを送信</button>
+    </div>
+  </div>
+</div>
+<!-- First-time profile and settings -->
+<div id="profile-modal">
+  <div class="modal glass">
+    <h2 id="profile-title">プレイヤープロフィール</h2>
+    <p id="profile-intro">オンラインワールドで使う名前とアカウント名を設定してください。住所・電話番号などの個人情報は入力しないでください。</p>
+    <div class="field"><label for="display-name">表示名（他のプレイヤーに見えます）</label><input id="display-name" maxlength="20" placeholder="例：BlueFox"/></div>
+    <div class="field"><label for="account-handle">アカウント名（英数字・_、3〜16文字）</label><input id="account-handle" maxlength="16" placeholder="例：blue_fox" autocapitalize="off"/></div>
+    <div class="field"><label>スキン</label><div class="skin-preview" id="skin-preview"><span class="modal-help">標準の人型アバター</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="default-skin" class="ui-btn soft">標準の人型を使う</button><button id="upload-skin" class="ui-btn">HTMLスキンを読み込む</button><input id="skin-file" type="file" accept=".html,.htm,text/html" hidden /></div><div id="skin-audit">読み込み時にHTML・CSSを検査し、スクリプト・外部読込・危険な要素は実行せず除去します（40KBまで）。</div></div>
+    <div class="field"><button id="profile-open-wardrobe" type="button" class="ui-btn soft">👕 アバター着せ替え・外見設定</button><div class="modal-help">衣服・顔・髪・身長などを変更できます。</div></div><div class="field"><label for="profile-escape-file">緊急回避画像（初回設定・必須）</label><input id="profile-escape-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="modal-help">ESCキーでいつでも表示する画像です。あとから詳細 → 設定で変更できます。10MBまで。</div></div>
+    <div class="notice">メールアドレスはSupabase Authに保存されます。確認メールを開いて登録を完了してください。表示名とアカウント名は他の参加者に表示されます。</div>
+    <div id="profile-error" class="modal-help" style="color:#b91c1c;margin-top:8px"></div>
+    <div class="modal-actions"><button id="profile-cancel" class="ui-btn">閉じる</button><button id="save-profile" class="ui-btn primary">プロフィールを保存</button></div>
+  </div>
+</div>
+
+
+<div id="cosmetic-workspace" role="dialog" aria-modal="true" aria-label="ショップと着せ替え">
+<header id="cosmetic-workspace-head"><div><div i
+POS 160293
+nce();trackPresence(true);}
+}
+function clearKeys(){const wasCrouched=state.crouched;state.keys.clear();state.crouched=false;if(wasCrouched&&!state.seatedAt){state.camera.position.y=(state.cinemaGroundY||0)+1.68+state.jumpHeight;applyAvatarPose(state.playerAvatar,'stand');trackPresence(true);}}
+function movementAllowed(){return !state.seatedAt&&!$('profile-modal').classList.contains('show')&&!$('pc-app-modal').classList.contains('show')&&!$('terminal-pc-modal').classList.contains('show')&&!state.emergencyVisible;}
+function updateMovement(dt){
+  if(!movementAllowed())return;
+  updateRoomState();
+  let f=(state.keys.has('w')||state.keys.has('arrowup')?1:0)-(state.keys.has('s')||state.keys.has('arrowdown')?1:0);
+  let r=(state.keys.has('d')||state.keys.has('arrowright')?1:0)-(state.keys.has('a')||state.keys.has('arrowleft')?1:0);
+  if(!f&&!r)return;
+  const len=Math.hypot(f,r)||1;f/=len;r/=len;
+  const speed=4.3,dx=(-Math.sin(state.yaw)*f+Math.cos(state.yaw)*r)*speed*dt,dz=(-Math.cos(state.yaw)*f-Math.sin(state.yaw)*r)*speed*dt;
+  const x=state.camera.position.x,z=state.camera.position.z;let moved=false;
+  if(canMoveTo(x+dx,z,x,z)){state.camera.position.x=x+dx;moved=true;}
+  const cx=state.camera.position.x,cz=state.camera.position.z;
+  if(canMoveTo(cx,cz+dz,cx,cz)){state.camera.position.z=cz+dz;moved=true;}
+  if(moved){
+    const nextGround=getCinemaGroundHeight(state.camera.position.x,state.camera.position.z);
+    const delta=nextGround-(Number(state.cinemaGroundY)||0);
+    if(Math.abs(delta)>.0001){state.cinemaGroundY=nextGround;state.camera.position.y+=delta;if(state.playerAvatar)state.playerAvatar.position.y+=delta;}
+    updateRoomState();
+  }
+}
+function updateJump(dt){
+  if(state.seatedAt)return;
+  const groundY=Math.max(0,Number(state.cinemaGroundY)||0);
+  const oldFeet=groundY+Math.max(0,Number(state.jumpHeight)||0);
+  const bodyHeight=state.crouched?1.22:1.78,radius=.34,x=state.camera.position.x,z=state.camera.position.z;
+  if(state.jumpHeight>0||state.jumpVelocity>0){
+    state.jumpVelocity-=13.5*dt;
+    let nextFeet=Math.max(groundY,oldFeet+state.jumpVelocity*dt),landing=null,ceiling=null;
+    for(const b of state.colliders){
+      const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(
+POS 225746
+;state.profiles.set(data.user_id,data);state.lastSeenAt=performance.now();await loadEscapeImage();await state.supabase.from('whitespace_profiles').update({last_seen_at:new Date().toISOString()}).eq('user_id',state.user.id);applyLocalProfileToAvatar();}
+}
+function openProfileModal(first=false){exitWorldPointerLock();state.profileFirstSetup=first;$('profile-modal').classList.add('show');$('profile-title').textContent=first?'はじめてのプロフィール設定':'プロフィール';$('profile-intro').textContent=first?'名前・アカウント名・スキンを設定してください。':'表示名・アカウント名・スキンはいつでも変更できます。住所・電話番号などの個人情報は入力しないでください。';$('profile-cancel').style.display=first?'none':'inline-block';$('display-name').value=state.profile?.display_name||'';$('account-handle').value=state.profile?.handle||'';$('profile-error').textContent='';state.pendingSkin=state.profile?.skin_html||state.pendingSkin||'';state.pendingEscapeFile=null;$('profile-escape-file').value='';showSkinPreview();}
+async function saveProfile(){
+  const display=$('display-name').value.trim();const handle=$('account-handle').value.trim().toLowerCase();$('profile-error').textContent='';
+  if(display.length<2||display.length>20){$('profile-error').textContent='表示名は2〜20文字で入力してください。';return;}
+  if(!/^[a-z0-9_]{3,16}$/.test(handle)){$('profile-error').textContent='アカウント名は英小文字・数字・_ の3〜16文字にしてください。';return;}
+  if(state.pendingSkin.length>MAX_SKIN_CHARS){$('profile-error').textContent='HTMLスキンは40KB以内にしてください。';return;}
+  if(state.profileFirstSetup&&!state.escapeImagePath&&!state.pendingEscapeFile){$('profile-error').textContent='初回設定では緊急回避画像を1枚選択してください。';return;}
+  $('save-profile').disabled=true;let uploadedEscapePath=null;
+  try{
+    if(state.pendingEscapeFile){const file=state.pendingEscapeFile;if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024)throw new Error('緊急回避画像はJPEG・PNG・WebP・GIFの10MB以内にしてください。');uploadedEscapePath=`${state.user.id}/emergency_${crypto.randomUUID()}.${file.type.split('/')[1].replace('jpeg','jpg')}`;const {error:upErr}=await state.supabase.storage.from('whitespace-profile-assets').upload(uploadedEscapePath,file,{upsert:false,contentType:file.type});if(upErr)throw upErr;state.escapeImagePath=uploadedEscapePath;}
+    const payload={user_id:state.user.id,displa
+
+===== 詳細 =====
+POS 26397
+div id="identity-sub">ONLINE CAMPUS · SHARED WORLD</div>
+    <div id="status-pill"><i></i><span id="connection-status">接続準備中</span></div>
+  </div>
+  <div id="top-actions" class="glass">
+    <button id="developer-exit" class="ui-btn" type="button">開発者モード解除</button><button id="details-button" class="ui-btn" aria-haspopup="true" aria-expanded="false">詳細 ▾</button>
+  </div>
+</div>
+<div id="profile-menu" class="glass">
+  <div class="menu-status" style="padding:8px 10px 9px;border-bottom:1px solid var(--line);margin-bottom:5px"><strong>２年B組（2026年度）</strong><small id="account-email-label" style="display:none!important"></small></div>
+  <button id="menu-return-terminal" type="button">↩ 帰還</button><button id="menu-settings" style="display:none!important">⚙️ 設定</button>
+  <button id="menu-profile">👤 プロフィール</button><button id="menu-shop">🛍️ ショップ <span id="menu-shop-balance" style="float:right">G --</span></button>
+  <button id="menu-chat">💬 チャット</button>
+  <button id="menu-build-mode" style="display:none">🏗️ 建築モード</button>
+  <button id="menu-notify" style="display:none!important">🔔 通知設定</button>
+  <button id="menu-emergency">🖼️ 緊急回避画像</button>
+  <button id="menu-rules" style="display:none!important">🛡️ 安全・プライバシー</button>
+  <button id="menu-signout" style="display:none!important">↪ サインアウト</button>
+</div>
+<div id="settings-modal">
+  <div class="modal glass">
+    <h2>緊急回避画像の設定</h2>
+    <p>緊急回避画面に表示する画像を設定・変更できます。</p><div class="field" style="display:none!important"><label>登録メールアドレス</label><input id="settings-account-email" type="email" readonly value=""></div>
+    <div class="field"><label>緊急回避画像（ESCで表示）</label><img id="escape-image-preview" alt="緊急回避画像プレビュー"><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="escape-image-upload-button" class="ui-btn soft">画像を設定・変更</button><button id="escape-image-remove" class="ui-btn">画像を削除</button><input id="escape-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div><div class="modal-help">画像は非公開のSupabaseストレージに保存されます。10MBまで。</div></div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button id="settings-profile" class="ui-btn soft">👤 プロフィール・スキン</button>
+      <button id="settings-close" class="ui-btn">閉じる</
+POS 33410
+ile-open-wardrobe" type="button" class="ui-btn soft">👕 アバター着せ替え・外見設定</button><div class="modal-help">衣服・顔・髪・身長などを変更できます。</div></div><div class="field"><label for="profile-escape-file">緊急回避画像（初回設定・必須）</label><input id="profile-escape-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="modal-help">ESCキーでいつでも表示する画像です。あとから詳細 → 設定で変更できます。10MBまで。</div></div>
+    <div class="notice">メールアドレスはSupabase Authに保存されます。確認メールを開いて登録を完了してください。表示名とアカウント名は他の参加者に表示されます。</div>
+    <div id="profile-error" class="modal-help" style="color:#b91c1c;margin-top:8px"></div>
+    <div class="modal-actions"><button id="profile-cancel" class="ui-btn">閉じる</button><button id="save-profile" class="ui-btn primary">プロフィールを保存</button></div>
+  </div>
+</div>
+
+
+<div id="cosmetic-workspace" role="dialog" aria-modal="true" aria-label="ショップと着せ替え">
+<header id="cosmetic-workspace-head"><div><div id="cosmetic-workspace-title">CLASSROOM · SHOP</div><div id="cosmetic-workspace-sub">500 ITEMS · 20 CATEGORIES</div></div><div id="cosmetic-workspace-actions"><div id="cosmetic-g-balance">G --</div><button id="cosmetic-workspace-close" type="button" aria-label="閉じる">×</button></div></header>
+<div id="cosmetic-workspace-body"><nav id="cosmetic-category-list"></nav>
+<section id="cosmetic-catalog-panel"><div id="cosmetic-catalog-tools"><input id="cosmetic-search" type="search" placeholder="商品名・カテゴリを検索"><select id="cosmetic-sort"><option value="price_desc">高価な順</option><option value="price_asc">安い順</option><option value="name_asc">名前順</option></select><span id="cosmetic-count">500 ITEMS</span></div><div id="cosmetic-item-grid"></div></section>
+<aside id="cosmetic-preview-panel"><div id="cosmetic-preview-title">3D AVATAR PREVIEW</div><div id="cosmetic-preview-stage"><canvas id="cosmetic-preview-canvas"></canvas><div id="cosmetic-preview-hint">ドラッグして360°回転</div></div>
+<div id="cosmetic-appearance-controls">
+<label class="cosmetic-control"><span>身長</span><input id="cosmetic-height" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-height-value">100%</output></label>
+<label class="cosmetic-control"><span>脚の比率</span><input id="cosmetic-leg" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-l
+POS 42044
+iv id="build-selection-label">家具を選び、床または机の天板をクリック</div>
+  <button id="build-exit" class="ui-btn primary" style="width:100%;margin-top:7px">建築モードを終了</button>
+</div>
+<div id="emergency-overlay" role="dialog" aria-label="緊急回避画面"><img id="emergency-image" alt="緊急回避画像"><div id="emergency-empty" class="emergency-empty">緊急回避画像が設定されていません。<br>ESCをもう一度押して戻り、詳細 → 設定から画像を設定してください。</div><button id="emergency-exit" class="ui-btn">戻る（ESC）</button></div>
+<div id="boot-blocker"><div id="boot-card" class="glass"><h1>２年B組（2026年度）</h1><p>オンラインワールドを準備しています。</p><div id="boot-progress" class="modal-help">Supabase接続を確認中…</div><div id="boot-error"></div></div></div>
+
+<script>
+(() => {
+'use strict';
+
+// Supabase project selected from the connected account: MEGA-LABYRINTH-ONLINE.
+const SUPABASE_URL = 'https://cxnuodmwgjpyjmupimlp.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5JFBVP3-poCGMnWk9vgnqQ_7q9ewOAz';
+const REMOTE_GAME_URL = 'https://ymcraft-26-3.onrender.com';
+const CHAT_BUCKET = 'whitespace-chat-attachments';
+const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+const MAX_SKIN_CHARS = 40000;
+const $ = (id) => document.getElementById(id);
+const state = {
+  user:null, profile:null, room:'terminal', yaw:0, pitch:0, seatedAt:null, deviceBound:false,
+  isDragging:false, dragMoved:false, lastPointer:null, keys:new Set(), crouched:false, jumpHeight:0, jumpVelocity:0, emergencyVisible:false,
+  doorOpen:false, cinemaDoorOpen:false, online:false, supabase:null, worldChannel:null, chatChannel:null,
+  currentDest:{type:'operator',userId:null,label:'運営への報告'},
+  directory:[], profiles:new Map(), remote:new Map(), messageRows:[], readSet:new Set(),
+  muted:new Set(), unread:{operator:0,community:0},
+  pendingSkin:'', selectedFile:null, notifyEnabled:true, isAdmin:false, devMode:false, operatorReplyTo:null, doorSyncInitialized:false, developerReturnDest:null,lastNonOperatorDest:{type:'community',userId:null,label:'共同'},
+  escapeImagePath:null, escapeImageUrl:null, pendingEscapeFile:null, profileFirstSetup:false, seatClaims:new Map(), seats:[], seatPending:false, lastSeatHeartbeat:0, lastSeatRefreshAt:0, cinemaScreen:null, cinemaTexture:null, cinemaChannelReady:false, cinemaStateLoaded:false, cinemaPlaybackStatus:'idle', applyingCinema
+
+===== function buildPerson( =====
+POS 77437
+,m);t.position.set(xs[i],.071+h*.56,-.006);group.add(t);}const th=new THREE.Mesh(new THREE.CylinderGeometry(.014,.018,.075,8),m);th.position.set(-.078,.008,-.004);th.rotation.z=-.72;group.add(th);const tt=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),m);tt.position.set(-.105,.036,-.004);group.add(tt);group.userData.skinMaterial=m;return group;}function buildPerson(parent,color=0x3b82f6){
+  const root=new THREE.Group();parent.add(root);
+  const shirt=mat(color,.72),pants=mat(0x475569,.86),skin=mat(0xf1c7a5,.9),shoe=mat(0x1e293b,.7),hair=mat(0x334155,.8);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.31,.38,.78,18),shirt);torso.position.y=1.24;torso.castShadow=true;root.add(torso);
+  const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.33,16,12),shirt);shoulders.scale.set(1,.52,.78);shoulders.position.y=1.58;root.add(shoulders);
+  const hips=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),pants);hips.scale.set(1,.55,.8);hips.position.y=.84;root.add(hips);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.16,12),skin);neck.position.y=1.72;root.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.235,20,16),skin);head.position.y=1.98;head.castShadow=true;root.add(head);
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.245,16,10,0,Math.PI*2,0,Math.PI*.52),hair);hairCap.position.y=2.08;root.add(hairCap);
+  const leftLeg=addRoundedLimb(root,.125,.54,pants,-.16,.43,0),rightLeg=addRoundedLimb(root,.125,.54,pants,.16,.43,0);
+  const leftFoot=addBox(root,.22,.12,.38,-.16,.12,.09,shoe,true,true),rightFoot=addBox(root,.22,.12,.38,.16,.12,.09,shoe,true,true);
+  const leftArm=addRoundedLimb(root,.095,.54,skin,-.405,1.25,0,.1),rightArm=addRoundedLimb(root,.095,.54,skin,.405,1.25,0,-.1);
+  const leftHand=buildFiveFingerHand(skin);leftHand.position.set(-.47,.96,0);root.add(leftHand);
+  const rightHand=buildFiveFingerHand(skin);rightHand.position.set(.47,.96,0);root.add(rightHand);
+  root.userData.head=head;root.userData.parts={torso,shoulders,hips,neck,head,hairCap,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand,shirtMaterial:shirt,pantsMaterial:pants,skinMaterial:skin,shoeMaterial:shoe,hairMaterial:hair,base:{shirt:shirt.color.getHex(),pants:pants.col
+
+===== function buildHand( =====
+NOT FOUND
+
+===== function buildFinger( =====
+NOT FOUND
+
+===== function makeAvatar =====
+NOT FOUND
+
+===== avatarCanvas =====
+NOT FOUND
+
+===== profile-avatar =====
+NOT FOUND
+
+===== avatar-preview =====
+NOT FOUND
+
+===== Game Center =====
+POS 63821
+door.
+  const lampMat=new THREE.MeshStandardMaterial({color:active?0x60a5fa:0xcbd5e1,emissive:active?0x2563eb:0x64748b,emissiveIntensity:active?.62:.12,roughness:.35});
+  const lamp=addBox(group,.42,.07,.07,0,3.63,.19,lampMat,false,false);lamp.userData.isDoor=true;
+  addTextSign(group,active?(index==='CINEMA'?'CINEMA // ENTER':String(index)==='2'?'GAME CENTER':index==='ROOM1_RETURN'?'RETURN // ROOM 01':index==='ROOM2_RETURN'?'RETURN // GAME CENTER':index==='CINEMA_RETURN'?'RETURN // CINEMA':'01 // YMcfaft'):String(index).padStart(2,'0')+' // RESERVED',0,4.48,.18,0,2.9,.55,'#ffffff',active?'#1d4ed8':'#64748b');
+  if(!active){const lock=addTextSign(group,'COMING SOON',0,.52,.22,0,1.45,.3,'#f8fafc','#64748b');lock.scale.set(.9,.9,1);}
+  state.doorMeshes.push({group,pivot,leaf,index,active,open:false,x,z});return group;
+}
+function buildSofa(parent,x,z,rotation=0){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;g.userData.isSofa=true;parent.add(g);
+    const fabric=getClassroomChairFabricMaterial(0x315f68),accent=getClassroomChairFabricMaterial(0x397b7d),feet=mat(0x695441,.42,.48);
+    addSoftFurnitureCushion(g,3.75,.52,1.12,0,.53,0,fabric,false);
+    for(let i=0;i<3;i++){const backrest=addSoftFurnitureCushion(g,1.18,.96,.34,-1.18+i*1.18,1.38,-.39,accent,false);backrest.userData.seatBackrest=true;}
+    addSoftFurnitureCushion(g,.48,.78,1.14,-1.68,.84,0,fabric,false);
+    addSoftFurnitureCushion(g,.48,.78,1.14,1.68,.84,0,fabric,false);
+    const cushions=[];
+    for(let i=0;i<5;i++){
+      const px=-1.36+i*.68;
+      const c=addSoftFurnitureCushion(g,.72,.28,.9,px,.86,.035,getClassroomChairFabricMaterial([0xc77755,0xd8ad64,0x527d76,0x9a6a52,0xd8ad64][i]),true);
+      cushions.push(c);
+    }
+    for(const px of [-1.55,1.55])for(const pz of [-.36,.36])addFurnitureLeg(g,px,.22,pz,feet,0,0);
+    g.userData.seatCushions=cushions;return g;
+  }
+
+  // Shared, subtle woven upholstery texture for all classroom and cinema chairs.// Shared, subtle woven upholstery texture for all classroom and cinema chairs.
+let classroomChairFabricMap=null;const classroomChairFabricMaterials=new Map();
+function getClassroomChairFabricMaterial(baseColor=0x285d94){
+  if(!classroomChairFabricMap){
+    const canvas=docume
+POS 63911
+ive:active?0x2563eb:0x64748b,emissiveIntensity:active?.62:.12,roughness:.35});
+  const lamp=addBox(group,.42,.07,.07,0,3.63,.19,lampMat,false,false);lamp.userData.isDoor=true;
+  addTextSign(group,active?(index==='CINEMA'?'CINEMA // ENTER':String(index)==='2'?'GAME CENTER':index==='ROOM1_RETURN'?'RETURN // ROOM 01':index==='ROOM2_RETURN'?'RETURN // GAME CENTER':index==='CINEMA_RETURN'?'RETURN // CINEMA':'01 // YMcfaft'):String(index).padStart(2,'0')+' // RESERVED',0,4.48,.18,0,2.9,.55,'#ffffff',active?'#1d4ed8':'#64748b');
+  if(!active){const lock=addTextSign(group,'COMING SOON',0,.52,.22,0,1.45,.3,'#f8fafc','#64748b');lock.scale.set(.9,.9,1);}
+  state.doorMeshes.push({group,pivot,leaf,index,active,open:false,x,z});return group;
+}
+function buildSofa(parent,x,z,rotation=0){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;g.userData.isSofa=true;parent.add(g);
+    const fabric=getClassroomChairFabricMaterial(0x315f68),accent=getClassroomChairFabricMaterial(0x397b7d),feet=mat(0x695441,.42,.48);
+    addSoftFurnitureCushion(g,3.75,.52,1.12,0,.53,0,fabric,false);
+    for(let i=0;i<3;i++){const backrest=addSoftFurnitureCushion(g,1.18,.96,.34,-1.18+i*1.18,1.38,-.39,accent,false);backrest.userData.seatBackrest=true;}
+    addSoftFurnitureCushion(g,.48,.78,1.14,-1.68,.84,0,fabric,false);
+    addSoftFurnitureCushion(g,.48,.78,1.14,1.68,.84,0,fabric,false);
+    const cushions=[];
+    for(let i=0;i<5;i++){
+      const px=-1.36+i*.68;
+      const c=addSoftFurnitureCushion(g,.72,.28,.9,px,.86,.035,getClassroomChairFabricMaterial([0xc77755,0xd8ad64,0x527d76,0x9a6a52,0xd8ad64][i]),true);
+      cushions.push(c);
+    }
+    for(const px of [-1.55,1.55])for(const pz of [-.36,.36])addFurnitureLeg(g,px,.22,pz,feet,0,0);
+    g.userData.seatCushions=cushions;return g;
+  }
+
+  // Shared, subtle woven upholstery texture for all classroom and cinema chairs.// Shared, subtle woven upholstery texture for all classroom and cinema chairs.
+let classroomChairFabricMap=null;const classroomChairFabricMaterials=new Map();
+function getClassroomChairFabricMaterial(baseColor=0x285d94){
+  if(!classroomChairFabricMap){
+    const canvas=document.createElement('canvas');
+    canvas.width=128;canvas.height=128;
+    const ctx=canvas.g
+POS 100372
+000,10010,10020]){
+  addBox(gameCenterRoot,3.4,3.2,.22,x,3.4,z,room2Velvet);
+  addBox(gameCenterRoot,2.8,.12,.12,x,5.0,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x-1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x+1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+}
+addTextSign(gameCenterRoot,'THE GRAND GAME CENTER',10000,6.7,9967,0,8.4,.9,'#ffedc4','#45233b');
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',10000,3.35,9974.8,0,5.2,.52,'#fff1d5','#45233b');
+addTextSign(gameCenterRoot,'EXIT TO CLASSROOM',9957,4.85,10031,Math.PI,4.8,.52,'#fff1d5','#45233b');
+addGameCenterLight(0xffdf9a,2.3,150,10000,6.3,10000);
+addGameCenterLight(0x45c9c2,1.0,85,10000,4.8,9973);
+addGameCenterLight(0xf7c88a,1.1,65,10000,4.5,10027);
+const gcCarpet=addBox(gameCenterRoot,14,.035,4.4,10000,.012,9978.2,mat(0x203e47,.86,.08),false,false);gcCarpet.userData.nonCollidingDecoration=true;
+for(const x of [9993.15,10006.85]){const edge=addBox(gameCenterRoot,.055,.045,4.35,x,.035,9978.2,room2Gold,false,false);edge.userData.nonCollidingDecoration=true;}
+const gcReception=new THREE.Group();gcReception.position.set(10000,0,9974);gameCenterRoot.add(gcReception);
+addBox(gcReception,12.8,1.02,1.95,0,.56,0,room2Dark);
+addBox(gcReception,13.1,.16,2.15,0,1.13,0,room2Gold);
+addBox(gcReception,10.8,.1,.09,0,.63,1.02,mat(0xffe3a5,.28,.62),false,false);
+for(const x of [-5.7,5.7])addBox(gcReception,.16,1.45,.16,x,.72,-.12,room2Gold,false,false);
+addTextSign(gcReception,'INFORMATION',0,1.95,1.08,0,4.5,.38,'#fff0cf','#1d333b');
+addGameCenterLight(0xffd89a,1.25,26,10000,3.2,9974);
+const gcCabinetBody=mat(0x142d37,.3,.58),gcCabinetGold=mat(0xd1ad68,.28,.7);
+const gcCabinetColors=[0x38aaa4,0xd58b58,0x648cc4,0x9e75b2];
+for(const [side,gx] of [[-1,9960.6],[1,10039.4]]){
+  for(const [i,z] of [9978,9992,10008,10022].entries()){
+    const cabinet=new THREE.Group();cabinet.position.set(gx,0,z);cabinet.rotation.y=side<0?Math.PI/2:-Math.PI/2;gameCenterRoot.add(cabinet);
+    addBox(cabinet,1.2,2.38,.92,0,1.19,0,gcCabinetBody,false,false);
+    addBox(cabinet,1.28,.09,1.0,0,2.38,0,gcCabinetGold,false,false);
+    addBox(cabinet,1.05,.82,.075,0,1.72,.49,mat(gcCabinetColors[i],.24,.25),false,false);
+    addBox(cabinet,.78,.055,.
+POS 100470
+ot,2.8,.12,.12,x,5.0,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x-1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x+1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+}
+addTextSign(gameCenterRoot,'THE GRAND GAME CENTER',10000,6.7,9967,0,8.4,.9,'#ffedc4','#45233b');
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',10000,3.35,9974.8,0,5.2,.52,'#fff1d5','#45233b');
+addTextSign(gameCenterRoot,'EXIT TO CLASSROOM',9957,4.85,10031,Math.PI,4.8,.52,'#fff1d5','#45233b');
+addGameCenterLight(0xffdf9a,2.3,150,10000,6.3,10000);
+addGameCenterLight(0x45c9c2,1.0,85,10000,4.8,9973);
+addGameCenterLight(0xf7c88a,1.1,65,10000,4.5,10027);
+const gcCarpet=addBox(gameCenterRoot,14,.035,4.4,10000,.012,9978.2,mat(0x203e47,.86,.08),false,false);gcCarpet.userData.nonCollidingDecoration=true;
+for(const x of [9993.15,10006.85]){const edge=addBox(gameCenterRoot,.055,.045,4.35,x,.035,9978.2,room2Gold,false,false);edge.userData.nonCollidingDecoration=true;}
+const gcReception=new THREE.Group();gcReception.position.set(10000,0,9974);gameCenterRoot.add(gcReception);
+addBox(gcReception,12.8,1.02,1.95,0,.56,0,room2Dark);
+addBox(gcReception,13.1,.16,2.15,0,1.13,0,room2Gold);
+addBox(gcReception,10.8,.1,.09,0,.63,1.02,mat(0xffe3a5,.28,.62),false,false);
+for(const x of [-5.7,5.7])addBox(gcReception,.16,1.45,.16,x,.72,-.12,room2Gold,false,false);
+addTextSign(gcReception,'INFORMATION',0,1.95,1.08,0,4.5,.38,'#fff0cf','#1d333b');
+addGameCenterLight(0xffd89a,1.25,26,10000,3.2,9974);
+const gcCabinetBody=mat(0x142d37,.3,.58),gcCabinetGold=mat(0xd1ad68,.28,.7);
+const gcCabinetColors=[0x38aaa4,0xd58b58,0x648cc4,0x9e75b2];
+for(const [side,gx] of [[-1,9960.6],[1,10039.4]]){
+  for(const [i,z] of [9978,9992,10008,10022].entries()){
+    const cabinet=new THREE.Group();cabinet.position.set(gx,0,z);cabinet.rotation.y=side<0?Math.PI/2:-Math.PI/2;gameCenterRoot.add(cabinet);
+    addBox(cabinet,1.2,2.38,.92,0,1.19,0,gcCabinetBody,false,false);
+    addBox(cabinet,1.28,.09,1.0,0,2.38,0,gcCabinetGold,false,false);
+    addBox(cabinet,1.05,.82,.075,0,1.72,.49,mat(gcCabinetColors[i],.24,.25),false,false);
+    addBox(cabinet,.78,.055,.06,0,1.22,.51,gcCabinetGold,false,false);
+    addBox(cabinet,.19,.11,.14,-.24,1.12,.54,mat(0xe7c56
+POS 103203
+gameCenterRoot,4.8,.035,26,9957,.022,10022,mat(0x203e47,.86,.08),false,false);gcEntranceRunner.userData.nonCollidingDecoration=true;
+for(const side of [-1,1]){const runnerEdge=addBox(gameCenterRoot,.055,.04,25.8,9957+side*2.34,.045,10022,room2Gold,false,false);runnerEdge.userData.nonCollidingDecoration=true;}
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',9957,4.9,10027,0,5.6,.56,'#fff1d5','#45233b');
+const room2DeskMat=applyClassroomMaterialFinish(mat(0x8e7055,.58,.12),'wood');
+const room2LegMat=mat(0x717d83,.44,.42);
+let room2SeatIndex=0;
+for(const z of [9984,9998,10012,10026])for(const x of [9972,9986,10000,10014,10028]){
+  const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);gameCenterRoot.add(deskGroup);
+  const top=addBox(deskGroup,3.5,.16,1.55,0,.98,0,room2DeskMat);top.userData.placementSurface='desk';
+  for(const sx of [-1,1])for(const sz of [-.5,.5])addBox(deskGroup,.12,.92,.12,sx,.45,sz,room2LegMat);
+  registerBuildable(deskGroup,'builtin:desk:game2:'+(++room2SeatIndex),'desk','game2');
+  deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[3.6,1.65];
+  const chair=buildChair(gameCenterRoot,x,z+2.0,Math.PI);
+  registerChair(chair,'classroom-build-00000000-0000-4000-8000-'+String(200+room2SeatIndex).padStart(12,'0'));
+}
+ buildDoor(gameCenterRoot,9957,10035.17,'ROOM2_RETURN',true);const gameCenterReturnDoor=state.doorMeshes[state.doorMeshes.length-1];gameCenterReturnDoor.x=9957;gameCenterReturnDoor.z=10035.17;
+ gameCenterRoot.updateMatrixWorld(true);world.updateMatrixWorld(true);
+for(const child of [...gameCenterRoot.children])world.attach(child);
+world.remove(gameCenterRoot);world.updateMatrixWorld(true);
+const wallMat=mat(0xe5d8c4,.92);
+  // Real opening for Room 01 in the north wall.
+  /* Removed duplicate north divider wall: the shell now has one aligned X=-18 doorway. */
+  // Decorative wall ribs and soft lounge seating.
+  for(let i=0;i<9;i++){const x=-18+i*4.5;addBox(world,.045,4.3,.06,x,3.0,15.75,mat(0xdbeafe,.4),false,false);}
+  const sofas=[buildSofa(world,-12,5,0),buildSofa(world,0,8,Math.PI),buildSofa(world,12,5,0)];sofas.forEach((g,i)=>registerSofa(g,i+1));
+  const tableMat=applyClassroomMaterialFinish(mat(0x9a7555,.62,.12),'wood'),legMat=mat(0x6f756d,.46
+
+===== GAME CENTER =====
+POS 63821
+door.
+  const lampMat=new THREE.MeshStandardMaterial({color:active?0x60a5fa:0xcbd5e1,emissive:active?0x2563eb:0x64748b,emissiveIntensity:active?.62:.12,roughness:.35});
+  const lamp=addBox(group,.42,.07,.07,0,3.63,.19,lampMat,false,false);lamp.userData.isDoor=true;
+  addTextSign(group,active?(index==='CINEMA'?'CINEMA // ENTER':String(index)==='2'?'GAME CENTER':index==='ROOM1_RETURN'?'RETURN // ROOM 01':index==='ROOM2_RETURN'?'RETURN // GAME CENTER':index==='CINEMA_RETURN'?'RETURN // CINEMA':'01 // YMcfaft'):String(index).padStart(2,'0')+' // RESERVED',0,4.48,.18,0,2.9,.55,'#ffffff',active?'#1d4ed8':'#64748b');
+  if(!active){const lock=addTextSign(group,'COMING SOON',0,.52,.22,0,1.45,.3,'#f8fafc','#64748b');lock.scale.set(.9,.9,1);}
+  state.doorMeshes.push({group,pivot,leaf,index,active,open:false,x,z});return group;
+}
+function buildSofa(parent,x,z,rotation=0){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;g.userData.isSofa=true;parent.add(g);
+    const fabric=getClassroomChairFabricMaterial(0x315f68),accent=getClassroomChairFabricMaterial(0x397b7d),feet=mat(0x695441,.42,.48);
+    addSoftFurnitureCushion(g,3.75,.52,1.12,0,.53,0,fabric,false);
+    for(let i=0;i<3;i++){const backrest=addSoftFurnitureCushion(g,1.18,.96,.34,-1.18+i*1.18,1.38,-.39,accent,false);backrest.userData.seatBackrest=true;}
+    addSoftFurnitureCushion(g,.48,.78,1.14,-1.68,.84,0,fabric,false);
+    addSoftFurnitureCushion(g,.48,.78,1.14,1.68,.84,0,fabric,false);
+    const cushions=[];
+    for(let i=0;i<5;i++){
+      const px=-1.36+i*.68;
+      const c=addSoftFurnitureCushion(g,.72,.28,.9,px,.86,.035,getClassroomChairFabricMaterial([0xc77755,0xd8ad64,0x527d76,0x9a6a52,0xd8ad64][i]),true);
+      cushions.push(c);
+    }
+    for(const px of [-1.55,1.55])for(const pz of [-.36,.36])addFurnitureLeg(g,px,.22,pz,feet,0,0);
+    g.userData.seatCushions=cushions;return g;
+  }
+
+  // Shared, subtle woven upholstery texture for all classroom and cinema chairs.// Shared, subtle woven upholstery texture for all classroom and cinema chairs.
+let classroomChairFabricMap=null;const classroomChairFabricMaterials=new Map();
+function getClassroomChairFabricMaterial(baseColor=0x285d94){
+  if(!classroomChairFabricMap){
+    const canvas=docume
+POS 63911
+ive:active?0x2563eb:0x64748b,emissiveIntensity:active?.62:.12,roughness:.35});
+  const lamp=addBox(group,.42,.07,.07,0,3.63,.19,lampMat,false,false);lamp.userData.isDoor=true;
+  addTextSign(group,active?(index==='CINEMA'?'CINEMA // ENTER':String(index)==='2'?'GAME CENTER':index==='ROOM1_RETURN'?'RETURN // ROOM 01':index==='ROOM2_RETURN'?'RETURN // GAME CENTER':index==='CINEMA_RETURN'?'RETURN // CINEMA':'01 // YMcfaft'):String(index).padStart(2,'0')+' // RESERVED',0,4.48,.18,0,2.9,.55,'#ffffff',active?'#1d4ed8':'#64748b');
+  if(!active){const lock=addTextSign(group,'COMING SOON',0,.52,.22,0,1.45,.3,'#f8fafc','#64748b');lock.scale.set(.9,.9,1);}
+  state.doorMeshes.push({group,pivot,leaf,index,active,open:false,x,z});return group;
+}
+function buildSofa(parent,x,z,rotation=0){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;g.userData.isSofa=true;parent.add(g);
+    const fabric=getClassroomChairFabricMaterial(0x315f68),accent=getClassroomChairFabricMaterial(0x397b7d),feet=mat(0x695441,.42,.48);
+    addSoftFurnitureCushion(g,3.75,.52,1.12,0,.53,0,fabric,false);
+    for(let i=0;i<3;i++){const backrest=addSoftFurnitureCushion(g,1.18,.96,.34,-1.18+i*1.18,1.38,-.39,accent,false);backrest.userData.seatBackrest=true;}
+    addSoftFurnitureCushion(g,.48,.78,1.14,-1.68,.84,0,fabric,false);
+    addSoftFurnitureCushion(g,.48,.78,1.14,1.68,.84,0,fabric,false);
+    const cushions=[];
+    for(let i=0;i<5;i++){
+      const px=-1.36+i*.68;
+      const c=addSoftFurnitureCushion(g,.72,.28,.9,px,.86,.035,getClassroomChairFabricMaterial([0xc77755,0xd8ad64,0x527d76,0x9a6a52,0xd8ad64][i]),true);
+      cushions.push(c);
+    }
+    for(const px of [-1.55,1.55])for(const pz of [-.36,.36])addFurnitureLeg(g,px,.22,pz,feet,0,0);
+    g.userData.seatCushions=cushions;return g;
+  }
+
+  // Shared, subtle woven upholstery texture for all classroom and cinema chairs.// Shared, subtle woven upholstery texture for all classroom and cinema chairs.
+let classroomChairFabricMap=null;const classroomChairFabricMaterials=new Map();
+function getClassroomChairFabricMaterial(baseColor=0x285d94){
+  if(!classroomChairFabricMap){
+    const canvas=document.createElement('canvas');
+    canvas.width=128;canvas.height=128;
+    const ctx=canvas.g
+POS 100372
+000,10010,10020]){
+  addBox(gameCenterRoot,3.4,3.2,.22,x,3.4,z,room2Velvet);
+  addBox(gameCenterRoot,2.8,.12,.12,x,5.0,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x-1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x+1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+}
+addTextSign(gameCenterRoot,'THE GRAND GAME CENTER',10000,6.7,9967,0,8.4,.9,'#ffedc4','#45233b');
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',10000,3.35,9974.8,0,5.2,.52,'#fff1d5','#45233b');
+addTextSign(gameCenterRoot,'EXIT TO CLASSROOM',9957,4.85,10031,Math.PI,4.8,.52,'#fff1d5','#45233b');
+addGameCenterLight(0xffdf9a,2.3,150,10000,6.3,10000);
+addGameCenterLight(0x45c9c2,1.0,85,10000,4.8,9973);
+addGameCenterLight(0xf7c88a,1.1,65,10000,4.5,10027);
+const gcCarpet=addBox(gameCenterRoot,14,.035,4.4,10000,.012,9978.2,mat(0x203e47,.86,.08),false,false);gcCarpet.userData.nonCollidingDecoration=true;
+for(const x of [9993.15,10006.85]){const edge=addBox(gameCenterRoot,.055,.045,4.35,x,.035,9978.2,room2Gold,false,false);edge.userData.nonCollidingDecoration=true;}
+const gcReception=new THREE.Group();gcReception.position.set(10000,0,9974);gameCenterRoot.add(gcReception);
+addBox(gcReception,12.8,1.02,1.95,0,.56,0,room2Dark);
+addBox(gcReception,13.1,.16,2.15,0,1.13,0,room2Gold);
+addBox(gcReception,10.8,.1,.09,0,.63,1.02,mat(0xffe3a5,.28,.62),false,false);
+for(const x of [-5.7,5.7])addBox(gcReception,.16,1.45,.16,x,.72,-.12,room2Gold,false,false);
+addTextSign(gcReception,'INFORMATION',0,1.95,1.08,0,4.5,.38,'#fff0cf','#1d333b');
+addGameCenterLight(0xffd89a,1.25,26,10000,3.2,9974);
+const gcCabinetBody=mat(0x142d37,.3,.58),gcCabinetGold=mat(0xd1ad68,.28,.7);
+const gcCabinetColors=[0x38aaa4,0xd58b58,0x648cc4,0x9e75b2];
+for(const [side,gx] of [[-1,9960.6],[1,10039.4]]){
+  for(const [i,z] of [9978,9992,10008,10022].entries()){
+    const cabinet=new THREE.Group();cabinet.position.set(gx,0,z);cabinet.rotation.y=side<0?Math.PI/2:-Math.PI/2;gameCenterRoot.add(cabinet);
+    addBox(cabinet,1.2,2.38,.92,0,1.19,0,gcCabinetBody,false,false);
+    addBox(cabinet,1.28,.09,1.0,0,2.38,0,gcCabinetGold,false,false);
+    addBox(cabinet,1.05,.82,.075,0,1.72,.49,mat(gcCabinetColors[i],.24,.25),false,false);
+    addBox(cabinet,.78,.055,.
+POS 100470
+ot,2.8,.12,.12,x,5.0,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x-1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x+1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+}
+addTextSign(gameCenterRoot,'THE GRAND GAME CENTER',10000,6.7,9967,0,8.4,.9,'#ffedc4','#45233b');
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',10000,3.35,9974.8,0,5.2,.52,'#fff1d5','#45233b');
+addTextSign(gameCenterRoot,'EXIT TO CLASSROOM',9957,4.85,10031,Math.PI,4.8,.52,'#fff1d5','#45233b');
+addGameCenterLight(0xffdf9a,2.3,150,10000,6.3,10000);
+addGameCenterLight(0x45c9c2,1.0,85,10000,4.8,9973);
+addGameCenterLight(0xf7c88a,1.1,65,10000,4.5,10027);
+const gcCarpet=addBox(gameCenterRoot,14,.035,4.4,10000,.012,9978.2,mat(0x203e47,.86,.08),false,false);gcCarpet.userData.nonCollidingDecoration=true;
+for(const x of [9993.15,10006.85]){const edge=addBox(gameCenterRoot,.055,.045,4.35,x,.035,9978.2,room2Gold,false,false);edge.userData.nonCollidingDecoration=true;}
+const gcReception=new THREE.Group();gcReception.position.set(10000,0,9974);gameCenterRoot.add(gcReception);
+addBox(gcReception,12.8,1.02,1.95,0,.56,0,room2Dark);
+addBox(gcReception,13.1,.16,2.15,0,1.13,0,room2Gold);
+addBox(gcReception,10.8,.1,.09,0,.63,1.02,mat(0xffe3a5,.28,.62),false,false);
+for(const x of [-5.7,5.7])addBox(gcReception,.16,1.45,.16,x,.72,-.12,room2Gold,false,false);
+addTextSign(gcReception,'INFORMATION',0,1.95,1.08,0,4.5,.38,'#fff0cf','#1d333b');
+addGameCenterLight(0xffd89a,1.25,26,10000,3.2,9974);
+const gcCabinetBody=mat(0x142d37,.3,.58),gcCabinetGold=mat(0xd1ad68,.28,.7);
+const gcCabinetColors=[0x38aaa4,0xd58b58,0x648cc4,0x9e75b2];
+for(const [side,gx] of [[-1,9960.6],[1,10039.4]]){
+  for(const [i,z] of [9978,9992,10008,10022].entries()){
+    const cabinet=new THREE.Group();cabinet.position.set(gx,0,z);cabinet.rotation.y=side<0?Math.PI/2:-Math.PI/2;gameCenterRoot.add(cabinet);
+    addBox(cabinet,1.2,2.38,.92,0,1.19,0,gcCabinetBody,false,false);
+    addBox(cabinet,1.28,.09,1.0,0,2.38,0,gcCabinetGold,false,false);
+    addBox(cabinet,1.05,.82,.075,0,1.72,.49,mat(gcCabinetColors[i],.24,.25),false,false);
+    addBox(cabinet,.78,.055,.06,0,1.22,.51,gcCabinetGold,false,false);
+    addBox(cabinet,.19,.11,.14,-.24,1.12,.54,mat(0xe7c56
+POS 103203
+gameCenterRoot,4.8,.035,26,9957,.022,10022,mat(0x203e47,.86,.08),false,false);gcEntranceRunner.userData.nonCollidingDecoration=true;
+for(const side of [-1,1]){const runnerEdge=addBox(gameCenterRoot,.055,.04,25.8,9957+side*2.34,.045,10022,room2Gold,false,false);runnerEdge.userData.nonCollidingDecoration=true;}
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',9957,4.9,10027,0,5.6,.56,'#fff1d5','#45233b');
+const room2DeskMat=applyClassroomMaterialFinish(mat(0x8e7055,.58,.12),'wood');
+const room2LegMat=mat(0x717d83,.44,.42);
+let room2SeatIndex=0;
+for(const z of [9984,9998,10012,10026])for(const x of [9972,9986,10000,10014,10028]){
+  const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);gameCenterRoot.add(deskGroup);
+  const top=addBox(deskGroup,3.5,.16,1.55,0,.98,0,room2DeskMat);top.userData.placementSurface='desk';
+  for(const sx of [-1,1])for(const sz of [-.5,.5])addBox(deskGroup,.12,.92,.12,sx,.45,sz,room2LegMat);
+  registerBuildable(deskGroup,'builtin:desk:game2:'+(++room2SeatIndex),'desk','game2');
+  deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[3.6,1.65];
+  const chair=buildChair(gameCenterRoot,x,z+2.0,Math.PI);
+  registerChair(chair,'classroom-build-00000000-0000-4000-8000-'+String(200+room2SeatIndex).padStart(12,'0'));
+}
+ buildDoor(gameCenterRoot,9957,10035.17,'ROOM2_RETURN',true);const gameCenterReturnDoor=state.doorMeshes[state.doorMeshes.length-1];gameCenterReturnDoor.x=9957;gameCenterReturnDoor.z=10035.17;
+ gameCenterRoot.updateMatrixWorld(true);world.updateMatrixWorld(true);
+for(const child of [...gameCenterRoot.children])world.attach(child);
+world.remove(gameCenterRoot);world.updateMatrixWorld(true);
+const wallMat=mat(0xe5d8c4,.92);
+  // Real opening for Room 01 in the north wall.
+  /* Removed duplicate north divider wall: the shell now has one aligned X=-18 doorway. */
+  // Decorative wall ribs and soft lounge seating.
+  for(let i=0;i<9;i++){const x=-18+i*4.5;addBox(world,.045,4.3,.06,x,3.0,15.75,mat(0xdbeafe,.4),false,false);}
+  const sofas=[buildSofa(world,-12,5,0),buildSofa(world,0,8,Math.PI),buildSofa(world,12,5,0)];sofas.forEach((g,i)=>registerSofa(g,i+1));
+  const tableMat=applyClassroomMaterialFinish(mat(0x9a7555,.62,.12),'wood'),legMat=mat(0x6f756d,.46
+
+===== arcade-games =====
+NOT FOUND
+
+===== reaction =====
+NOT FOUND
+
+===== memory =====
+POS 148111
+t||bounds.max.y<=feet+.02)continue;
+    const px=Math.max(bounds.min.x,Math.min(x,bounds.max.x)),pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  return false;
+}
+function getClassroomRenderPixelRatio(){const width=Math.max(1,innerWidth),height=Math.max(1,innerHeight),memory=Number(navigator.deviceMemory)||8,budget=memory<=2?3000000:memory<=4?4500000:6291456;return Math.max(.75,Math.min(window.devicePixelRatio||1,2,Math.sqrt(budget/(width*height))));} function onResize(){if(!state.renderer||!state.camera)return;state.camera.aspect=innerWidth/innerHeight;state.camera.updateProjectionMatrix();state.renderer.setPixelRatio(getClassroomRenderPixelRatio());state.renderer.setSize(innerWidth,innerHeight);}
+
+function prepareCinemaDimMaterials(){
+  if(state.cinemaDimMaterialsReady||!state.cinemaRoomRoot)return;
+  state.cinemaDimMaterials=[];
+  state.cinemaRoomRoot.traverse(object=>{
+    if(!object.isMesh||object===state.cinemaScreen||object.userData.cinemaSeatCushionGlow||object.userData.cinemaSafetyLight||state.cinemaProjector?.getObjectById(object.id)||state.cinemaLightSwitch?.getObjectById(object.id))return;
+    const source=object.material;if(!source)return;
+    const prepare=material=>{
+      if(!material||(!material.isMeshStandardMaterial&&!material.isMeshPhysicalMaterial&&!material.isMeshBasicMaterial))return material;
+      const clone=material.clone();
+      state.cinemaDimMaterials.push({material:clone,color:clone.color?.clone?.()||null,emissive:clone.emissive?.clone?.()||null,emissiveIntensity:clone.emissiveIntensity??0});
+      return clone;
+    };
+    object.material=Array.isArray(source)?source.map(prepare):prepare(source);
+  });
+  state.cinemaDimMaterialsReady=true;
+}
+function setCinemaLights(on,notify=true){
+  state.cinemaLightsOn=Boolean(on);
+  prepareCinemaDimMaterials();
+  for(const item of state.cinemaRoomLights||[])item.light.intensity=state.cinemaLightsOn?item.intensity:0;
+  if(state.cinemaBaseLight)state.cinemaBaseLight.intensity=state.cinemaLightsOn?.9:0;
+  if(state.cinemaProjectorLight)state.cinemaProjectorLight.intensity=state.cinemaLightsOn?.48:0;
+  for(const material of state.cinemaLightMaterials||[])material.emis
+POS 148141
+inue;
+    const px=Math.max(bounds.min.x,Math.min(x,bounds.max.x)),pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  return false;
+}
+function getClassroomRenderPixelRatio(){const width=Math.max(1,innerWidth),height=Math.max(1,innerHeight),memory=Number(navigator.deviceMemory)||8,budget=memory<=2?3000000:memory<=4?4500000:6291456;return Math.max(.75,Math.min(window.devicePixelRatio||1,2,Math.sqrt(budget/(width*height))));} function onResize(){if(!state.renderer||!state.camera)return;state.camera.aspect=innerWidth/innerHeight;state.camera.updateProjectionMatrix();state.renderer.setPixelRatio(getClassroomRenderPixelRatio());state.renderer.setSize(innerWidth,innerHeight);}
+
+function prepareCinemaDimMaterials(){
+  if(state.cinemaDimMaterialsReady||!state.cinemaRoomRoot)return;
+  state.cinemaDimMaterials=[];
+  state.cinemaRoomRoot.traverse(object=>{
+    if(!object.isMesh||object===state.cinemaScreen||object.userData.cinemaSeatCushionGlow||object.userData.cinemaSafetyLight||state.cinemaProjector?.getObjectById(object.id)||state.cinemaLightSwitch?.getObjectById(object.id))return;
+    const source=object.material;if(!source)return;
+    const prepare=material=>{
+      if(!material||(!material.isMeshStandardMaterial&&!material.isMeshPhysicalMaterial&&!material.isMeshBasicMaterial))return material;
+      const clone=material.clone();
+      state.cinemaDimMaterials.push({material:clone,color:clone.color?.clone?.()||null,emissive:clone.emissive?.clone?.()||null,emissiveIntensity:clone.emissiveIntensity??0});
+      return clone;
+    };
+    object.material=Array.isArray(source)?source.map(prepare):prepare(source);
+  });
+  state.cinemaDimMaterialsReady=true;
+}
+function setCinemaLights(on,notify=true){
+  state.cinemaLightsOn=Boolean(on);
+  prepareCinemaDimMaterials();
+  for(const item of state.cinemaRoomLights||[])item.light.intensity=state.cinemaLightsOn?item.intensity:0;
+  if(state.cinemaBaseLight)state.cinemaBaseLight.intensity=state.cinemaLightsOn?.9:0;
+  if(state.cinemaProjectorLight)state.cinemaProjectorLight.intensity=state.cinemaLightsOn?.48:0;
+  for(const material of state.cinemaLightMaterials||[])material.emissiveIntensity=state.cinemaLigh
+POS 148159
+=Math.max(bounds.min.x,Math.min(x,bounds.max.x)),pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  return false;
+}
+function getClassroomRenderPixelRatio(){const width=Math.max(1,innerWidth),height=Math.max(1,innerHeight),memory=Number(navigator.deviceMemory)||8,budget=memory<=2?3000000:memory<=4?4500000:6291456;return Math.max(.75,Math.min(window.devicePixelRatio||1,2,Math.sqrt(budget/(width*height))));} function onResize(){if(!state.renderer||!state.camera)return;state.camera.aspect=innerWidth/innerHeight;state.camera.updateProjectionMatrix();state.renderer.setPixelRatio(getClassroomRenderPixelRatio());state.renderer.setSize(innerWidth,innerHeight);}
+
+function prepareCinemaDimMaterials(){
+  if(state.cinemaDimMaterialsReady||!state.cinemaRoomRoot)return;
+  state.cinemaDimMaterials=[];
+  state.cinemaRoomRoot.traverse(object=>{
+    if(!object.isMesh||object===state.cinemaScreen||object.userData.cinemaSeatCushionGlow||object.userData.cinemaSafetyLight||state.cinemaProjector?.getObjectById(object.id)||state.cinemaLightSwitch?.getObjectById(object.id))return;
+    const source=object.material;if(!source)return;
+    const prepare=material=>{
+      if(!material||(!material.isMeshStandardMaterial&&!material.isMeshPhysicalMaterial&&!material.isMeshBasicMaterial))return material;
+      const clone=material.clone();
+      state.cinemaDimMaterials.push({material:clone,color:clone.color?.clone?.()||null,emissive:clone.emissive?.clone?.()||null,emissiveIntensity:clone.emissiveIntensity??0});
+      return clone;
+    };
+    object.material=Array.isArray(source)?source.map(prepare):prepare(source);
+  });
+  state.cinemaDimMaterialsReady=true;
+}
+function setCinemaLights(on,notify=true){
+  state.cinemaLightsOn=Boolean(on);
+  prepareCinemaDimMaterials();
+  for(const item of state.cinemaRoomLights||[])item.light.intensity=state.cinemaLightsOn?item.intensity:0;
+  if(state.cinemaBaseLight)state.cinemaBaseLight.intensity=state.cinemaLightsOn?.9:0;
+  if(state.cinemaProjectorLight)state.cinemaProjectorLight.intensity=state.cinemaLightsOn?.48:0;
+  for(const material of state.cinemaLightMaterials||[])material.emissiveIntensity=state.cinemaLightsOn?(material===s
+POS 148177
+in.x,Math.min(x,bounds.max.x)),pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  return false;
+}
+function getClassroomRenderPixelRatio(){const width=Math.max(1,innerWidth),height=Math.max(1,innerHeight),memory=Number(navigator.deviceMemory)||8,budget=memory<=2?3000000:memory<=4?4500000:6291456;return Math.max(.75,Math.min(window.devicePixelRatio||1,2,Math.sqrt(budget/(width*height))));} function onResize(){if(!state.renderer||!state.camera)return;state.camera.aspect=innerWidth/innerHeight;state.camera.updateProjectionMatrix();state.renderer.setPixelRatio(getClassroomRenderPixelRatio());state.renderer.setSize(innerWidth,innerHeight);}
+
+function prepareCinemaDimMaterials(){
+  if(state.cinemaDimMaterialsReady||!state.cinemaRoomRoot)return;
+  state.cinemaDimMaterials=[];
+  state.cinemaRoomRoot.traverse(object=>{
+    if(!object.isMesh||object===state.cinemaScreen||object.userData.cinemaSeatCushionGlow||object.userData.cinemaSafetyLight||state.cinemaProjector?.getObjectById(object.id)||state.cinemaLightSwitch?.getObjectById(object.id))return;
+    const source=object.material;if(!source)return;
+    const prepare=material=>{
+      if(!material||(!material.isMeshStandardMaterial&&!material.isMeshPhysicalMaterial&&!material.isMeshBasicMaterial))return material;
+      const clone=material.clone();
+      state.cinemaDimMaterials.push({material:clone,color:clone.color?.clone?.()||null,emissive:clone.emissive?.clone?.()||null,emissiveIntensity:clone.emissiveIntensity??0});
+      return clone;
+    };
+    object.material=Array.isArray(source)?source.map(prepare):prepare(source);
+  });
+  state.cinemaDimMaterialsReady=true;
+}
+function setCinemaLights(on,notify=true){
+  state.cinemaLightsOn=Boolean(on);
+  prepareCinemaDimMaterials();
+  for(const item of state.cinemaRoomLights||[])item.light.intensity=state.cinemaLightsOn?item.intensity:0;
+  if(state.cinemaBaseLight)state.cinemaBaseLight.intensity=state.cinemaLightsOn?.9:0;
+  if(state.cinemaProjectorLight)state.cinemaProjectorLight.intensity=state.cinemaLightsOn?.48:0;
+  for(const material of state.cinemaLightMaterials||[])material.emissiveIntensity=state.cinemaLightsOn?(material===state.cinemaLightMa
+
+===== rhythm =====
+POS 102568
+],.24,.25),false,false);
+    addBox(cabinet,.78,.055,.06,0,1.22,.51,gcCabinetGold,false,false);
+    addBox(cabinet,.19,.11,.14,-.24,1.12,.54,mat(0xe7c56d,.3,.42),false,false);
+    addBox(cabinet,.12,.1,.12,.17,1.12,.54,mat(0xe07b65,.32,.25),false,false);
+    addBox(cabinet,1.32,.12,1.04,0,.07,0,gcCabinetGold,false,false);
+    addTextSign(cabinet,['RHYTHM','RACING','PUZZLE','RETRO'][i],0,2.68,.48,0,1.22,.25,'#fff0cf','#1d333b');
+  }
+}
+const gcArcadeSign=addTextSign(gameCenterRoot,'ARCADE  ·  FREE PLAY',10000,4.25,9970,0,6.2,.55,'#fff0cf','#15343e');gcArcadeSign.userData.nonCollidingDecoration=true;
+const gcEntranceRunner=addBox(gameCenterRoot,4.8,.035,26,9957,.022,10022,mat(0x203e47,.86,.08),false,false);gcEntranceRunner.userData.nonCollidingDecoration=true;
+for(const side of [-1,1]){const runnerEdge=addBox(gameCenterRoot,.055,.04,25.8,9957+side*2.34,.045,10022,room2Gold,false,false);runnerEdge.userData.nonCollidingDecoration=true;}
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',9957,4.9,10027,0,5.6,.56,'#fff1d5','#45233b');
+const room2DeskMat=applyClassroomMaterialFinish(mat(0x8e7055,.58,.12),'wood');
+const room2LegMat=mat(0x717d83,.44,.42);
+let room2SeatIndex=0;
+for(const z of [9984,9998,10012,10026])for(const x of [9972,9986,10000,10014,10028]){
+  const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);gameCenterRoot.add(deskGroup);
+  const top=addBox(deskGroup,3.5,.16,1.55,0,.98,0,room2DeskMat);top.userData.placementSurface='desk';
+  for(const sx of [-1,1])for(const sz of [-.5,.5])addBox(deskGroup,.12,.92,.12,sx,.45,sz,room2LegMat);
+  registerBuildable(deskGroup,'builtin:desk:game2:'+(++room2SeatIndex),'desk','game2');
+  deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[3.6,1.65];
+  const chair=buildChair(gameCenterRoot,x,z+2.0,Math.PI);
+  registerChair(chair,'classroom-build-00000000-0000-4000-8000-'+String(200+room2SeatIndex).padStart(12,'0'));
+}
+ buildDoor(gameCenterRoot,9957,10035.17,'ROOM2_RETURN',true);const gameCenterReturnDoor=state.doorMeshes[state.doorMeshes.length-1];gameCenterReturnDoor.x=9957;gameCenterReturnDoor.z=10035.17;
+ gameCenterRoot.updateMatrixWorld(true);world.updateMatrixWorld(true);
+for(const child of [...gameCenterRoot.children])world.attach(chil
