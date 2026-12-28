@@ -1,0 +1,54 @@
+name: Extract cosmetics games and cinema regions
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-cosmetics-gameplay-cinema.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract implementation blocks
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const out=[];
+          function around(label,term,before=1000,after=8000,n=0){
+            const q=term.toLowerCase();let p=s.toLowerCase().indexOf(q),i=0;
+            if(p<0){out.push('\n===== '+label+' NOT FOUND =====');return;}
+            for(let j=0;j<n;j++)p=s.toLowerCase().indexOf(q,p+q.length);
+            out.push('\n===== '+label+' POS '+p+' =====\n'+s.slice(Math.max(0,p-before),Math.min(s.length,p+after)));
+          }
+          around('WARDROBE HTML','<div id="cosmetic-workspace"',0,7000);
+          around('WARDROBE IMPLEMENTATION','async function loadAvatarWardrobeData',0,16000);
+          around('CINEMA SETUP','buildDoor(world,0,16',0,1800);
+          around('CINEMA ROOT OFFSET','cinemaRoomRoot.position.set',300,1200);
+          around('CINEMA BOUNDS','function isInsideCinema',0,600);
+          around('CINEMA GROUND','function getCinemaGroundHeight',0,1400);
+          around('GAME MACHINE BUILD','const gcCabinetBody',0,4200);
+          around('WORLD CLICK RAYCAST','state.raycaster.setFromCamera',1200,3600);
+          around('POINTER CLICK HANDLER','canvas.addEventListener("pointerdown"',800,4200);
+          around('CANVAS CLICK HANDLER','addEventListener("pointerdown"',250,3600,2);
+          around('MENU SHOP HANDLER',"$('menu-shop').addEventListener",600,1800);
+          around('COSMETIC MENU BIND','function bindCosmeticWorkspace',0,4500);
+          around('COSMETIC ITEM RENDER','function renderCosmeticItems',0,4500);
+          around('COSMETIC EQUIP TOGGLE','async function toggleCosmeticWear',0,2600);
+          fs.writeFileSync('cosmetics-gameplay-cinema-report.txt',out.join('\n'));
+          console.log('REPORT_BYTES='+out.join('\n').length);
+          NODE
+      - name: Commit report
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add cosmetics-gameplay-cinema-report.txt
+          git commit -m "Add temporary cosmetics gameplay and cinema report"
+          git push
