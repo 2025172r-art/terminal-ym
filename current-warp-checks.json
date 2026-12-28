@@ -1,0 +1,10 @@
+{
+  "room1Remote": true,
+  "gameCenterRemote": true,
+  "cinemaRemote": true,
+  "sixPortalEntries": true,
+  "updateRoomStateCalled": true,
+  "gatesHiddenOnClosed": true,
+  "clickHandlerFindsDoor": true,
+  "hasOldDirectPortal": false
+}
