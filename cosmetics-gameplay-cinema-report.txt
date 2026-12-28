@@ -1,0 +1,383 @@
+
+===== WARDROBE HTML POS 33819 =====
+<div id="cosmetic-workspace" role="dialog" aria-modal="true" aria-label="ショップと着せ替え">
+<header id="cosmetic-workspace-head"><div><div id="cosmetic-workspace-title">CLASSROOM · SHOP</div><div id="cosmetic-workspace-sub">500 ITEMS · 20 CATEGORIES</div></div><div id="cosmetic-workspace-actions"><div id="cosmetic-g-balance">G --</div><button id="cosmetic-workspace-close" type="button" aria-label="閉じる">×</button></div></header>
+<div id="cosmetic-workspace-body"><nav id="cosmetic-category-list"></nav>
+<section id="cosmetic-catalog-panel"><div id="cosmetic-catalog-tools"><input id="cosmetic-search" type="search" placeholder="商品名・カテゴリを検索"><select id="cosmetic-sort"><option value="price_desc">高価な順</option><option value="price_asc">安い順</option><option value="name_asc">名前順</option></select><span id="cosmetic-count">500 ITEMS</span></div><div id="cosmetic-item-grid"></div></section>
+<aside id="cosmetic-preview-panel"><div id="cosmetic-preview-title">3D AVATAR PREVIEW</div><div id="cosmetic-preview-stage"><canvas id="cosmetic-preview-canvas"></canvas><div id="cosmetic-preview-hint">ドラッグして360°回転</div></div>
+<div id="cosmetic-appearance-controls">
+<label class="cosmetic-control"><span>身長</span><input id="cosmetic-height" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-height-value">100%</output></label>
+<label class="cosmetic-control"><span>脚の比率</span><input id="cosmetic-leg" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-leg-value">100%</output></label>
+<label class="cosmetic-control"><span>体型表現</span><select id="cosmetic-build"><option value="compact">コンパクト</option><option value="standard">標準</option><option value="broad">ワイド</option></select><output></output></label>
+<label class="cosmetic-control"><span>頭の形</span><select id="cosmetic-head"><option value="round">ラウンド</option><option value="oval">オーバル</option><option value="angular">アングル</option></select><output></output></label>
+<label class="cosmetic-control"><span>肌色</span><select id="cosmetic-skin"><option value="tone_1">トーン 1</option><option value="tone_2">トーン 2</option><option value="tone_3">トーン 3</option><option value="tone_4">トーン 4</option><option value="tone_5">トーン 5</option><option value="tone_6">トーン 6</option></select><output></output></label>
+</div><div id="cosmetic-equipped"><div id="cosmetic-equipped-title">現在の着用アイテム</div><div id="cosmetic-equipped-list"></div></div><div id="cosmetic-save-status">着用変更・外見設定はアカウントに保存されます。</div><div id="cosmetic-mode-note">購入しただけでは着用されません。</div></aside></div></div>
+
+<!-- The external game remains inside the game room as a computer application window. -->
+<div id="pc-app-modal">
+  <div id="pc-window">
+    <div id="pc-window-head"><span id="pc-window-title">PC-01 · YMcfaft</span><div style="display:flex;gap:6px"><button id="pc-emergency-toggle" class="ui-btn">緊急表示（ESC）</button><button id="close-pc-app" class="ui-btn">ウィンドウを閉じる</button></div><div id="pc-spectator-note" class="notice" style="display:none;margin:8px 12px 0"><strong>観戦表示</strong> · <span id="pc-spectator-name"></span> がこのPCを使用中です。配信者が画面共有を開始すると、ここにリアルタイム映像が表示されます。</div>
+    </div>
+    <div id="pc-share-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#172c32;color:#fff"><button id="pc-share-start" class="ui-btn primary" type="button">画面配信を開始</button><button id="pc-share-stop" class="ui-btn" type="button" style="display:none">配信を停止</button><span id="pc-share-status" style="font-size:12px">配信はオフです。開始するとブラウザーの共有選択画面が開きます。</span></div>
+    <video id="pc-spectator-video" autoplay playsinline muted style="display:none;width:100%;height:min(72vh,760px);min-height:260px;object-fit:contain;background:#05090b"></video>
+    <iframe id="pc-frame" title="YMcfaft" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; gamepad; clipboard-read; clipboard-write" ></iframe>
+    <div id="pc-fallback">画面が表示されない場合：<a id="pc-open-new" href="https://ymcraft-26-3.onrender.com" target="_blank" rel="noopener noreferrer">別タブで開く</a>（外部サイトの埋め込み制限により表示できない場合があります）。</div>
+  </div>
+</div>
+<div id="notice-modal"><div class="modal glass"><h2>安全・プライバシー</h2><p>このワールドでは、表示名・アカウント名・現在の部屋・アバター・チャットをオンライン同期します。知らない人に本名、学校、住所、電話番号、SNSアカウント、顔写真などを共有しないでください。迷惑行為や不適切な投稿は「運営」へ報告できます。</p><p>チャットは公開範囲に注意してください。「共同」は参加者全員に表示されます。「運営」は投稿者と管理者のみが閲覧できます。プレイヤー宛ての会話は相手との個別チャットです。</p><div class="modal-actions"><button id="close-notice" class="ui-btn primary">閉じる</button></div></div></div>
+<div id="cinema-hud" class="glass" aria-label="映画館の予約・上映一覧">
+  <div class="cinema-queue-head"><div class="cinema-queue-heading"><strong>２年B組 映画館 · 共通上映</strong><span id="cinema-live-status">上映状態を確認中…</span></div><button id="cinema-hud-toggle" class="cinema-hud-toggle" type="button" aria-label="上映パネルを縮小" aria-expanded="true">−</button></div>
+  <div class="cinema-controls">
+    <input id="cinema-file" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden>
+    <button id="cinema-choose-file" class="ui-btn" type="button">動画を選択</button>
+    <span id="cinema-file-name" class="modal-help" style="color:#fff">ファイル未選択</span>
+    <button id="cinema-share" class="ui-btn primary" type="button" disabled>上映を予約</button>
+    <button id="cinema-audio-unlock" class="ui-btn" type="button">この端末の音声を有効化</button>
+  </div>
+  <div id="cinema-url-controls" class="cinema-url-controls">
+    <label for="cinema-embed-url">映画の埋め込みURL（YouTube）</label>
+    <div class="cinema-url-entry"><input id="cinema-embed-url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/embed/GOaHLXeZ_FI"><button id="cinema-embed-submit" class="ui-btn primary" type="button" disabled>完了</button></div>
+    <small>YouTubeの埋め込みURL・動画URL・Google画像検索の元動画リンクを貼り付けできます。</small>
+  </div>
+  <div id="cinema-queue-box">
+    <div class="cinema-queue-label"><strong>上映順</strong><span>1番が現在の上映です</span></div>
+    <ol id="cinema-queue-list"><li class="cinema-queue-empty">予約された動画はありません。</li></ol>
+  </div>
+</div>
+<div id="cinema-embed-stage" aria-label="プロジェクター上映画面" style="display:none;position:fixed;z-index:16;overflow:hidden;background:#000;pointer-events:auto">
+  <iframe id="cinema-embed-player" title="映画館プロジェクター" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;background:#000" loading="eager"></iframe>
+</div>
+<video id="cinema-video" playsinline preload="auto" crossorigin="anonymous"></video>
+
+<div id="build-mode-panel" class="glass" aria-label="建築モード">
+  <div class="build-head"><strong>🏗️ 建築モード</strong><span id="build-room-label">TERMINAL</span></div>
+  <div class="build-grid">
+    <button data-build-type="chair" class="ui-btn">椅子</button>
+    <button data-build-type="sofa" class="ui-btn">ソファー</button>
+    <button data-build-type="desk" class="ui-btn">机</button>
+    <button data-build-type="tv" class="ui-btn">テレビ</button>
+    <button data-build-type="pc" class="ui-btn" aria-label="PCを配置">
+
+===== WARDROBE IMPLEMENTATION POS 279506 =====
+async function loadAvatarWardrobeData(){
+ if(!state.supabase||!state.user)return;
+ try{const r=await Promise.all([state.supabase.rpc('classroom_arcade_get_wallet'),state.supabase.from('classroom_cosmetic_catalog').select('*').order('price_g',{ascending:false}),state.supabase.from('classroom_cosmetic_inventory').select('item_code'),state.supabase.rpc('classroom_avatar_get')]);
+  for(const x of r)if(x.error)throw x.error;state.walletBalanceG=Number(rpcRow(r[0].data)?.balance_g)||0;state.cosmeticCatalog=r[1].data||[];state.cosmeticOwned=new Set((r[2].data||[]).map(v=>v.item_code));
+  const saved=rpcRow(r[3].data);state.avatarEquippedItems=Array.isArray(saved?.equipped_items)?saved.equipped_items:[];state.avatarAppearance={height:1,legLength:1,build:'standard',headShape:'round',skin:'tone_3',...(saved?.appearance||{})};updateGDisplay();
+  if(typeof applyLocalProfileToAvatar==='function')applyLocalProfileToAvatar();if(state.worldChannel)trackPresence(true);
+ }catch(e){console.warn('wardrobe load',e);toast('ショップ情報を読み込めませんでした。通信を確認してください。');}
+}
+function buildFiveFingerHand(base){const g=new THREE.Group(),m=base.clone(),p=new THREE.Mesh(new THREE.SphereGeometry(.071,14,12),m);p.scale.set(.9,1.12,.48);p.position.set(0,.018,-.005);g.add(p);const xs=[-.047,-.016,.016,.047],ls=[.078,.098,.092,.074];for(let i=0;i<4;i++){const h=ls[i],f=new THREE.Mesh(new THREE.CylinderGeometry(.012,.016,h,8),m);f.position.set(xs[i],.071+h*.28,-.006);g.add(f);const t=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),m);t.position.set(xs[i],.071+h*.56,-.006);g.add(t);}const th=new THREE.Mesh(new THREE.CylinderGeometry(.014,.018,.075,8),m);th.position.set(-.078,.008,-.004);th.rotation.z=-.72;g.add(th);const tt=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),m);tt.position.set(-.105,.036,-.004);g.add(tt);g.userData.skinMaterial=m;return g;}
+function disposeWardrobeGroup(g){if(!g)return;g.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);ms.forEach(m=>m.dispose());});}
+function applyAvatarCosmetics(root,equipped,appearance){
+ if(!root?.userData?.parts)return;const p=root.userData.parts,codes=(Array.isArray(equipped)?equipped:[]).map(v=>typeof v==='string'?v:v?.item_code).filter(Boolean);
+ const a={height:1,legLength:1,build:'standard',headShape:'round',skin:'tone_3',...(appearance||{})},sig=JSON.stringify([codes,a,state.cosmeticCatalog.length]);if(root.userData.cosmeticSignature===sig)return;root.userData.cosmeticSignature=sig;
+ if(root.userData.cosmeticGroup){root.remove(root.userData.cosmeticGroup);disposeWardrobeGroup(root.userData.cosmeticGroup);}const group=new THREE.Group();root.add(group);root.userData.cosmeticGroup=group;
+ const b=p.base;p.shirtMaterial.color.setHex(b.shirt);p.pantsMaterial.color.setHex(b.pants);p.skinMaterial.color.setHex(b.skin);p.shoeMaterial.color.setHex(b.shoe);p.hairMaterial.color.setHex(b.hair);
+ const sk=AVATAR_SKIN_COLORS[a.skin]||AVATAR_SKIN_COLORS.tone_3;p.skinMaterial.color.setHex(sk);p.leftHand.userData.skinMaterial.color.setHex(sk);p.rightHand.userData.skinMaterial.color.setHex(sk);
+ const w=a.build==='compact'?.94:a.build==='broad'?1.08:1;p.torso.scale.set(w,1,1);p.shoulders.scale.set(w,.52,.78);p.hips.scale.set(w,.55,.8);
+ const leg=Math.max(.85,Math.min(1.15,Number(a.legLength)||1));p.leftLeg.scale.y=leg;p.rightLeg.scale.y=leg;p.leftLeg.position.y=.43+(leg-1)*.19;p.rightLeg.position.y=.43+(leg-1)*.19;p.leftFoot.position.y=.06+(leg-1)*.22;p.rightFoot.position.y=.06+(leg-1)*.22;
+ const hs=a.headShape==='oval'?[.94,1.12,1]:a.headShape==='angular'?[1.08,.96,1.05]:[1,1,1];p.head.scale.set(...hs);p.hairCap.scale.set(...hs);root.userData.appearance=a;root.scale.set(1,Math.max(.85,Math.min(1.15,Number(a.height)||1)),1);
+ const selected=codes.map(catItem).filter(Boolean),col=i=>new THREE.Color(i.color_hex||'#52647b'),matFor=i=>new THREE.MeshStandardMaterial({color:col(i),roughness:.56,metalness:.12});
+ const add=(geo,i,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{const mesh=new THREE.Mesh(geo,matFor(i));mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.set(rx,ry,rz);mesh.castShadow=true;group.add(mesh);};
+ for(const i of selected){const c=col(i),s=i.slot_key,v=Number(i.model_variant)||1;
+  if(s==='top'){p.shirtMaterial.color.copy(c);add(new THREE.BoxGeometry(.24,.045,.012),i,0,1.35,-.322);}
+  else if(s==='bottom'){p.pantsMaterial.color.copy(c);add(new THREE.BoxGeometry(.018,.36,.012),i,-.07,.83,-.245);add(new THREE.BoxGeometry(.018,.36,.012),i,.07,.83,-.245);}
+  else if(s==='outerwear'){if(!codes.some(code=>catItem(code)?.slot_key==='top'))p.shirtMaterial.color.copy(c);add(new THREE.BoxGeometry(.105,.68,.16),i,-.245,1.28,-.012,1,1,1,0,0,-.08);add(new THREE.BoxGeometry(.105,.68,.16),i,.245,1.28,-.012,1,1,1,0,0,.08);add(new THREE.BoxGeometry(.018,.38,.018),i,-.02,1.27,-.112);}
+  else if(s==='headwear'){add(new THREE.CylinderGeometry(.18,.22,.12,18),i,0,2.24,0);add(new THREE.CylinderGeometry(.27,.27,.025,20),i,0,2.18,0);}
+  else if(s==='hair'){p.hairMaterial.color.copy(c);if(v%3===0)add(new THREE.SphereGeometry(.19,14,10),i,0,1.91,.105,.9,1.45,.75);}
+  else if(s==='eyes'){for(const x of [-.082,.082]){add(new THREE.SphereGeometry(.043,12,10),i,x,2,-.204,1,1,.44);add(new THREE.SphereGeometry(.019,10,8),i,x,2,-.224,.8,.8,.35);}}
+  else if(s==='nose')add(new THREE.SphereGeometry(.035,10,8),i,0,1.94,-.226,.7,1,.68);
+  else if(s==='mouth')add(new THREE.BoxGeometry(.085,.018,.012),i,0,1.87,-.218);
+  else if(s==='ears'){for(const x of [-.235,.235])add(new THREE.SphereGeometry(.055,10,8),i,x,1.98,0,.75,1,.55);}
+  else if(s==='shoes')p.shoeMaterial.color.copy(c);
+  else if(s==='socks'){for(const x of [-.16,.16])add(new THREE.CylinderGeometry(.105,.105,.18,12),i,x,.27,0);}
+  else if(s==='gloves'){p.leftHand.userData.skinMaterial.color.copy(c);p.rightHand.userData.skinMaterial.color.copy(c);}
+  else if(s==='scarf'){add(new THREE.TorusGeometry(.115,.035,8,24),i,0,1.76,0,1,1,.8,Math.PI/2);add(new THREE.BoxGeometry(.07,.28,.04),i,.1,1.61,-.09,1,1,1,0,0,-.12);}
+  else if(s==='face_accessory')add(new THREE.BoxGeometry(.22,.075,.025),i,0,1.91,-.214);
+  else if(s==='eyewear'){for(const x of [-.082,.082])add(new THREE.TorusGeometry(.061,.009,6,18),i,x,2,-.222);add(new THREE.BoxGeometry(.045,.012,.012),i,0,2,-.224);}
+  else if(s==='bag'){add(new THREE.BoxGeometry(.28,.38,.14),i,0,1.08,.285);add(new THREE.BoxGeometry(.12,.05,.03),i,0,1.27,.205);}
+  else if(s==='neckwear')add(new THREE.TorusGeometry(.105,.018,8,22),i,0,1.77,0,1,1,.85,Math.PI/2);
+  else if(s==='wrist'){for(const x of [-.43,.43])add(new THREE.TorusGeometry(.057,.012,6,14),i,x,1.08,0,1,1,.7,Math.PI/2);}
+  else if(s==='legwear'){for(const x of [-.16,.16])add(new THREE.TorusGeometry(.105,.012,6,16),i,x,.49,0,1,1,.72,Math.PI/2);}
+  else if(s==='special')add(new THREE.OctahedronGeometry(.09),i,.23,1.57,-.12);
+ }
+}
+function currentEquipped(){return new Set((state.avatarEquippedItems||[]).map(v=>typeof v==='string'?v:v?.item_code).filter(Boolean));}
+function renderCatNav(){const nav=$('cosmetic-category-list');nav.innerHTML=COSMETIC_CATEGORIES.map(c=>'<button class="cosmetic-category-btn '+(state.cosmeticWorkspaceCategory===c[0]?'active':'')+'" data-cat="'+c[0]+'">'+c[1]+'</button>').join('');nav.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{state.cosmeticWorkspaceCategory=b.dataset.cat;renderCatNav();renderCosmeticItems();}));}
+function renderCosmeticItems(){
+ const g=$('cosmetic-item-grid');let a=(state.cosmeticCatalog||[]).filter(i=>(state.cosmeticWorkspaceMode!=='wardrobe'||state.cosmeticOwned.has(i.item_code))&&(state.cosmeticWorkspaceCategory==='all'||i.category_key===state.cosmeticWorkspaceCategory));
+ const q=state.cosmeticSearchText.toLowerCase();if(q)a=a.filter(i=>(i.item_name+' '+i.category_label+' '+i.item_code).toLowerCase().includes(q));
+ const sort=$('cosmetic-sort').value;a.sort((x,y)=>sort==='price_asc'?x.price_g-y.price_g:sort==='name_asc'?x.item_name.localeCompare(y.item_name,'ja'):y.price_g-x.price_g);
+ $('cosmetic-count').textContent=a.length+' ITEMS';if(!a.length){g.innerHTML='<div class="cosmetic-empty">商品がありません。</div>';return;}
+ const worn=currentEquipped();g.innerHTML=a.map(i=>{const owned=state.cosmeticOwned.has(i.item_code),wear=worn.has(i.item_code),label=state.cosmeticWorkspaceMode==='shop'?(owned?'購入済み':'購入する'):(wear?'着用中 · 外す':'着用する'),disabled=state.cosmeticWorkspaceMode==='shop'&&owned;return '<article class="cosmetic-item-card"><div class="cosmetic-item-swatch" style="--item-color:'+escCos(i.color_hex)+'"><i></i>'+(i.is_developer_signature?'<span class="cosmetic-item-tag">DEVELOPER</span>':'')+(i.is_layerable?'<span class="cosmetic-item-tag layer">◎</span>':'')+'</div><div class="cosmetic-item-info"><div class="cosmetic-item-name">'+escCos(i.item_name)+'</div><div class="cosmetic-item-price">'+Number(i.price_g).toLocaleString('ja-JP')+' G</div><button class="cosmetic-item-action" data-act="'+(state.cosmeticWorkspaceMode==='shop'?'buy':'wear')+'" data-code="'+escCos(i.item_code)+'" '+(disabled?'disabled':'')+'>'+label+'</button></div></article>';}).join('');
+}
+function renderEquipped(){const box=$('cosmetic-equipped-list'),items=[...currentEquipped()].map(catItem).filter(Boolean);box.innerHTML=items.length?items.map(i=>'<span class="cosmetic-equipped-chip">'+escCos(i.item_name)+(state.cosmeticWorkspaceMode==='wardrobe'?'<button data-off="'+i.item_code+'">×</button>':'')+'</span>').join(''):'<span class="cosmetic-equipped-chip">標準スタイル</span>';}
+function updateControls(){const a=state.avatarAppearance;$('cosmetic-height').value=a.height;$('cosmetic-leg').value=a.legLength;$('cosmetic-build').value=a.build;$('cosmetic-head').value=a.headShape;$('cosmetic-skin').value=a.skin;$('cosmetic-height-value').textContent=Math.round(a.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(a.legLength*100)+'%';$('cosmetic-appearance-controls').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'flex':'none';$('cosmetic-equipped').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'block':'none';$('cosmetic-mode-note').textContent=state.cosmeticWorkspaceMode==='shop'?'購入しただけでは着用されません。プロフィールの着せ替えで選んでください。':'◎は同じ部位の商品を2点まで重ね着できます。外見設定は変更すると保存されます。';}
+function renderCosmeticWorkspace(){$('cosmetic-workspace-title').textContent=state.cosmeticWorkspaceMode==='shop'?'CLASSROOM · SHOP':'AVATAR · WARDROBE';$('cosmetic-workspace-sub').textContent=state.cosmeticWorkspaceMode==='shop'?'500 ITEMS · 20 CATEGORIES':'3D FITTING ROOM · ALL ROOMS';updateGDisplay();renderCatNav();renderCosmeticItems();renderEquipped();updateControls();if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);}
+function initCosmeticPreview(){
+ const canvas=$('cosmetic-preview-canvas');if(!canvas||state.cosmeticPreviewRenderer)return;
+ try{
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef6);const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,2.05,6.25);camera.lookAt(0,1.12,0);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8898ad,1.8));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(-3,7,5);scene.add(light);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(2,40),new THREE.MeshStandardMaterial({color:0xd3dce8}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+  const root=buildPerson(scene,0x496f99);applyAvatarCosmetics(root,state.avatarEquippedItems,state.avatarAppearance);
+  state.cosmeticPreviewRenderer=renderer;state.cosmeticPreviewRoot=root;state.cosmeticPreviewCamera=camera;
+  const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};state.cosmeticPreviewResize=resize;resize();addEventListener('resize',resize);
+  let drag=false,last=0;canvas.addEventListener('pointerdown',e=>{drag=true;last=e.clientX;canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(drag){root.rotation.y+=(e.clientX-last)*.012;last=e.clientX;}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+  const loop=()=>{if(!state.cosmeticPreviewRenderer)return;state.cosmeticPreviewFrame=requestAnimationFrame(loop);renderer.render(scene,camera);};loop();
+ }catch(e){console.warn(e);$('cosmetic-preview-hint').textContent='3Dプレビューを起動できませんでした。';}
+}
+function stopCosmeticPreview(){if(state.cosmeticPreviewFrame)cancelAnimationFrame(state.cosmeticPreviewFrame);if(state.cosmeticPreviewResize)removeEventListener('resize',state.cosmeticPreviewResize);state.cosmeticPreviewFrame=0;state.cosmeticPreviewResize=null;if(state.cosmeticPreviewRenderer)state.cosmeticPreviewRenderer.dispose();state.cosmeticPreviewRenderer=null;state.cosmeticPreviewRoot=null;state.cosmeticPreviewCamera=null;}
+async function openCosmeticWorkspace(mode){if(!state.supabase||!state.user){toast('ログインしてください。');return;}exitWorldPointerLock();clearKeys();state.cosmeticWorkspaceMode=mode==='wardrobe'?'wardrobe':'shop';state.cosmeticWorkspaceCategory='all';state.cosmeticSearchText='';$('profile-modal')?.classList.remove('show');$('profile-menu')?.classList.remove('show');$('cosmetic-search').value='';$('cosmetic-sort').value='price_desc';$('cosmetic-workspace').classList.add('show');document.body.style.overflow='hidden';state.cosmeticWorkspaceOpen=true;await loadAvatarWardrobeData();renderCosmeticWorkspace();initCosmeticPreview();}
+function closeCosmeticWorkspace(){if(!state.cosmeticWorkspaceOpen)return;state.cosmeticWorkspaceOpen=false;$('cosmetic-workspace').classList.remove('show');document.body.style.overflow='';stopCosmeticPreview();clearKeys();}
+async function buyCosmetic(code){const item=catItem(code);if(!item||state.cosmeticOwned.has(code))return;if(!confirm(item.item_name+' を '+item.price_g.toLocaleString('ja-JP')+' G で購入しますか？'))return;try{const {data,error}=await state.supabase.rpc('classroom_cosmetic_purchase',{p_item_code:code});if(error)throw error;state.walletBalanceG=Number(rpcRow(data)?.balance_g)||0;state.cosmeticOwned.add(code);updateGDisplay();renderCosmeticItems();toast('購入しました。着用はプロフィールから選択してください。');}catch(e){toast(e.message||'購入できませんでした。');}}
+async function saveAvatarStyle(items,appearance){try{const {data,error}=await state.supabase.rpc('classroom_avatar_save',{p_equipped_items:items,p_appearance:appearance});if(error)throw error;const row=rpcRow(data);state.avatarEquippedItems=row?.equipped_items||items;state.avatarAppearance=row?.appearance||appearance;if(state.playerAvatar)applyAvatarCosmetics(state.playerAvatar,state.avatarEquippedItems,state.avatarAppearance);if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);renderEquipped();renderCosmeticItems();setWardrobeStatus('着用・外見設定を保存しました。');if(state.worldChannel)await trackPresence(true);return true;}catch(e){setWardrobeStatus(e.message||'保存できませんでした。',true);toast(e.message||'保存できませんでした。');return false;}}
+async function toggleCosmeticWear(code){const item=catItem(code);if(!item||!state.cosmeticOwned.has(code))return;const next=[...(state.avatarEquippedItems||[])],idx=next.findIndex(v=>(typeof v==='string'?v:v.item_code)===code);if(idx>=0)next.splice(idx,1);else{const same=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key===item.slot_key);if(item.slot_key==='outerwear'&&item.is_layerable&&same.length<2&&same.every(v=>catItem(typeof v==='string'?v:v.item_code)?.is_layerable))next.push({item_code:code});else{const keep=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key!==item.slot_key);keep.push({item_code:code});next.splice(0,next.length,...keep);}}await saveAvatarStyle(next,state.avatarAppearance);}
+async function saveCosmeticAppearance(){const a={...s
+
+===== CINEMA SETUP POS 114870 =====
+buildDoor(world,0,16,'CINEMA',true);state.cinemaDoor=state.doorMeshes[state.doorMeshes.length-1];state.cinemaDoor.group.rotation.y=Math.PI;state.cinemaDoor.pivot.rotation.y=0;
+  // Entrance-side projection screen; rear rows rise gradually toward the projector.
+  const cinemaRoomRoot=new THREE.Group();cinemaRoomRoot.name="CinemaRoom";state.cinemaRoomRoot=cinemaRoomRoot;state.cinemaDimMaterials=[];state.cinemaDimMaterialsReady=false;world.add(cinemaRoomRoot);
+  const cinemaWallMaterial=mat(0x030407,.99,0),cinemaFloorMaterial=mat(0x07080c,.92,.02),cinemaCeilingMaterial=mat(0x020306,.99,0);
+  const cinemaStripMaterial=new THREE.MeshStandardMaterial({color:0x17191d,emissive:0xffca83,emissiveIntensity:.38,roughness:.42});
+  addRoomShell(cinemaRoomRoot,0,40,42,48,16,false,true,0,0,{floor:cinemaFloorMaterial,wall:cinemaWallMaterial,strip:cinemaStripMaterial});
+  const cinemaCeiling=addBox(cinemaRoomRoot,42.45,.42,48.45,0,16.02,40,cinemaCeilingMaterial,false,true);cinemaCeiling.userData.surface='ceiling';cinemaCeiling.userData.nonCollidingDecoration=true;
+  const ceilingPanelMaterial=mat(0x080a0e,.96,.02);for(let i=0;i<7;i++){const panel=addBox(cinemaRoomRoot,5.7,.035,37.5,-17.1+i*5.7,15.79,40,ceilingPanelMaterial,false,false);panel.userData.nonCollidingDecoration=true;}
+  addTextSign(cinemaRoomRoot,'CLASSROOM CINEMA',0,6.0,63.45,Math.PI,7.4,.8,'#111318','#f4e9d8');
+  addTextSign(cinemaRoomRoot,'EXIT // TERMINAL',0,4.75,16.28,Math.PI,3.2,.58,'#16191e','#ffffff');
+    const screenFrame=new THREE.Group();screenFrame.name='CinemaScreenFrame';screenFrame.position.set(0,0,21.92);cinemaRoomRoot.add(screenFrame);
+  const cinemaFrameMaterial=mat(0x171a20,.32,.34),cinemaScreenBackingMaterial=mat(0x020306,.99,0);
+  // Four narrow structural rails leave real side passages instead of a full
+
+===== CINEMA ROOT OFFSET POS 143421 =====
+);if(cinemaVisibleStairTreadCount!==cinemaStairInstanceCapacity)throw new Error('Cinema stair count mismatch: '+cinemaVisibleStairTreadCount+' / '+cinemaStairInstanceCapacity);
+  addTextSign(cinemaRoomRoot,'240 SEATS  ·  10 ROWS  ·  3 + 6 + 3 + 3 + 6 + 3',0,1.25,19.0,0,10,.5,'#ffffff','#aeb8c4');
+  cinemaRoomRoot.position.set(0,0,20000);buildDoor(cinemaRoomRoot,0,15.83,'CINEMA_RETURN',true);const cinemaReturnDoor=state.doorMeshes[state.doorMeshes.length-1];cinemaReturnDoor.x=0;cinemaReturnDoor.z=20015.83;cinemaRoomRoot.updateMatrixWorld(true);setCinemaLights(true,false);
+  state.roomPortals=[];
+registerRoomWarpPortal(world,1,-18,-17.65,{x:-10018,y:0,z:9980.5,yaw:Math.PI,room:'game1'},'ROOM 01',0x52b7ff);
+registerRoomWarpPortal(world,'ROOM1_RETURN',-10018,9985.72,{x:-18,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 01',0x52b7ff);
+registerRoomWarpPortal(world,2,-14,-17.65,{x:9957,y:0,z:10031.5,yaw:Math.PI,room:'game2'},'GAME CENTER',0x35d5c2);
+registerRoomWarpPortal(world,'ROOM2_RETURN',9957,10036.72,{x:-14,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 02',0x35d5c2);
+registerRoomWarpPortal(world,'CINEMA',0,17.65,{x:0,y:0,z:20019.5,yaw:0,room:'cinema'},'CINEMA',0x9e83ff);
+registerRoomWarpPortal(world,'CINEMA_RETURN',0,20014.28,{x:0,y:0,z:12.5,yaw:Math.PI,room:'terminal'},'TERMINAL CINEMA',0x9e83ff);
+world.updateMatrixWorld(true);for(const group of new Set((state.seats||[]).map(s=>s.group).filter(Boolean)))refreshBuildableSeats(group);ensureBuildableSeatRegistrations();enrichAllCla
+
+===== CINEMA BOUNDS POS 156820 =====
+function isInsideCinema(x,z){return x>-20.5&&x<20.5&&z>20014.0&&z<20064.5;}
+function canMoveTo(nx,nz,fromX=state.camera.position.x,fromZ=state.camera.position.z){
+ const allowed=(x,z)=>isInsideRoom1(x,z)||isInsideTerminal(x,z)||isInsideCinema(x,z)||isInsideRoom2(x,z);if(!allowed(nx,nz))return false;
+ for(const p of state.roomPortals||[]){const d=p.door,y=Number(d.group.rotation.y)||0,c=Math.cos(y),si=Math.sin(y);
+  const lx0=(fromX-d.x)*c-(fromZ-d.z)*si,lz0=(fromX-d.x)*si+(fromZ-d.z)*c;
+  const lx1=(nx-d.x)*c-(nz-d.z)*si,lz1=(nx-d.x)*si+(nz-d.z)*c;
+  const crosses=(lz0<0&&lz1>=0)||(lz0>0&&lz1<
+
+===== CINEMA GROUND POS 155924 =====
+function getCinemaGroundHeight(x,z){
+  if(!isInsideCinema(x,z))return 0;
+  const localZ=z-20000;
+  const onStairLane=getCinemaStairLaneCenters().some(laneX=>Math.abs(x-laneX)<=.71);
+  if(!onStairLane){const row=Math.floor((localZ-30.675)/3.25);return Math.max(0,Math.min(9,row))*.4;}
+  const stepCount=3,stepRise=.4/stepCount,treadDepth=.78/stepCount;
+  for(let transition=1;transition<=9;transition++){
+    const center=30.675+transition*3.25,start=center-treadDepth*stepCount/2,base=(transition-1)*.4;
+    if(localZ<start)return base;
+    for(let step=0;step<stepCount;step++){if(localZ<start+(step+1)*treadDepth)return base+(step+1)*stepRise;}
+  }
+  return 3.6;
+}
+function isInsideRoom1(x,z){return x>-10034.6&&x<-10001.4&&z>9945.7&&z<9986.4;}
+function isInsideRoom2(x,z){return x>9953.8&&x<10046.2&&z>9964&&z<10037.5;}
+function isInsideTerminal(x,z){return x>-20.5&&x<20.5&&z>-18.5&&z<18.5;}
+function isInsideCinema(x,z){return x>-20.5&&x<20.5&&z>20014.0&&z<20064.5;}
+function canMoveTo(nx,nz,fromX=state.camera.position.x,fromZ=state.camera.position.z){
+ const allowed=(x,z)=>isInsideRoom1(x,z)||isInsideTerminal(x,z)||isInsideCinema(x,z)||isInsideRoom2(x,z);if(!allowed(nx,nz))return false;
+ for(const p of state.roomPortals||[]){const d=p.door,y=Number(d.group.rotation.y)||0,c=Math.cos(y),si=Math.sin(y);
+  const lx0=(fromX-d.x)*c-(fromZ-d.z)*si,lz0=(fromX-d.x)*si+(fromZ-d.z)*c;
+  const lx1=
+
+===== GAME MACHINE BUILD POS 101628 =====
+const gcCabinetBody=mat(0x142d37,.3,.58),gcCabinetGold=mat(0xd1ad68,.28,.7);
+const gcCabinetColors=[0x38aaa4,0xd58b58,0x648cc4,0x9e75b2];
+for(const [side,gx] of [[-1,9960.6],[1,10039.4]]){
+  for(const [i,z] of [9978,9992,10008,10022].entries()){
+    const cabinet=new THREE.Group();cabinet.position.set(gx,0,z);cabinet.rotation.y=side<0?Math.PI/2:-Math.PI/2;gameCenterRoot.add(cabinet);
+    addBox(cabinet,1.2,2.38,.92,0,1.19,0,gcCabinetBody,false,false);
+    addBox(cabinet,1.28,.09,1.0,0,2.38,0,gcCabinetGold,false,false);
+    addBox(cabinet,1.05,.82,.075,0,1.72,.49,mat(gcCabinetColors[i],.24,.25),false,false);
+    addBox(cabinet,.78,.055,.06,0,1.22,.51,gcCabinetGold,false,false);
+    addBox(cabinet,.19,.11,.14,-.24,1.12,.54,mat(0xe7c56d,.3,.42),false,false);
+    addBox(cabinet,.12,.1,.12,.17,1.12,.54,mat(0xe07b65,.32,.25),false,false);
+    addBox(cabinet,1.32,.12,1.04,0,.07,0,gcCabinetGold,false,false);
+    addTextSign(cabinet,['RHYTHM','RACING','PUZZLE','RETRO'][i],0,2.68,.48,0,1.22,.25,'#fff0cf','#1d333b');
+  }
+}
+const gcArcadeSign=addTextSign(gameCenterRoot,'ARCADE  ·  FREE PLAY',10000,4.25,9970,0,6.2,.55,'#fff0cf','#15343e');gcArcadeSign.userData.nonCollidingDecoration=true;
+const gcEntranceRunner=addBox(gameCenterRoot,4.8,.035,26,9957,.022,10022,mat(0x203e47,.86,.08),false,false);gcEntranceRunner.userData.nonCollidingDecoration=true;
+for(const side of [-1,1]){const runnerEdge=addBox(gameCenterRoot,.055,.04,25.8,9957+side*2.34,.045,10022,room2Gold,false,false);runnerEdge.userData.nonCollidingDecoration=true;}
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',9957,4.9,10027,0,5.6,.56,'#fff1d5','#45233b');
+const room2DeskMat=applyClassroomMaterialFinish(mat(0x8e7055,.58,.12),'wood');
+const room2LegMat=mat(0x717d83,.44,.42);
+let room2SeatIndex=0;
+for(const z of [9984,9998,10012,10026])for(const x of [9972,9986,10000,10014,10028]){
+  const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);gameCenterRoot.add(deskGroup);
+  const top=addBox(deskGroup,3.5,.16,1.55,0,.98,0,room2DeskMat);top.userData.placementSurface='desk';
+  for(const sx of [-1,1])for(const sz of [-.5,.5])addBox(deskGroup,.12,.92,.12,sx,.45,sz,room2LegMat);
+  registerBuildable(deskGroup,'builtin:desk:game2:'+(++room2SeatIndex),'desk','game2');
+  deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[3.6,1.65];
+  const chair=buildChair(gameCenterRoot,x,z+2.0,Math.PI);
+  registerChair(chair,'classroom-build-00000000-0000-4000-8000-'+String(200+room2SeatIndex).padStart(12,'0'));
+}
+ buildDoor(gameCenterRoot,9957,10035.17,'ROOM2_RETURN',true);const gameCenterReturnDoor=state.doorMeshes[state.doorMeshes.length-1];gameCenterReturnDoor.x=9957;gameCenterReturnDoor.z=10035.17;
+ gameCenterRoot.updateMatrixWorld(true);world.updateMatrixWorld(true);
+for(const child of [...gameCenterRoot.children])world.attach(child);
+world.remove(gameCenterRoot);world.updateMatrixWorld(true);
+const wallMat=mat(0xe5d8c4,.92);
+  // Real opening for Room 01 in the north wall.
+  /* Removed duplicate north divider wall: the shell now has one aligned X=-18 doorway. */
+  // Decorative wall ribs and soft lounge seating.
+  for(let i=0;i<9;i++){const x=-18+i*4.5;addBox(world,.045,4.3,.06,x,3.0,15.75,mat(0xdbeafe,.4),false,false);}
+  const sofas=[buildSofa(world,-12,5,0),buildSofa(world,0,8,Math.PI),buildSofa(world,12,5,0)];sofas.forEach((g,i)=>registerSofa(g,i+1));
+  const tableMat=applyClassroomMaterialFinish(mat(0x9a7555,.62,.12),'wood'),legMat=mat(0x6f756d,.46,.42);let chairCount=0;
+  let terminalDeskIndex=0;
+  for(const [x,z] of [[-12,1.1],[0,3.4],[12,1.1]]){
+    const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);world.add(deskGroup);const deskTop=addBox(deskGroup,3,.16,1.5,0,.95,0,tableMat);deskTop.userData.placementSurface='desk';for(const sx of [-1.25,1.25])for(const sz of [-.5,.5])addBox(deskGroup,.12,.85,.12,sx,.42,sz,legMat);registerBuildable(deskGroup,`builtin:desk:terminal:${++terminalDeskIndex}`,'desk','terminal');deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[3.05,1.58];
+    for(const dx of [-2,2]){const chair=buildChair(world,x+dx,z+1.42,Math.PI);registerChair(chair,`terminal-chair-${String(++chairCount).padStart(2,'0')
+
+===== WORLD CLICK RAYCAST POS 176342 =====
+cSignal(occupant.user_id,{kind:'watch_request',station_id:String(station.id)});
+}
+function closePC(){
+  if(state.pcSpectating&&state.pcViewerPeer){closePcPeer(state.pcViewerPeer);state.pcViewerPeer=null;}
+  if(state.pcShareStream)stopPcShare();
+  $('pc-frame').src='about:blank';$('pc-frame').style.pointerEvents='auto';$('pc-frame').style.display='block';
+  $('pc-spectator-video').srcObject=null;$('pc-spectator-video').style.display='none';
+  $('pc-spectator-note').style.display='none';$('pc-app-modal').classList.remove('show');
+  state.activeGameStation=null;state.pcSpectating=false;state.pcViewerStation=null;state.pcViewerHost=null;trackPresence(true);
+}
+$('pc-share-start').addEventListener('click',startPcShare);$('pc-share-stop').addEventListener('click',stopPcShare);
+function raycastClick(ev){
+  if(state.buildMode){handleBuildModeClick(ev);return;}
+  if($('emergency-overlay').classList.contains('show'))return;if($('pc-app-modal').classList.contains('show'))return;
+  const rect=$('world').getBoundingClientRect();if(document.pointerLockElement===$('world'))state.pointer.set(0,0);else state.pointer.set((ev.clientX-rect.left)/rect.width*2-1,-((ev.clientY-rect.top)/rect.height)*2+1);state.raycaster.setFromCamera(state.pointer,state.camera);
+  if(state.room==='cinema'&&state.cinemaLightSwitch){const switchHits=state.raycaster.intersectObject(state.cinemaLightSwitch,true);if(switchHits.length){toggleCinemaLights();return;}}
+  const doorHits=state.raycaster.intersectObjects(state.doorMeshes.map(d=>d.leaf),false);if(doorHits.length){const door=state.doorMeshes.find(d=>d.leaf===doorHits[0].object);if(!door)return;if(!door.active){toast('ROOM '+String(door.index).padStart(2,'0')+' は準備中です。');return;}toggleDoor(door);return;}
+  if(state.room==='terminal'&&state.terminalPCs?.length){
+    const groups=state.terminalPCs.map(p=>p.group).filter(Boolean);const hits=state.raycaster.intersectObjects(groups,true);
+    if(hits.length){let node=hits[0].object,station=null;while(node&&!station){station=state.terminalPCs.find(p=>p.group===node)||null;node=node.parent;}if(station){openTerminalPc(station);return;}}
+  }
+  if(state.room==='game1'){
+    const groups=state.stations.map(p=>p.group).filter(Boolean);
+    const objects=state.stations.flatMap(p=>[p.screen,p.monitor].filter(Boolean));
+    const hits=state.raycaster.intersectObjects([...groups,...objects],true);
+    if(hits.length){
+      let node=hits[0].object,station=null;
+      while(node&&!station){
+        station=state.stations.find(p=>p.group===node||p.screen===node||p.monitor===node)||null;
+        node=node.parent;
+      }
+      if(station){const occupant=findOtherPCOccupant(station);launchComputer(station,Boolean(occupant),occupant);return;}
+    }
+  }
+  // Make every visible part of a chair/sofa/cinema seat clickable.
+  if(state.room==='game1')ensureBuildableSeatRegistrations();const seatGroups=[...new Set(state.seats.filter(x=>x.group?.visible).map(x=>x.group))];
+  const seatHits=state.raycaster.intersectObjects(seatGroups,true);
+  if(seatHits.length){
+    const hit=seatHits[0];let group=hit.object;while(group&&!seatGroups.includes(group))group=group.parent;
+    const seats=state.seats.filter(x=>x.group===group);
+    const seat=seats.sort((a,b)=>Math.hypot(a.x-hit.point.x,a.z-hit.point.z)-Math.hypot(b.x-hit.point.x,b.z-hit.point.z))[0];
+    if(seat){const owner=state.seatClaims.get(seat.id);if(owner&&owner!==state.user?.id){toast('この席は使用中です。');return;}setSeated(seat);return;}
+  }
+
+  if(state.seatedAt)standUp();
+}
+// ---- Server-authorized, persistent world building ----
+const BUILD_FOOTPRINTS={chair:[1.05,1.02],sofa:[4.05,1.42],desk:[3.1,1.6],tv:[2.42,.92],pc:[1.68,.94],plant:[1.72,1.45],decoration:[1.08,1.08]};
+function refreshBuildableSeats(group){
+    if(!group)return;
+    group.updateMatrixWorld(true);
+    for(const seat of state.seats){
+      if(seat.group!==group)continue;
+      const bounds=new THREE.Box3().setFromObject(seat.mesh);
+      const wp=new THREE.Vector3();seat.mesh.getWorldPosition(wp);
+      seat.x=wp.x;seat.z=wp.z;seat.y=0;
+      seat.avatarYOffset=Math.max(0,bounds.max.y-.84);
+      seat.yaw=group.rotation.y+Math.PI;
+    }
+  }
+  function allBuildableSeatIds(group){return group?.userData?.seatIds||[];}
+function groupHasOtherOccupant(group){return allBuildableSeatIds(group).some(id=>Boolean(state.seatClaims.get(id)));}
+function groupHasDependentObjects(group){const key=group?.userData?.buildableKey;if(!key||group.userData.buildType!=='desk')return false;return [...state.buildables.values()].some(other=>other!==group&&other.visible&&other.userData?.supportObjectKey===key);}
+
+const classroomPlantMaterials={};
+let classroomPlantLeafGeometry=null,classroomPlantVeinGeometry=null,classroomPlantStemGeometry=null;
+let classroomPlantPotGeometry=null,classro
+
+===== POINTER CLICK HANDLER NOT FOUND =====
+
+===== CANVAS CLICK HANDLER NOT FOUND =====
+
+===== MENU SHOP HANDLER POS 298812 =====
+ment.dispatchEvent(new Event('classroom:open-chat'));});
+  $('menu-signout').addEventListener('click',async()=>{exitBuildMode();exitWorldPointerLock();await state.supabase.auth.signOut();location.reload();});
+  $('auth-submit').addEventListener('click',submitAuth);$('auth-switch').addEventListener('click',switchAuthMode);$('auth-email').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth();});
+  $('menu-return-terminal').addEventListener('click',returnToTerminalStart);$('menu-profile').addEventListener('click',()=>{$('profile-menu').classList.remove('show');openProfileModal(false);});$('menu-shop').addEventListener('click',()=>openCosmeticWorkspace('shop'));$('profile-open-wardrobe').addEventListener('click',()=>openCosmeticWorkspace('wardrobe'));bindCosmeticWorkspace();$('menu-build-mode').addEventListener('click',()=>enterBuildMode());$('build-exit').addEventListener('click',exitBuildMode);$('build-select-tool').addEventListener('click',()=>{state.buildAction='select';updateBuildPanel();});$('build-delete-tool').addEventListener('click',()=>{state.buildAction=state.buildAction==='delete'?'place':'delete';state.selectedBuildable=null;updateBuildPanel();});$('build-grow-tool').addEventListener('click',()=>transformSelectedBuildable('grow'));$('build-shrink-tool').addEventListener('click',()=>transformSelectedBuildable('shrink'));$('build-rotation-range').addEventListener('input',e=>setSelectedRotation(Number(e.target.value),false));$('build-rotation-range').addEventListener('change',e=>setSelectedRotation(Number(e.target.value),true));$('build-rotation-number').addEventListener('change',e=>{const v=Math.max(0,Math.min(359.999,Number(e.target.value)||0));setSelectedRotation(v,true);});document.querySelectorAll('[data-build-type]').forEach(b=>b.addEventListener('click',()=>{state.buildTool=b.dataset.buildType;state.buildAction='place';state.selectedBuildable=null;updateBuildPanel();}));
+  $('menu-settings').addEventListener('click',()=>{$('profile-menu').classList.remove('show');exitWorldPointerLock();$('settings-account-email').value=state.user?.email||'';$('settings-modal').classList.add('show');});
+  $('settings-profile').addEventListener('click',()=>{$('settings-modal').classList.remove('show');openProfileModal(false);});$('settings-close').addEventListener('click',()=>$('settings-modal').classList.remove('show'));
+  $('menu-rules').addEventListen
+
+===== COSMETIC MENU BIND POS 295763 =====
+function bindCosmeticWorkspace(){
+ $('cosmetic-workspace-close').addEventListener('click',closeCosmeticWorkspace);$('cosmetic-search').addEventListener('input',e=>{state.cosmeticSearchText=e.target.value.toLowerCase();renderCosmeticItems();});$('cosmetic-sort').addEventListener('change',renderCosmeticItems);
+ $('cosmetic-item-grid').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='buy')await buyCosmetic(b.dataset.code);else await toggleCosmeticWear(b.dataset.code);});
+ $('cosmetic-equipped-list').addEventListener('click',async e=>{const b=e.target.closest('[data-off]');if(b)await toggleCosmeticWear(b.dataset.off);});
+ const live=()=>{state.avatarAppearance={...state.avatarAppearance,height:Number($('cosmetic-height').value),legLength:Number($('cosmetic-leg').value),build:$('cosmetic-build').value,headShape:$('cosmetic-head').value,skin:$('cosmetic-skin').value};$('cosmetic-height-value').textContent=Math.round(state.avatarAppearance.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(state.avatarAppearance.legLength*100)+'%';if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);};
+ ['cosmetic-height','cosmetic-leg','cosmetic-build','cosmetic-head','cosmetic-skin'].forEach(id=>{$(id).addEventListener('input',live);$(id).addEventListener('change',async()=>{live();await saveCosmeticAppearance();});});
+}
+
+function bindUI(){
+  $('terminal-search-choice').addEventListener('click',()=>openTerminalWebsite('search'));$('terminal-video-choice').addEventListener('click',()=>openTerminalWebsite('video'));$('terminal-local-video-choice').addEventListener('click',chooseLocalTerminalVideo);$('terminal-local-video-file').addEventListener('change',e=>playLocalTerminalVideo(e.target.files?.[0]));$('terminal-pc-home').addEventListener('click',showTerminalPcChooser);$('terminal-pc-close').addEventListener('click',closeTerminalPc);$('terminal-pc-modal').addEventListener('click',e=>{if(e.target===$('terminal-pc-modal'))closeTerminalPc();});
+  $('details-button').addEventListener('click',()=>{const m=$('profile-menu');m.classList.toggle('show');$('details-button').setAttribute('aria-expanded',m.classList.contains('show')?'true':'false');});
+  $('menu-chat').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('details-button').setAttribute('aria-expanded','false');document.dispatchEvent(new Event('classroom:open-chat'));});
+  $('menu-signout').addEventListener('click',async()=>{exitBuildMode();exitWorldPointerLock();await state.supabase.auth.signOut();location.reload();});
+  $('auth-submit').addEventListener('click',submitAuth);$('auth-switch').addEventListener('click',switchAuthMode);$('auth-email').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth();});
+  $('menu-return-terminal').addEventListener('click',returnToTerminalStart);$('menu-profile').addEventListener('click',()=>{$('profile-menu').classList.remove('show');openProfileModal(false);});$('menu-shop').addEventListener('click',()=>openCosmeticWorkspace('shop'));$('profile-open-wardrobe').addEventListener('click',()=>openCosmeticWorkspace('wardrobe'));bindCosmeticWorkspace();$('menu-build-mode').addEventListener('click',()=>enterBuildMode());$('build-exit').addEventListener('click',exitBuildMode);$('build-select-tool').addEventListener('click',()=>{state.buildAction='select';updateBuildPanel();});$('build-delete-tool').addEventListener('click',()=>{state.buildAction=state.buildAction==='delete'?'place':'delete';state.selectedBuildable=null;updateBuildPanel();});$('build-grow-tool').addEventListener('click',()=>transformSelectedBuildable('grow'));$('build-shrink-tool').addEventListener('click',()=>transformSelectedBuildable('shrink'));$('build-rotation-range').addEventListener('input',e=>setSelectedRotation(Number(e.target.value),false));$('build-rotation-range').addEventListener('change',e=>setSelectedRotation(Number(e.target.value),true));$('build-rotation-number').addEventListener('change',e=>{const v=Math.max(0,Math.min(359.999,Number(e.target.value)||0));setSelectedRotation(v,true);});document.querySelectorAll('[data-build-type]').forEach(b=>b.addEventListener('click',()=>{state.buildTool=b.dataset.buildType;state.buildAction='place';state.selectedBuildable=null;updateBuildPanel();}));
+  $('menu-settings').addEventListener('click',()=>{$('profile-menu').classList.remove('show');exitWorldPointerLock();$('sett
+
+===== COSMETIC ITEM RENDER POS 286915 =====
+function renderCosmeticItems(){
+ const g=$('cosmetic-item-grid');let a=(state.cosmeticCatalog||[]).filter(i=>(state.cosmeticWorkspaceMode!=='wardrobe'||state.cosmeticOwned.has(i.item_code))&&(state.cosmeticWorkspaceCategory==='all'||i.category_key===state.cosmeticWorkspaceCategory));
+ const q=state.cosmeticSearchText.toLowerCase();if(q)a=a.filter(i=>(i.item_name+' '+i.category_label+' '+i.item_code).toLowerCase().includes(q));
+ const sort=$('cosmetic-sort').value;a.sort((x,y)=>sort==='price_asc'?x.price_g-y.price_g:sort==='name_asc'?x.item_name.localeCompare(y.item_name,'ja'):y.price_g-x.price_g);
+ $('cosmetic-count').textContent=a.length+' ITEMS';if(!a.length){g.innerHTML='<div class="cosmetic-empty">商品がありません。</div>';return;}
+ const worn=currentEquipped();g.innerHTML=a.map(i=>{const owned=state.cosmeticOwned.has(i.item_code),wear=worn.has(i.item_code),label=state.cosmeticWorkspaceMode==='shop'?(owned?'購入済み':'購入する'):(wear?'着用中 · 外す':'着用する'),disabled=state.cosmeticWorkspaceMode==='shop'&&owned;return '<article class="cosmetic-item-card"><div class="cosmetic-item-swatch" style="--item-color:'+escCos(i.color_hex)+'"><i></i>'+(i.is_developer_signature?'<span class="cosmetic-item-tag">DEVELOPER</span>':'')+(i.is_layerable?'<span class="cosmetic-item-tag layer">◎</span>':'')+'</div><div class="cosmetic-item-info"><div class="cosmetic-item-name">'+escCos(i.item_name)+'</div><div class="cosmetic-item-price">'+Number(i.price_g).toLocaleString('ja-JP')+' G</div><button class="cosmetic-item-action" data-act="'+(state.cosmeticWorkspaceMode==='shop'?'buy':'wear')+'" data-code="'+escCos(i.item_code)+'" '+(disabled?'disabled':'')+'>'+label+'</button></div></article>';}).join('');
+}
+function renderEquipped(){const box=$('cosmetic-equipped-list'),items=[...currentEquipped()].map(catItem).filter(Boolean);box.innerHTML=items.length?items.map(i=>'<span class="cosmetic-equipped-chip">'+escCos(i.item_name)+(state.cosmeticWorkspaceMode==='wardrobe'?'<button data-off="'+i.item_code+'">×</button>':'')+'</span>').join(''):'<span class="cosmetic-equipped-chip">標準スタイル</span>';}
+function updateControls(){const a=state.avatarAppearance;$('cosmetic-height').value=a.height;$('cosmetic-leg').value=a.legLength;$('cosmetic-build').value=a.build;$('cosmetic-head').value=a.headShape;$('cosmetic-skin').value=a.skin;$('cosmetic-height-value').textContent=Math.round(a.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(a.legLength*100)+'%';$('cosmetic-appearance-controls').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'flex':'none';$('cosmetic-equipped').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'block':'none';$('cosmetic-mode-note').textContent=state.cosmeticWorkspaceMode==='shop'?'購入しただけでは着用されません。プロフィールの着せ替えで選んでください。':'◎は同じ部位の商品を2点まで重ね着できます。外見設定は変更すると保存されます。';}
+function renderCosmeticWorkspace(){$('cosmetic-workspace-title').textContent=state.cosmeticWorkspaceMode==='shop'?'CLASSROOM · SHOP':'AVATAR · WARDROBE';$('cosmetic-workspace-sub').textContent=state.cosmeticWorkspaceMode==='shop'?'500 ITEMS · 20 CATEGORIES':'3D FITTING ROOM · ALL ROOMS';updateGDisplay();renderCatNav();renderCosmeticItems();renderEquipped();updateControls();if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);}
+function initCosmeticPreview(){
+ const canvas=$('cosmetic-preview-canvas');if(!canvas||state.cosmeticPreviewRenderer)return;
+ try{
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef6);const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,2.05,6.25);camera.lookAt(0,1.12,0);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8898ad,1.8));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(-3,7,5);scene.add(light);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(2,40),new THREE.MeshStandardMaterial({color:0xd3dce8}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+  const root=buildPerson(scene,0x496f99);applyAvatarCosmetics(root,state.avatarEquippedItems,state.avatarAppearance);
+  state.cosmeticPreviewRenderer=renderer;state.cosmeticPreviewRoot=root;state.cosmeticPreviewCamera=camera;
+  const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProject
+
+===== COSMETIC EQUIP TOGGLE POS 294711 =====
+async function toggleCosmeticWear(code){const item=catItem(code);if(!item||!state.cosmeticOwned.has(code))return;const next=[...(state.avatarEquippedItems||[])],idx=next.findIndex(v=>(typeof v==='string'?v:v.item_code)===code);if(idx>=0)next.splice(idx,1);else{const same=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key===item.slot_key);if(item.slot_key==='outerwear'&&item.is_layerable&&same.length<2&&same.every(v=>catItem(typeof v==='string'?v:v.item_code)?.is_layerable))next.push({item_code:code});else{const keep=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key!==item.slot_key);keep.push({item_code:code});next.splice(0,next.length,...keep);}}await saveAvatarStyle(next,state.avatarAppearance);}
+async function saveCosmeticAppearance(){const a={...state.avatarAppearance,height:Number($('cosmetic-height').value),legLength:Number($('cosmetic-leg').value),build:$('cosmetic-build').value,headShape:$('cosmetic-head').value,skin:$('cosmetic-skin').value};await saveAvatarStyle(state.avatarEquippedItems,a);}
+function bindCosmeticWorkspace(){
+ $('cosmetic-workspace-close').addEventListener('click',closeCosmeticWorkspace);$('cosmetic-search').addEventListener('input',e=>{state.cosmeticSearchText=e.target.value.toLowerCase();renderCosmeticItems();});$('cosmetic-sort').addEventListener('change',renderCosmeticItems);
+ $('cosmetic-item-grid').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='buy')await buyCosmetic(b.dataset.code);else await toggleCosmeticWear(b.dataset.code);});
+ $('cosmetic-equipped-list').addEventListener('click',async e=>{const b=e.target.closest('[data-off]');if(b)await toggleCosmeticWear(b.dataset.off);});
+ const live=()=>{state.avatarAppearance={...state.avatarAppearance,height:Number($('cosmetic-height').value),legLength:Number($('cosmetic-leg').value),build:$('cosmetic-build').value,headShape:$('cosmetic-head').value,skin:$('cosmetic-skin').value};$('cosmetic-height-value').textContent=Math.round(state.avatarAppearance.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(state.avatarAppearance.legLength*100)+'%';if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);};
+ ['cosmetic-height','cosmetic-leg','cosmetic-build','cosmetic-head','cosmetic-skin'].forEach(id=>{$(id).addEventListener('input',live);$(id).addEventListener('change',async()=>{live();await saveCosmeticAppearance();});});
+}
+
+function bindUI(){
+  $('terminal-search-choice').addEventListener('click',()=>openTe
