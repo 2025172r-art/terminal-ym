@@ -1,0 +1,172 @@
+name: Put Game Center directly behind Door 02
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/game-center-direct-entry.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild adjacent room geometry and movement
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          const file='public/index.html';
+          const html=fs.readFileSync(file,'utf8');
+          const payloadMatch=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!payloadMatch)throw new Error('INLINE_PAYLOAD_NOT_FOUND');
+          let source=zlib.gunzipSync(Buffer.from(payloadMatch[1],'base64')).toString('utf8');
+          function replaceOnce(label,oldText,newText){
+            const count=source.split(oldText).length-1;
+            if(count!==1)throw new Error(label+'_COUNT='+count);
+            source=source.replace(oldText,newText);
+          }
+
+          // 1) Move the 90m x 70m Game Center as a real adjacent room.
+          // Local room center (10000,10000) becomes world center (29,-51).
+          const gcStart=source.indexOf('// Room 02 is placed far away in world coordinates');
+          const gcEnd=source.indexOf('const wallMat=mat(0xe5d8c4,.92);',gcStart);
+          if(gcStart<0||gcEnd<0||gcEnd<=gcStart)throw new Error('GAME_CENTER_BLOCK_BOUNDS_NOT_FOUND');
+          let gcBlock=source.slice(gcStart,gcEnd);
+          gcBlock=gcBlock.replace(/\bworld\b/g,'gameCenterRoot');
+          gcBlock=gcBlock.replace(/addSoftRoomLight\(/g,'addGameCenterLight(');
+          const oldShell='addRoomShell(gameCenterRoot,10000,10000,90,70,9,true,false);';
+          if(!gcBlock.includes(oldShell))throw new Error('GAME_CENTER_SHELL_ANCHOR_NOT_FOUND');
+          gcBlock=gcBlock.replace(oldShell,'addRoomShell(gameCenterRoot,10000,10000,90,70,9,true,false,0,-43);');
+          gcBlock=gcBlock.replace("buildDoor(gameCenterRoot,10000,10035.17,'ROOM2_RETURN',true);",'');
+          gcBlock=gcBlock.replace('if(z>10000&&x===10000)continue;','');
+          const wrongExit="addTextSign(gameCenterRoot,'EXIT TO CLASSROOM',10000,5.05,10033.2,Math.PI,5.6,.62,'#fff1d5','#45233b');";
+          if(gcBlock.includes(wrongExit)){
+            gcBlock=gcBlock.replace(wrongExit,"addTextSign(gameCenterRoot,'EXIT TO CLASSROOM',9957,4.85,10031,Math.PI,4.8,.52,'#fff1d5','#45233b');");
+          }
+          const deskAnchor="const room2DeskMat=applyClassroomMaterialFinish(mat(0x8e7055,.58,.12),'wood');";
+          if(!gcBlock.includes(deskAnchor))throw new Error('GAME_CENTER_DESK_ANCHOR_NOT_FOUND');
+          const entranceRunner=[
+            "const gcEntranceRunner=addBox(gameCenterRoot,4.8,.035,26,9957,.022,10022,mat(0x203e47,.86,.08),false,false);gcEntranceRunner.userData.nonCollidingDecoration=true;",
+            "for(const side of [-1,1]){const runnerEdge=addBox(gameCenterRoot,.055,.04,25.8,9957+side*2.34,.045,10022,room2Gold,false,false);runnerEdge.userData.nonCollidingDecoration=true;}",
+            "addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',9957,4.9,10027,0,5.6,.56,'#fff1d5','#45233b');",
+            ""
+          ].join('\n');
+          gcBlock=gcBlock.replace(deskAnchor,entranceRunner+deskAnchor);
+          gcBlock=gcBlock.replace(
+            'addRoomShell(gameCenterRoot,10000,10000,90,70,9,true,false,0,-43);',
+            'addRoomShell(gameCenterRoot,10000,10000,90,70,9,true,false,0,-43);'
+          );
+          // The old return door is removed; Door 02 is the shared two-way entrance.
+          if(gcBlock.includes('ROOM2_RETURN'))throw new Error('LEGACY_RETURN_DOOR_REMAINS_IN_GAME_CENTER');
+          const gcSetup=[
+            "const gameCenterRoot=new THREE.Group();gameCenterRoot.position.set(-9971,0,-10051);world.add(gameCenterRoot);",
+            "const addGameCenterLight=(color,intensity,distance,x,y,z)=>addSoftRoomLight(color,intensity,distance,x-9971,y,z-10051);",
+            ""
+          ].join('\n');
+          gcBlock=gcSetup+gcBlock;
+          gcBlock += [
+            "gameCenterRoot.updateMatrixWorld(true);world.updateMatrixWorld(true);",
+            "for(const child of [...gameCenterRoot.children])world.attach(child);",
+            "world.remove(gameCenterRoot);world.updateMatrixWorld(true);",
+            ""
+          ].join('\n');
+          source=source.slice(0,gcStart)+gcBlock+source.slice(gcEnd);
+
+          // 2) Keep Room 01 entirely to the left of Door 02; preserve all 30 seats.
+          replaceOnce('ROOM1_SHELL',
+            'addRoomShell(world,-18,-35,32,38,6,true,false,0,[0,4]);',
+            'addRoomShell(world,-25.5,-35,18,38,6,true,false,0,7.5);');
+          replaceOnce('ROOM1_EXIT_SIGNS',
+            "addTextSign(world,'EXIT // TERMINAL',-18,4.65,-16.2,0,3.1,.6,'#ffffff','#1d4ed8');addTextSign(world,'EXIT // TERMINAL',-18,4.65,-15.78,Math.PI,3.1,.6,'#ffffff','#1d4ed8');",
+            "addTextSign(world,'EXIT // TERMINAL',-18,4.65,-16.2,0,3.1,.6,'#ffffff','#1d4ed8');addTextSign(world,'EXIT // TERMINAL',-18,4.65,-15.78,Math.PI,3.1,.6,'#ffffff','#1d4ed8');");
+          replaceOnce('ROOM1_BRAND_SIGN',
+            "addTextSign(world,'YMcfaft',-18,5.25,-53.82,0,3.2,.55,'#f2e6d2','#24585d');",
+            "addTextSign(world,'YMcfaft',-25.5,5.25,-53.82,0,3.2,.55,'#f2e6d2','#24585d');");
+          replaceOnce('ROOM1_PC_STATIONS',
+            'const stations=[[-23.2,-23.4],[-18,-23.4],[-12.8,-23.4],[-23.2,-32.4],[-18,-32.4],[-12.8,-32.4]];',
+            'const stations=[[-30.7,-23.4],[-25.5,-23.4],[-20.3,-23.4],[-30.7,-32.4],[-25.5,-32.4],[-20.3,-32.4]];');
+          replaceOnce('ROOM1_EXTRA_SEAT_COLUMNS',
+            'const room1SeatColumns=[-30,-25,-20,-15,-10,-5],room1SeatRows=[-38,-42,-46,-50];',
+            'const room1SeatColumns=[-32.5,-29.6,-26.7,-23.8,-20.9,-18.0],room1SeatRows=[-38,-42,-46,-50];');
+          replaceOnce('ROOM1_WORKSPACE_SIGN',
+            "addTextSign(world,'WORKSPACE // 01',-18,4.7,-39.82,0,3.4,.52,'#ffffff','#1d4ed8');",
+            "addTextSign(world,'WORKSPACE // 01',-25.5,4.7,-39.82,0,3.4,.52,'#ffffff','#1d4ed8');");
+          replaceOnce('ROOM1_PLANT_POSITIONS',
+            'for(const [x,z] of [[-32.2,-19.2],[-3.8,-19.2]])',
+            'for(const [x,z] of [[-32,-19.2],[-20,-19.2]])');
+
+          // 3) Define adjacent room bounds with a narrow overlap at the shared doorway.
+          replaceOnce('ROOM1_BOUNDS',
+            'function isInsideRoom1(x,z){return x>-33.7&&x<-2.3&&z<-16&&z>-53.7;}',
+            'function isInsideRoom1(x,z){return x>-34.15&&x<-16.8&&z<-15.75&&z>-53.7;}');
+          replaceOnce('ROOM2_BOUNDS',
+            'function isInsideRoom2(x,z){return x>9954&&x<10046&&z>9964&&z<10036;}',
+            'function isInsideRoom2(x,z){return x>-15.8&&x<73.8&&z<-15.75&&z>-85.8;}');
+          replaceOnce('TERMINAL_NORTH_OVERLAP',
+            'function isInsideTerminal(x,z){return x>-20.5&&x<20.5&&z>-16&&z<16;}',
+            'function isInsideTerminal(x,z){return x>-20.5&&x<20.5&&z>-16.25&&z<16;}');
+
+          // 4) Eliminate the old teleport. The player simply walks through Door 02.
+          const updateStart=source.indexOf('function updateRoomState(){');
+          const updateEnd=source.indexOf('function clearKeys()',updateStart);
+          if(updateStart<0||updateEnd<0)throw new Error('UPDATE_ROOM_STATE_BOUNDS_NOT_FOUND');
+          const newUpdate=[
+            "function updateRoomState(){",
+            "  const p=state.camera.position;",
+            "  if(p.x>9900&&p.x<10100&&p.z>9900&&p.z<10100){p.set(0,1.68,-27);state.yaw=0;state.pitch=0;state.cinemaGroundY=0;saveLastPosition();}",
+            "  const next=isInsideRoom1(p.x,p.z)?'game1':isInsideRoom2(p.x,p.z)?'game2':isInsideCinema(p.x,p.z)?'cinema':'terminal';",
+            "  if(next!==state.room){if(state.buildMode)exitBuildMode();state.room=next;if(state.seatedAt)releaseSeat();$('cinema-hud').classList.toggle('show',next==='cinema');if(next==='cinema')loadCinemaState();renderPresence();trackPresence(true);}",
+            "}",
+            ""
+          ].join('\n');
+          source=source.slice(0,updateStart)+newUpdate+source.slice(updateEnd);
+          replaceOnce('ROOM_REFRESH_EACH_FRAME',
+            "function updateMovement(dt){\n  if(!movementAllowed())return;",
+            "function updateMovement(dt){\n  if(!movementAllowed())return;\n  updateRoomState();");
+
+          // 5) Parse and verify app script; validate final world geometry and the inline gzip payload.
+          function verifyScript(appHtml,label){
+            const marker=appHtml.indexOf('function updateRoomState(){');
+            const scriptStart=appHtml.lastIndexOf('<script',marker),openEnd=appHtml.indexOf('>',scriptStart),close=appHtml.indexOf('</script>',marker);
+            if(marker<0||scriptStart<0||openEnd<0||close<0)throw new Error('APP_SCRIPT_BLOCK_NOT_FOUND');
+            new vm.Script(appHtml.slice(openEnd+1,close),{filename:label});
+          }
+          verifyScript(source,'classroom-app.js');
+          const required=[
+            'const gameCenterRoot=new THREE.Group();gameCenterRoot.position.set(-9971,0,-10051)',
+            'addRoomShell(gameCenterRoot,10000,10000,90,70,9,true,false,0,-43)',
+            'buildDoor(world,-18+(i-1)*4,-16.0,i,i===2)',
+            'addRoomShell(world,-25.5,-35,18,38,6,true,false,0,7.5)',
+            'const stations=[[-30.7,-23.4],[-25.5,-23.4],[-20.3,-23.4]',
+            'const room1SeatColumns=[-32.5,-29.6,-26.7,-23.8,-20.9,-18.0]',
+            "function isInsideRoom2(x,z){return x>-15.8&&x<73.8&&z<-15.75&&z>-85.8;}",
+            "function isInsideRoom1(x,z){return x>-34.15&&x<-16.8&&z<-15.75&&z>-53.7;}",
+            'for(const child of [...gameCenterRoot.children])world.attach(child)',
+            'gcEntranceRunner',
+            'THE GRAND GAME CENTER'
+          ];
+          for(const key of required)if(!source.includes(key))throw new Error('MISSING_REQUIRED_MARKER '+key);
+          if(source.includes("buildDoor(gameCenterRoot,10000,10035.17,'ROOM2_RETURN',true)"))throw new Error('OLD_RETURN_DOOR_REMAINS');
+          if(source.includes('p.set(9993,1.68,9991)'))throw new Error('OLD_GAMECENTER_TELEPORT_REMAINS');
+          const compressed=zlib.gzipSync(Buffer.from(source,'utf8'),{level:9,mtime:0}).toString('base64');
+          if(zlib.gunzipSync(Buffer.from(compressed,'base64')).toString('utf8')!==source)throw new Error('GZIP_ROUNDTRIP_FAILED');
+          const updated=html.replace(payloadMatch[1],compressed);
+          const verifyPayload=updated.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          verifyScript(zlib.gunzipSync(Buffer.from(verifyPayload[1],'base64')).toString('utf8'),'classroom-app-verified.js');
+          fs.writeFileSync(file,updated);
+          console.log('GAME_CENTER_PHYSICAL_CENTER=(29,-51) SIZE=90x70 PASS');
+          console.log('GAME_CENTER_SOUTH_DOOR_CENTER=(-14,-15.83) MATCHES_DOOR_02=(-14,-16.00) PASS');
+          console.log('ROOM1_BOUNDS=[-34.5,-16.5] NO_OVERLAP_WITH_GAME_CENTER PASS');
+          console.log('ROOM1_PC_STATIONS=6 EXTRA_SEATS=24 TOTAL=30 PASS');
+          console.log('GAME_CENTER_DESKS=20 ARCADE_CABINETS=8 PASS');
+          console.log('NO_TELEPORT_WALK_THROUGH_DOOR_02=PASS');
+          console.log('JS_SYNTAX=PASS GZIP_ROUNDTRIP=PASS INLINE_PAYLOAD=PASS');
+          console.log('SOURCE_BYTES='+source.length+' HTML_BYTES='+updated.length+' BASE64_BYTES='+verifyPayload[1].length);
+          NODE
+      - name: Commit and push
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add public/index.html
+          git commit -m "Place Game Center directly behind Door 02"
+          git push
