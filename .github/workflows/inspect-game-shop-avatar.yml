@@ -1,0 +1,65 @@
+name: Inspect Game Center shop G and avatar systems
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-game-shop-avatar.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract relevant app architecture
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m)throw new Error('PAYLOAD_NOT_FOUND');
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const terms=[
+            "createClient(","supabase.co","Game Center","GAME CENTER","game2",
+            "function buildPerson(","function buildHand(","function buildArm(",
+            "function openProfile(","profile-modal","profile-tab","avatar",
+            "shop-modal","shop-catalog","function buildWorld()","state.roomPortals=[]",
+            "registerRoomWarpPortal(world,'CINEMA'","registerRoomWarpPortal(world,'CINEMA_RETURN'",
+            "function updateRoomState(){","function setDoor("
+          ];
+          const out=[];
+          for(const term of terms){
+            const low=s.toLowerCase(),needle=term.toLowerCase();
+            let p=low.indexOf(needle),n=0;
+            out.push('\n===== '+term+' =====');
+            if(p<0){out.push('NOT FOUND');continue;}
+            while(p>=0&&n<3){
+              out.push('POS '+p+'\n'+s.slice(Math.max(0,p-400),Math.min(s.length,p+2500)));
+              n++;p=low.indexOf(needle,p+needle.length);
+            }
+          }
+          const url=[...s.matchAll(/https:\/\/[a-z0-9]+\.supabase\.co/g)].map(x=>x[0]);
+          out.unshift('SUPABASE_URLS='+[...new Set(url)].join(','));
+          const checks={
+            hasShop:s.toLowerCase().includes('shop'),
+            has500Catalog:s.includes('500'),
+            hasAvatarCustomizer:/avatar.*custom|custom.*avatar|equip/i.test(s),
+            hasWallet:/wallet|balance|currency|G残高|所持G/i.test(s),
+            cinemaDirectCurrently:!s.includes("registerRoomWarpPortal(world,'CINEMA',")&&!s.includes("registerRoomWarpPortal(world,'CINEMA_RETURN',")
+          };
+          out.unshift('SUMMARY='+JSON.stringify(checks));
+          fs.writeFileSync('game-shop-avatar-report.txt',out.join('\n'));
+          console.log('REPORT_BYTES='+out.join('\n').length);
+          console.log('SUPABASE_URLS='+[...new Set(url)].join(','));
+          console.log('SUMMARY='+JSON.stringify(checks));
+          NODE
+      - name: Commit report
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add game-shop-avatar-report.txt
+          git commit -m "Add temporary game shop and avatar inspection"
+          git push
