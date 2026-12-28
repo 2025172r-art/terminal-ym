@@ -1,0 +1,745 @@
+SUMMARY={"hasShop":true,"has500Catalog":true,"hasAvatarCustomizer":true,"hasWallet":true,"cinemaDirectCurrently":false}
+SUPABASE_URLS=https://cxnuodmwgjpyjmupimlp.supabase.co
+
+===== createClient( =====
+POS 310713
+try{createWorld();setupInput();bindUI();requestAnimationFrame(animate);}catch(e){$('boot-blocker').style.display='flex';setBoot('3D表示を開始できませんでした。','WebGLに対応したブラウザで開き、グラフィック機能を有効にしてください。\n'+(e.message||''));return;}
+  if(!window.supabase?.createClient){$('boot-blocker').style.display='flex';setBoot('Supabaseライブラリを読み込めませんでした。','ネットワーク接続を確認してください。');return;}
+  try{
+    state.supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+    setBoot('保存済みのメール認証を確認中…');const {data:{session},error}=await state.supabase.auth.getSession();if(error)throw error;
+    $('boot-blocker').style.display='none';
+    if(!session){showAuthModal('register');return;}
+    if(session.user?.is_anonymous){state.user=session.user;showAuthModal('link',session.user.email||'');return;}
+    await finishAuthenticatedBoot(session.user);
+  }catch(e){setConnection('未接続',false);setBoot('Supabase接続に失敗しました。',e.message||String(e));}
+}
+boot();
+})();
+</script>
+</body>
+</html>
+
+
+===== supabase.co =====
+POS 42509
+btn">戻る（ESC）</button></div>
+<div id="boot-blocker"><div id="boot-card" class="glass"><h1>２年B組（2026年度）</h1><p>オンラインワールドを準備しています。</p><div id="boot-progress" class="modal-help">Supabase接続を確認中…</div><div id="boot-error"></div></div></div>
+
+<script>
+(() => {
+'use strict';
+
+// Supabase project selected from the connected account: MEGA-LABYRINTH-ONLINE.
+const SUPABASE_URL = 'https://cxnuodmwgjpyjmupimlp.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_5JFBVP3-poCGMnWk9vgnqQ_7q9ewOAz';
+const REMOTE_GAME_URL = 'https://ymcraft-26-3.onrender.com';
+const CHAT_BUCKET = 'whitespace-chat-attachments';
+const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+const MAX_SKIN_CHARS = 40000;
+const $ = (id) => document.getElementById(id);
+const state = {
+  user:null, profile:null, room:'terminal', yaw:0, pitch:0, seatedAt:null, deviceBound:false,
+  isDragging:false, dragMoved:false, lastPointer:null, keys:new Set(), crouched:false, jumpHeight:0, jumpVelocity:0, emergencyVisible:false,
+  doorOpen:false, cinemaDoorOpen:false, online:false, supabase:null, worldChannel:null, chatChannel:null,
+  currentDest:{type:'operator',userId:null,label:'運営への報告'},
+  directory:[], profiles:new Map(), remote:new Map(), messageRows:[], readSet:new Set(),
+  muted:new Set(), unread:{operator:0,community:0},
+  pendingSkin:'', selectedFile:null, notifyEnabled:true, isAdmin:false, devMode:false, operatorReplyTo:null, doorSyncInitialized:false, developerReturnDest:null,lastNonOperatorDest:{type:'community',userId:null,label:'共同'},
+  escapeImagePath:null, escapeImageUrl:null, pendingEscapeFile:null, profileFirstSetup:false, seatClaims:new Map(), seats:[], seatPending:false, lastSeatHeartbeat:0, lastSeatRefreshAt:0, cinemaScreen:null, cinemaTexture:null, cinemaChannelReady:false, cinemaStateLoaded:false, cinemaPlaybackStatus:'idle', applyingCinemaSync:false, cinemaControllerId:null, lastCinemaSyncAt:0, cinemaQueue:[], cinemaCurrentQueueId:null, cinemaVideoQueueId:null, cinemaQueueBusy:false, cinemaQueueLoading:false, cinemaFinishPending:false, cinemaAudioUnlocked:false, cinemaGroundY:0, cinemaRoomRoot:null, cinemaDimMaterials:[], cinemaDimMaterialsReady:false, cinemaPowerButton:null, cinemaPowerRing:null,
+  lastTrackAt:0,lastSeenAt:0, renderer:null, scene:null,camera:null, worldRoot:null,
+  playerAvatar:null, playerLabel:null, localSkinFrame:null, remoteAvatars:new Map(), stations:[], terminalPCs:[], colliders:[], activeTerminalPC:null, activeGameStation:null, pcSpectating:false, pcShareStream:null, pcShareStation:null, pcPeers:new Map(), pcViewerPeer:null, pcViewerHost:null, buildables:new Map(), worldObjectRows:new Map(), buildMode:false, buildDrag:null, buildTool:'chair', buildAction:'place', selectedBuildable:null, buildRotationDegrees:0, lastBuildSurface:'floor', localPCVideoUrl:null, cinemaMediaPath:null, cinemaMediaName:null, cinemaMediaMime:null, cinemaSignedUrl:null, cinemaSignedUrl
+
+===== Game Center =====
+POS 63821
+st emissive marker replaces a PointLight on every door.
+  const lampMat=new THREE.MeshStandardMaterial({color:active?0x60a5fa:0xcbd5e1,emissive:active?0x2563eb:0x64748b,emissiveIntensity:active?.62:.12,roughness:.35});
+  const lamp=addBox(group,.42,.07,.07,0,3.63,.19,lampMat,false,false);lamp.userData.isDoor=true;
+  addTextSign(group,active?(index==='CINEMA'?'CINEMA // ENTER':String(index)==='2'?'GAME CENTER':index==='ROOM1_RETURN'?'RETURN // ROOM 01':index==='ROOM2_RETURN'?'RETURN // GAME CENTER':index==='CINEMA_RETURN'?'RETURN // CINEMA':'01 // YMcfaft'):String(index).padStart(2,'0')+' // RESERVED',0,4.48,.18,0,2.9,.55,'#ffffff',active?'#1d4ed8':'#64748b');
+  if(!active){const lock=addTextSign(group,'COMING SOON',0,.52,.22,0,1.45,.3,'#f8fafc','#64748b');lock.scale.set(.9,.9,1);}
+  state.doorMeshes.push({group,pivot,leaf,index,active,open:false,x,z});return group;
+}
+function buildSofa(parent,x,z,rotation=0){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;g.userData.isSofa=true;parent.add(g);
+    const fabric=getClassroomChairFabricMaterial(0x315f68),accent=getClassroomChairFabricMaterial(0x397b7d),feet=mat(0x695441,.42,.48);
+    addSoftFurnitureCushion(g,3.75,.52,1.12,0,.53,0,fabric,false);
+    for(let i=0;i<3;i++){const backrest=addSoftFurnitureCushion(g,1.18,.96,.34,-1.18+i*1.18,1.38,-.39,accent,false);backrest.userData.seatBackrest=true;}
+    addSoftFurnitureCushion(g,.48,.78,1.14,-1.68,.84,0,fabric,false);
+    addSoftFurnitureCushion(g,.48,.78,1.14,1.68,.84,0,fabric,false);
+    const cushions=[];
+    for(let i=0;i<5;i++){
+      const px=-1.36+i*.68;
+      const c=addSoftFurnitureCushion(g,.72,.28,.9,px,.86,.035,getClassroomChairFabricMaterial([0xc77755,0xd8ad64,0x527d76,0x9a6a52,0xd8ad64][i]),true);
+      cushions.push(c);
+    }
+    for(const px of [-1.55,1.55])for(const pz of [-.36,.36])addFurnitureLeg(g,px,.22,pz,feet,0,0);
+    g.userData.seatCushions=cushions;return g;
+  }
+
+  // Shared, subtle woven upholstery texture for all classroom and cinema chairs.// Shared, subtle woven upholstery texture for all classroom and cinema chairs.
+let classroomChairFabricMap=null;const classroomChairFabricMaterials=new Map();
+function getClassroomChairFabricMaterial(baseColor=0x285d94){
+  if(!classroomChairFabricMap){
+    const canvas=document.createElement('canvas');
+    canvas.width=128;canvas.height=128;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#c5cbd2';ctx.fillRect(0,0,128,128);
+    for(let y=0;y<128;y+=4){
+      for(let x=0;x<128;x+=4){
+        const tone=((x/4+y/4)%2===0)?'#e5e9ed':'#aeb6bf';
+        ctx.fillStyle=tone;ctx.fillRect(x,y,2,2);
+        ctx.fillStyle=((x/4+y/4)%3===0)?'#8f9aa5':'#d5dbe1';
+        ctx.fillRect(x+2,y+1,2,1);
+        ctx.fillRect(x+1,y+2,1,2);
+      }
+    }
+    ctx.globalAlpha=.22;
+    ctx.strokeStyle='#f5f7f9';
+    ctx.lineWidth=.7;
+    for(let i=-128;i<256;i+=8){ctx.beginPath();
+POS 63911
+dardMaterial({color:active?0x60a5fa:0xcbd5e1,emissive:active?0x2563eb:0x64748b,emissiveIntensity:active?.62:.12,roughness:.35});
+  const lamp=addBox(group,.42,.07,.07,0,3.63,.19,lampMat,false,false);lamp.userData.isDoor=true;
+  addTextSign(group,active?(index==='CINEMA'?'CINEMA // ENTER':String(index)==='2'?'GAME CENTER':index==='ROOM1_RETURN'?'RETURN // ROOM 01':index==='ROOM2_RETURN'?'RETURN // GAME CENTER':index==='CINEMA_RETURN'?'RETURN // CINEMA':'01 // YMcfaft'):String(index).padStart(2,'0')+' // RESERVED',0,4.48,.18,0,2.9,.55,'#ffffff',active?'#1d4ed8':'#64748b');
+  if(!active){const lock=addTextSign(group,'COMING SOON',0,.52,.22,0,1.45,.3,'#f8fafc','#64748b');lock.scale.set(.9,.9,1);}
+  state.doorMeshes.push({group,pivot,leaf,index,active,open:false,x,z});return group;
+}
+function buildSofa(parent,x,z,rotation=0){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;g.userData.isSofa=true;parent.add(g);
+    const fabric=getClassroomChairFabricMaterial(0x315f68),accent=getClassroomChairFabricMaterial(0x397b7d),feet=mat(0x695441,.42,.48);
+    addSoftFurnitureCushion(g,3.75,.52,1.12,0,.53,0,fabric,false);
+    for(let i=0;i<3;i++){const backrest=addSoftFurnitureCushion(g,1.18,.96,.34,-1.18+i*1.18,1.38,-.39,accent,false);backrest.userData.seatBackrest=true;}
+    addSoftFurnitureCushion(g,.48,.78,1.14,-1.68,.84,0,fabric,false);
+    addSoftFurnitureCushion(g,.48,.78,1.14,1.68,.84,0,fabric,false);
+    const cushions=[];
+    for(let i=0;i<5;i++){
+      const px=-1.36+i*.68;
+      const c=addSoftFurnitureCushion(g,.72,.28,.9,px,.86,.035,getClassroomChairFabricMaterial([0xc77755,0xd8ad64,0x527d76,0x9a6a52,0xd8ad64][i]),true);
+      cushions.push(c);
+    }
+    for(const px of [-1.55,1.55])for(const pz of [-.36,.36])addFurnitureLeg(g,px,.22,pz,feet,0,0);
+    g.userData.seatCushions=cushions;return g;
+  }
+
+  // Shared, subtle woven upholstery texture for all classroom and cinema chairs.// Shared, subtle woven upholstery texture for all classroom and cinema chairs.
+let classroomChairFabricMap=null;const classroomChairFabricMaterials=new Map();
+function getClassroomChairFabricMaterial(baseColor=0x285d94){
+  if(!classroomChairFabricMap){
+    const canvas=document.createElement('canvas');
+    canvas.width=128;canvas.height=128;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#c5cbd2';ctx.fillRect(0,0,128,128);
+    for(let y=0;y<128;y+=4){
+      for(let x=0;x<128;x+=4){
+        const tone=((x/4+y/4)%2===0)?'#e5e9ed':'#aeb6bf';
+        ctx.fillStyle=tone;ctx.fillRect(x,y,2,2);
+        ctx.fillStyle=((x/4+y/4)%3===0)?'#8f9aa5':'#d5dbe1';
+        ctx.fillRect(x+2,y+1,2,1);
+        ctx.fillRect(x+1,y+2,1,2);
+      }
+    }
+    ctx.globalAlpha=.22;
+    ctx.strokeStyle='#f5f7f9';
+    ctx.lineWidth=.7;
+    for(let i=-128;i<256;i+=8){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+128,128);ctx.stroke();}
+    ctx.globalAlpha=1;
+    classroomC
+POS 100372
+nst z of [9966,10034])for(const x of [9980,9990,10000,10010,10020]){
+  addBox(gameCenterRoot,3.4,3.2,.22,x,3.4,z,room2Velvet);
+  addBox(gameCenterRoot,2.8,.12,.12,x,5.0,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x-1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x+1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+}
+addTextSign(gameCenterRoot,'THE GRAND GAME CENTER',10000,6.7,9967,0,8.4,.9,'#ffedc4','#45233b');
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',10000,3.35,9974.8,0,5.2,.52,'#fff1d5','#45233b');
+addTextSign(gameCenterRoot,'EXIT TO CLASSROOM',9957,4.85,10031,Math.PI,4.8,.52,'#fff1d5','#45233b');
+addGameCenterLight(0xffdf9a,2.3,150,10000,6.3,10000);
+addGameCenterLight(0x45c9c2,1.0,85,10000,4.8,9973);
+addGameCenterLight(0xf7c88a,1.1,65,10000,4.5,10027);
+const gcCarpet=addBox(gameCenterRoot,14,.035,4.4,10000,.012,9978.2,mat(0x203e47,.86,.08),false,false);gcCarpet.userData.nonCollidingDecoration=true;
+for(const x of [9993.15,10006.85]){const edge=addBox(gameCenterRoot,.055,.045,4.35,x,.035,9978.2,room2Gold,false,false);edge.userData.nonCollidingDecoration=true;}
+const gcReception=new THREE.Group();gcReception.position.set(10000,0,9974);gameCenterRoot.add(gcReception);
+addBox(gcReception,12.8,1.02,1.95,0,.56,0,room2Dark);
+addBox(gcReception,13.1,.16,2.15,0,1.13,0,room2Gold);
+addBox(gcReception,10.8,.1,.09,0,.63,1.02,mat(0xffe3a5,.28,.62),false,false);
+for(const x of [-5.7,5.7])addBox(gcReception,.16,1.45,.16,x,.72,-.12,room2Gold,false,false);
+addTextSign(gcReception,'INFORMATION',0,1.95,1.08,0,4.5,.38,'#fff0cf','#1d333b');
+addGameCenterLight(0xffd89a,1.25,26,10000,3.2,9974);
+const gcCabinetBody=mat(0x142d37,.3,.58),gcCabinetGold=mat(0xd1ad68,.28,.7);
+const gcCabinetColors=[0x38aaa4,0xd58b58,0x648cc4,0x9e75b2];
+for(const [side,gx] of [[-1,9960.6],[1,10039.4]]){
+  for(const [i,z] of [9978,9992,10008,10022].entries()){
+    const cabinet=new THREE.Group();cabinet.position.set(gx,0,z);cabinet.rotation.y=side<0?Math.PI/2:-Math.PI/2;gameCenterRoot.add(cabinet);
+    addBox(cabinet,1.2,2.38,.92,0,1.19,0,gcCabinetBody,false,false);
+    addBox(cabinet,1.28,.09,1.0,0,2.38,0,gcCabinetGold,false,false);
+    addBox(cabinet,1.05,.82,.075,0,1.72,.49,mat(gcCabinetColors[i],.24,.25),false,false);
+    addBox(cabinet,.78,.055,.06,0,1.22,.51,gcCabinetGold,false,false);
+    addBox(cabinet,.19,.11,.14,-.24,1.12,.54,mat(0xe7c56d,.3,.42),false,false);
+    addBox(cabinet,.12,.1,.12,.17,1.12,.54,mat(0xe07b65,.32,.25),false,false);
+    addBox(cabinet,1.32,.12,1.04,0,.07,0,gcCabinetGold,false,false);
+    addTextSign(cabinet,['RHYTHM','RACING','PUZZLE','RETRO'][i],0,2.68,.48,0,1.22,.25,'#fff0cf','#1d333b');
+  }
+}
+const gcArcadeSign=addTextSign(gameCenterRoot,'ARCADE  ·  FREE PLAY',10000,4.25,9970,0,6.2,.55,'#fff0cf','#15343e');gcArcadeSign.userData.nonCollidingDecoration=true;
+const gcEntranceRunner=addBox(gameCenterRoot,4.8,
+
+===== GAME CENTER =====
+POS 63821
+st emissive marker replaces a PointLight on every door.
+  const lampMat=new THREE.MeshStandardMaterial({color:active?0x60a5fa:0xcbd5e1,emissive:active?0x2563eb:0x64748b,emissiveIntensity:active?.62:.12,roughness:.35});
+  const lamp=addBox(group,.42,.07,.07,0,3.63,.19,lampMat,false,false);lamp.userData.isDoor=true;
+  addTextSign(group,active?(index==='CINEMA'?'CINEMA // ENTER':String(index)==='2'?'GAME CENTER':index==='ROOM1_RETURN'?'RETURN // ROOM 01':index==='ROOM2_RETURN'?'RETURN // GAME CENTER':index==='CINEMA_RETURN'?'RETURN // CINEMA':'01 // YMcfaft'):String(index).padStart(2,'0')+' // RESERVED',0,4.48,.18,0,2.9,.55,'#ffffff',active?'#1d4ed8':'#64748b');
+  if(!active){const lock=addTextSign(group,'COMING SOON',0,.52,.22,0,1.45,.3,'#f8fafc','#64748b');lock.scale.set(.9,.9,1);}
+  state.doorMeshes.push({group,pivot,leaf,index,active,open:false,x,z});return group;
+}
+function buildSofa(parent,x,z,rotation=0){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;g.userData.isSofa=true;parent.add(g);
+    const fabric=getClassroomChairFabricMaterial(0x315f68),accent=getClassroomChairFabricMaterial(0x397b7d),feet=mat(0x695441,.42,.48);
+    addSoftFurnitureCushion(g,3.75,.52,1.12,0,.53,0,fabric,false);
+    for(let i=0;i<3;i++){const backrest=addSoftFurnitureCushion(g,1.18,.96,.34,-1.18+i*1.18,1.38,-.39,accent,false);backrest.userData.seatBackrest=true;}
+    addSoftFurnitureCushion(g,.48,.78,1.14,-1.68,.84,0,fabric,false);
+    addSoftFurnitureCushion(g,.48,.78,1.14,1.68,.84,0,fabric,false);
+    const cushions=[];
+    for(let i=0;i<5;i++){
+      const px=-1.36+i*.68;
+      const c=addSoftFurnitureCushion(g,.72,.28,.9,px,.86,.035,getClassroomChairFabricMaterial([0xc77755,0xd8ad64,0x527d76,0x9a6a52,0xd8ad64][i]),true);
+      cushions.push(c);
+    }
+    for(const px of [-1.55,1.55])for(const pz of [-.36,.36])addFurnitureLeg(g,px,.22,pz,feet,0,0);
+    g.userData.seatCushions=cushions;return g;
+  }
+
+  // Shared, subtle woven upholstery texture for all classroom and cinema chairs.// Shared, subtle woven upholstery texture for all classroom and cinema chairs.
+let classroomChairFabricMap=null;const classroomChairFabricMaterials=new Map();
+function getClassroomChairFabricMaterial(baseColor=0x285d94){
+  if(!classroomChairFabricMap){
+    const canvas=document.createElement('canvas');
+    canvas.width=128;canvas.height=128;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#c5cbd2';ctx.fillRect(0,0,128,128);
+    for(let y=0;y<128;y+=4){
+      for(let x=0;x<128;x+=4){
+        const tone=((x/4+y/4)%2===0)?'#e5e9ed':'#aeb6bf';
+        ctx.fillStyle=tone;ctx.fillRect(x,y,2,2);
+        ctx.fillStyle=((x/4+y/4)%3===0)?'#8f9aa5':'#d5dbe1';
+        ctx.fillRect(x+2,y+1,2,1);
+        ctx.fillRect(x+1,y+2,1,2);
+      }
+    }
+    ctx.globalAlpha=.22;
+    ctx.strokeStyle='#f5f7f9';
+    ctx.lineWidth=.7;
+    for(let i=-128;i<256;i+=8){ctx.beginPath();
+POS 63911
+dardMaterial({color:active?0x60a5fa:0xcbd5e1,emissive:active?0x2563eb:0x64748b,emissiveIntensity:active?.62:.12,roughness:.35});
+  const lamp=addBox(group,.42,.07,.07,0,3.63,.19,lampMat,false,false);lamp.userData.isDoor=true;
+  addTextSign(group,active?(index==='CINEMA'?'CINEMA // ENTER':String(index)==='2'?'GAME CENTER':index==='ROOM1_RETURN'?'RETURN // ROOM 01':index==='ROOM2_RETURN'?'RETURN // GAME CENTER':index==='CINEMA_RETURN'?'RETURN // CINEMA':'01 // YMcfaft'):String(index).padStart(2,'0')+' // RESERVED',0,4.48,.18,0,2.9,.55,'#ffffff',active?'#1d4ed8':'#64748b');
+  if(!active){const lock=addTextSign(group,'COMING SOON',0,.52,.22,0,1.45,.3,'#f8fafc','#64748b');lock.scale.set(.9,.9,1);}
+  state.doorMeshes.push({group,pivot,leaf,index,active,open:false,x,z});return group;
+}
+function buildSofa(parent,x,z,rotation=0){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;g.userData.isSofa=true;parent.add(g);
+    const fabric=getClassroomChairFabricMaterial(0x315f68),accent=getClassroomChairFabricMaterial(0x397b7d),feet=mat(0x695441,.42,.48);
+    addSoftFurnitureCushion(g,3.75,.52,1.12,0,.53,0,fabric,false);
+    for(let i=0;i<3;i++){const backrest=addSoftFurnitureCushion(g,1.18,.96,.34,-1.18+i*1.18,1.38,-.39,accent,false);backrest.userData.seatBackrest=true;}
+    addSoftFurnitureCushion(g,.48,.78,1.14,-1.68,.84,0,fabric,false);
+    addSoftFurnitureCushion(g,.48,.78,1.14,1.68,.84,0,fabric,false);
+    const cushions=[];
+    for(let i=0;i<5;i++){
+      const px=-1.36+i*.68;
+      const c=addSoftFurnitureCushion(g,.72,.28,.9,px,.86,.035,getClassroomChairFabricMaterial([0xc77755,0xd8ad64,0x527d76,0x9a6a52,0xd8ad64][i]),true);
+      cushions.push(c);
+    }
+    for(const px of [-1.55,1.55])for(const pz of [-.36,.36])addFurnitureLeg(g,px,.22,pz,feet,0,0);
+    g.userData.seatCushions=cushions;return g;
+  }
+
+  // Shared, subtle woven upholstery texture for all classroom and cinema chairs.// Shared, subtle woven upholstery texture for all classroom and cinema chairs.
+let classroomChairFabricMap=null;const classroomChairFabricMaterials=new Map();
+function getClassroomChairFabricMaterial(baseColor=0x285d94){
+  if(!classroomChairFabricMap){
+    const canvas=document.createElement('canvas');
+    canvas.width=128;canvas.height=128;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#c5cbd2';ctx.fillRect(0,0,128,128);
+    for(let y=0;y<128;y+=4){
+      for(let x=0;x<128;x+=4){
+        const tone=((x/4+y/4)%2===0)?'#e5e9ed':'#aeb6bf';
+        ctx.fillStyle=tone;ctx.fillRect(x,y,2,2);
+        ctx.fillStyle=((x/4+y/4)%3===0)?'#8f9aa5':'#d5dbe1';
+        ctx.fillRect(x+2,y+1,2,1);
+        ctx.fillRect(x+1,y+2,1,2);
+      }
+    }
+    ctx.globalAlpha=.22;
+    ctx.strokeStyle='#f5f7f9';
+    ctx.lineWidth=.7;
+    for(let i=-128;i<256;i+=8){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+128,128);ctx.stroke();}
+    ctx.globalAlpha=1;
+    classroomC
+POS 100372
+nst z of [9966,10034])for(const x of [9980,9990,10000,10010,10020]){
+  addBox(gameCenterRoot,3.4,3.2,.22,x,3.4,z,room2Velvet);
+  addBox(gameCenterRoot,2.8,.12,.12,x,5.0,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x-1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x+1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+}
+addTextSign(gameCenterRoot,'THE GRAND GAME CENTER',10000,6.7,9967,0,8.4,.9,'#ffedc4','#45233b');
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',10000,3.35,9974.8,0,5.2,.52,'#fff1d5','#45233b');
+addTextSign(gameCenterRoot,'EXIT TO CLASSROOM',9957,4.85,10031,Math.PI,4.8,.52,'#fff1d5','#45233b');
+addGameCenterLight(0xffdf9a,2.3,150,10000,6.3,10000);
+addGameCenterLight(0x45c9c2,1.0,85,10000,4.8,9973);
+addGameCenterLight(0xf7c88a,1.1,65,10000,4.5,10027);
+const gcCarpet=addBox(gameCenterRoot,14,.035,4.4,10000,.012,9978.2,mat(0x203e47,.86,.08),false,false);gcCarpet.userData.nonCollidingDecoration=true;
+for(const x of [9993.15,10006.85]){const edge=addBox(gameCenterRoot,.055,.045,4.35,x,.035,9978.2,room2Gold,false,false);edge.userData.nonCollidingDecoration=true;}
+const gcReception=new THREE.Group();gcReception.position.set(10000,0,9974);gameCenterRoot.add(gcReception);
+addBox(gcReception,12.8,1.02,1.95,0,.56,0,room2Dark);
+addBox(gcReception,13.1,.16,2.15,0,1.13,0,room2Gold);
+addBox(gcReception,10.8,.1,.09,0,.63,1.02,mat(0xffe3a5,.28,.62),false,false);
+for(const x of [-5.7,5.7])addBox(gcReception,.16,1.45,.16,x,.72,-.12,room2Gold,false,false);
+addTextSign(gcReception,'INFORMATION',0,1.95,1.08,0,4.5,.38,'#fff0cf','#1d333b');
+addGameCenterLight(0xffd89a,1.25,26,10000,3.2,9974);
+const gcCabinetBody=mat(0x142d37,.3,.58),gcCabinetGold=mat(0xd1ad68,.28,.7);
+const gcCabinetColors=[0x38aaa4,0xd58b58,0x648cc4,0x9e75b2];
+for(const [side,gx] of [[-1,9960.6],[1,10039.4]]){
+  for(const [i,z] of [9978,9992,10008,10022].entries()){
+    const cabinet=new THREE.Group();cabinet.position.set(gx,0,z);cabinet.rotation.y=side<0?Math.PI/2:-Math.PI/2;gameCenterRoot.add(cabinet);
+    addBox(cabinet,1.2,2.38,.92,0,1.19,0,gcCabinetBody,false,false);
+    addBox(cabinet,1.28,.09,1.0,0,2.38,0,gcCabinetGold,false,false);
+    addBox(cabinet,1.05,.82,.075,0,1.72,.49,mat(gcCabinetColors[i],.24,.25),false,false);
+    addBox(cabinet,.78,.055,.06,0,1.22,.51,gcCabinetGold,false,false);
+    addBox(cabinet,.19,.11,.14,-.24,1.12,.54,mat(0xe7c56d,.3,.42),false,false);
+    addBox(cabinet,.12,.1,.12,.17,1.12,.54,mat(0xe07b65,.32,.25),false,false);
+    addBox(cabinet,1.32,.12,1.04,0,.07,0,gcCabinetGold,false,false);
+    addTextSign(cabinet,['RHYTHM','RACING','PUZZLE','RETRO'][i],0,2.68,.48,0,1.22,.25,'#fff0cf','#1d333b');
+  }
+}
+const gcArcadeSign=addTextSign(gameCenterRoot,'ARCADE  ·  FREE PLAY',10000,4.25,9970,0,6.2,.55,'#fff0cf','#15343e');gcArcadeSign.userData.nonCollidingDecoration=true;
+const gcEntranceRunner=addBox(gameCenterRoot,4.8,
+
+===== game2 =====
+POS 73505
+   }else if(resolvedRoom==='game1'){
+      group.userData.buildScreen.userData.station=id;
+      group.userData.buildMonitor.userData.station=id;
+      state.stations.push({id,x:group.position.x,z:group.position.z,screen:group.userData.buildScreen,monitor:group.userData.buildMonitor,group});
+    }
+    enrichClassroomPCSetup(group);
+  }
+  function roomForPosition(x,z){if(isInsideRoom2(x,z))return 'game2';if(z<-16&&z>-54.2&&x>-34.2&&x<-1.8)return 'game1';if(z>=16&&z<65)return 'cinema';return 'terminal';}
+function registerChair(group,seatId){
+  if(!group||!group.userData.seatCushions?.length)return;
+  if(state.seats.some(seat=>seat.group===group))return;
+  const room=roomForPosition(group.position.x,group.position.z);
+  const validId=/^(terminal-chair-[0-9]{2}|cinema-[0-9]{3}|classroom-build-[0-9a-fA-F-]{36}(-[1-5])?)$/.test(String(seatId||''));
+  if(!validId){
+    const used=new Set(state.seats.map(seat=>seat.id));
+    let serial=state.seats.length+1,candidate='';
+    if(room==='game1'){
+      do{candidate='classroom-build-00000000-0000-4000-8000-'+String(serial++).padStart(12,'0');}while(used.has(candidate));
+    }else if(room==='cinema'){
+      do{candidate='cinema-'+String(serial++).padStart(3,'0');}while(used.has(candidate));
+    }else{
+      do{candidate='terminal-chair-'+String(serial++).padStart(2,'0');}while(used.has(candidate));
+    }
+    seatId=candidate;
+  }
+  registerBuildable(group,'builtin:'+seatId,'chair',room);
+  group.userData.seatIds=[seatId];
+  registerSeat(seatId,group.userData.seatCushions[0],group,'chair',0);
+}
+
+function ensureBuildableSeatRegistrations(){
+  const known=new Set(state.seats.map(seat=>seat.group));
+  let added=0;
+  for(const group of state.buildables.values()){
+    if(!group||!group.visible||group.userData.buildType!=='chair'||!group.userData.seatCushions?.length||known.has(group))continue;
+    const room=roomForPosition(group.position.x,group.position.z);
+    const fallback=room==='game1'?'room1-unconfigured-chair':room==='cinema'?'cinema-unconfigured':'terminal-unconfigured-chair';
+    registerChair(group,group.userData.seatIds?.[0]||fallback);
+    known.add(group);added++;
+  }
+  if(added)console.info('Restored missing seat registrations:',added);
+  return added;
+}
+function registerSofa(group,sofaNumber){const room=roomForPosition(group.position.x,group.position.z);const prefix=`terminal-sofa-${String(sofaNumber).padStart(2,'0')}`;registerBuildable(group,'builtin:'+prefix,'sofa',room);group.userData.seatIds=[];group.userData.seatCushions.forEach((mesh,i)=>{const id=`${prefix}-${i+1}`;group.userData.seatIds.push(id);registerSeat(id,mesh,group,'sofa',i+1);});}
+function registerSofaWithPrefix(group,prefix,room){registerBuildable(group,`placed:${prefix}`,'sofa',room);group.userData.seatIds=[];group.userData.seatCushions.forEach((mesh,i)=>{const id=`classroom-build-${prefix}-${i+1}`;group.userData.seatIds.push(id);re
+POS 96474
+    camera.position.set(saved.x,1.68,saved.z);
+      state.yaw=Number.isFinite(saved.yaw)?saved.yaw:0;
+      state.pitch=Number.isFinite(saved.pitch)?Math.max(-1.15,Math.min(1.15,saved.pitch)):0;
+    }
+  }catch(error){console.warn('last position restore unavailable',error);}
+  state.room=isInsideRoom1(camera.position.x,camera.position.z)?'game1':isInsideRoom2(camera.position.x,camera.position.z)?'game2':isInsideCinema(camera.position.x,camera.position.z)?'cinema':'terminal';state.cinemaGroundY=getCinemaGroundHeight(camera.position.x,camera.position.z);camera.position.y=1.68+state.cinemaGroundY;
+  $('cinema-hud').classList.toggle('show',state.room==='cinema');
+  scene.add(new THREE.HemisphereLight(0xfff0d9,0x526b62,1.24));const sun=new THREE.DirectionalLight(0xffe1ba,1.42);sun.position.set(-12,25,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=68;sun.shadow.camera.bottom=-68;sun.shadow.camera.far=130;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.025;sun.shadow.radius=3;scene.add(sun);const coolFill=new THREE.DirectionalLight(0xdbeafe,.26);coolFill.position.set(16,12,-20);scene.add(coolFill);const addSoftRoomLight=(color,intensity,distance,x,y,z)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);scene.add(light);return light;};addSoftRoomLight(0xffe4c9,1.2,28,0,5.55,0);addSoftRoomLight(0xe3efff,1.5,28,-18,5.1,-35);state.cinemaBaseLight=addSoftRoomLight(0xabc9f5,.9,44,0,5.7,42);
+  const world=new THREE.Group();scene.add(world);state.worldRoot=world;
+  // Main terminal: premium white marble floor, large reception lounge and generous circulation.
+  addRoomShell(world,0,0,42,32,7,true,true,[-18,-14]);
+const gameCenterRoot=new THREE.Group();gameCenterRoot.position.set(0,0,0);world.add(gameCenterRoot);
+const addGameCenterLight=(color,intensity,distance,x,y,z)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);gameCenterRoot.add(light);return light;};
+// Room 02 is placed far away in gameCenterRoot coordinates, while its entrance remains near.
+addRoomShell(gameCenterRoot,10000,10000,90,70,9,true,false,0,-43);
+// Grand art-deco lounge atmosphere only. No betting or gambling mechanics.
+const room2Gold=mat(0xc9a45c,.28,.72),room2Velvet=mat(0x4b1732,.78,.12),room2Dark=mat(0x14242a,.34,.5);
+addBox(gameCenterRoot,74,.16,1,10000,.12,10000,room2Gold);
+for(const z of [9978,9990,10010,10022])addBox(gameCenterRoot,70,.16,.22,10000,.18,z,room2Gold);
+for(const x of [9970,10030])addBox(gameCenterRoot,.22,.18,58,x,.18,10000,room2Gold);
+for(const x of [9962,9978,10022,10038])for(const z of [9970,10030]){
+  addBox(gameCenterRoot,1.25,7.4,1.25,x,3.7,z,room2Dark);
+  addBox(gameCenterRoot,1.5,.22,1.5,x,7.35,z,room2Gold);
+  addBox(gameCenterRoot,1.36,.18,1.36,x,1.1,z,room2Gold);
+  addGameCenterLight(0xffd58a,1.1,34,
+POS 103837
+10026])for(const x of [9972,9986,10000,10014,10028]){
+  const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);gameCenterRoot.add(deskGroup);
+  const top=addBox(deskGroup,3.5,.16,1.55,0,.98,0,room2DeskMat);top.userData.placementSurface='desk';
+  for(const sx of [-1,1])for(const sz of [-.5,.5])addBox(deskGroup,.12,.92,.12,sx,.45,sz,room2LegMat);
+  registerBuildable(deskGroup,'builtin:desk:game2:'+(++room2SeatIndex),'desk','game2');
+  deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[3.6,1.65];
+  const chair=buildChair(gameCenterRoot,x,z+2.0,Math.PI);
+  registerChair(chair,'classroom-build-00000000-0000-4000-8000-'+String(200+room2SeatIndex).padStart(12,'0'));
+}
+ buildDoor(gameCenterRoot,9957,10035.17,'ROOM2_RETURN',true);const gameCenterReturnDoor=state.doorMeshes[state.doorMeshes.length-1];gameCenterReturnDoor.x=9957;gameCenterReturnDoor.z=10035.17;
+ gameCenterRoot.updateMatrixWorld(true);world.updateMatrixWorld(true);
+for(const child of [...gameCenterRoot.children])world.attach(child);
+world.remove(gameCenterRoot);world.updateMatrixWorld(true);
+const wallMat=mat(0xe5d8c4,.92);
+  // Real opening for Room 01 in the north wall.
+  /* Removed duplicate north divider wall: the shell now has one aligned X=-18 doorway. */
+  // Decorative wall ribs and soft lounge seating.
+  for(let i=0;i<9;i++){const x=-18+i*4.5;addBox(world,.045,4.3,.06,x,3.0,15.75,mat(0xdbeafe,.4),false,false);}
+  const sofas=[buildSofa(world,-12,5,0),buildSofa(world,0,8,Math.PI),buildSofa(world,12,5,0)];sofas.forEach((g,i)=>registerSofa(g,i+1));
+  const tableMat=applyClassroomMaterialFinish(mat(0x9a7555,.62,.12),'wood'),legMat=mat(0x6f756d,.46,.42);let chairCount=0;
+  let terminalDeskIndex=0;
+  for(const [x,z] of [[-12,1.1],[0,3.4],[12,1.1]]){
+    const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);world.add(deskGroup);const deskTop=addBox(deskGroup,3,.16,1.5,0,.95,0,tableMat);deskTop.userData.placementSurface='desk';for(const sx of [-1.25,1.25])for(const sz of [-.5,.5])addBox(deskGroup,.12,.85,.12,sx,.42,sz,legMat);registerBuildable(deskGroup,`builtin:desk:terminal:${++terminalDeskIndex}`,'desk','terminal');deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[3.05,1.58];
+    for(const dx of [-2,2]){const chair=buildChair(world,x+dx,z+1.42,Math.PI);registerChair(chair,`terminal-chair-${String(++chairCount).padStart(2,'0')}`);}
+  }
+  // One more set of lounge chairs near the reception zone.
+  for(const [x,z,rot] of [[-17,13.5,0],[17,13.5,0]]){const chair=buildChair(world,x,z,Math.PI);registerChair(chair,`terminal-chair-${String(++chairCount).padStart(2,'0')}`);}
+  // Three usable terminal PCs sit directly on the existing desks; no wall-mounted screen blocks the cinema doorway.
+  state.terminalPCs=[];
+  for(const [i,p] of [[0,[-12,1.1]],[1,[0,3.4]],[2,[12,1.1]]]){
+    const [x,z]=p;const pcGroup=new THREE.Group();pcGroup.p
+
+===== function buildPerson( =====
+POS 77437
+=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),m);t.position.set(xs[i],.071+h*.56,-.006);group.add(t);}const th=new THREE.Mesh(new THREE.CylinderGeometry(.014,.018,.075,8),m);th.position.set(-.078,.008,-.004);th.rotation.z=-.72;group.add(th);const tt=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),m);tt.position.set(-.105,.036,-.004);group.add(tt);group.userData.skinMaterial=m;return group;}function buildPerson(parent,color=0x3b82f6){
+  const root=new THREE.Group();parent.add(root);
+  const shirt=mat(color,.72),pants=mat(0x475569,.86),skin=mat(0xf1c7a5,.9),shoe=mat(0x1e293b,.7),hair=mat(0x334155,.8);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.31,.38,.78,18),shirt);torso.position.y=1.24;torso.castShadow=true;root.add(torso);
+  const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.33,16,12),shirt);shoulders.scale.set(1,.52,.78);shoulders.position.y=1.58;root.add(shoulders);
+  const hips=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),pants);hips.scale.set(1,.55,.8);hips.position.y=.84;root.add(hips);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.16,12),skin);neck.position.y=1.72;root.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.235,20,16),skin);head.position.y=1.98;head.castShadow=true;root.add(head);
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.245,16,10,0,Math.PI*2,0,Math.PI*.52),hair);hairCap.position.y=2.08;root.add(hairCap);
+  const leftLeg=addRoundedLimb(root,.125,.54,pants,-.16,.43,0),rightLeg=addRoundedLimb(root,.125,.54,pants,.16,.43,0);
+  const leftFoot=addBox(root,.22,.12,.38,-.16,.12,.09,shoe,true,true),rightFoot=addBox(root,.22,.12,.38,.16,.12,.09,shoe,true,true);
+  const leftArm=addRoundedLimb(root,.095,.54,skin,-.405,1.25,0,.1),rightArm=addRoundedLimb(root,.095,.54,skin,.405,1.25,0,-.1);
+  const leftHand=buildFiveFingerHand(skin);leftHand.position.set(-.47,.96,0);root.add(leftHand);
+  const rightHand=buildFiveFingerHand(skin);rightHand.position.set(.47,.96,0);root.add(rightHand);
+  root.userData.head=head;root.userData.parts={torso,shoulders,hips,neck,head,hairCap,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand,shirtMaterial:shirt,pantsMaterial:pants,skinMaterial:skin,shoeMaterial:shoe,hairMaterial:hair,base:{shirt:shirt.color.getHex(),pants:pants.color.getHex(),skin:skin.color.getHex(),shoe:shoe.color.getHex(),hair:hair.color.getHex()}};root.userData.rig={torso,hips,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand};root.userData.pose='stand';root.userData.walkState={phase:0,amount:0};leftFoot.position.y=.06;rightFoot.position.y=.06;
+  return root;
+}
+function applyAvatarPose(root,pose='stand'){
+  if(!root?.userData?.rig||root.userData.pose===pose)return;
+  const r=root.userData.rig;
+  for(const k of ['torso','hips','leftLeg','rightLeg','leftArm','rightArm'])r[k].rotation.set(0,0,0);
+  r.leftArm.rotation.z=.1;r.rightA
+
+===== function buildHand( =====
+NOT FOUND
+
+===== function buildArm( =====
+NOT FOUND
+
+===== function openProfile( =====
+NOT FOUND
+
+===== profile-modal =====
+POS 6876
+:9px;font-size:14px}#send-button{border:0;background:#1d4ed8;color:#fff;border-radius:11px;padding:10px 12px;font-size:11px;font-weight:900}#compose-note{font-size:9px;color:#8792a2;margin:6px 2px 0}
+#chat-toast{position:fixed;z-index:60;right:18px;bottom:570px;max-width:340px;display:none;background:#172033;color:#fff;border-radius:12px;padding:10px 13px;font-size:11px;box-shadow:var(--shadow)}
+#profile-modal,#pc-app-modal,#notice-modal,#settings-modal{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.42);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}#profile-modal.show,#pc-app-modal.show,#notice-modal.show,#settings-modal.show{display:flex}.modal{width:min(520px,100%);max-height:min(90dvh,820px);overflow:auto;border-radius:22px;padding:20px}.modal h2{font-size:19px;margin:0 0 6px}.modal p{font-size:12px;color:var(--muted);line-height:1.55}.field{display:flex;flex-direction:column;gap:6px;margin:13px 0}.field label{font-size:11px;color:#526074;font-weight:800}.field input,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;font-size:13px}.field textarea{min-height:75px;resize:vertical}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.modal-help{font-size:10px;color:#718096}.skin-preview{height:130px;border:1px dashed #b9c5d5;border-radius:12px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden}.skin-preview iframe{width:100px;height:120px;border:0;pointer-events:none}.notice{padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:11px;line-height:1.5}
+#pc-app-modal{z-index:70;background:rgba(15,23,42,.58)}#pc-window{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;display:flex;flex-direction:column;border-radius:0;overflow:hidden;background:#e9e3d9;box-shadow:none}#pc-window-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #d7e0eb;font-size:12px;font-weight:800}#pc-frame{flex:1;min-height:0;width:100%;height:100%;border:0;background:#fff}#pc-fallback{padding:7px 12px;background:#fff;border-top:1px solid #e5eaf1;font-size:11px}#pc-spectator-note{font-size:11px;line-height:1.5;flex:0 0 auto}#pc-fallback a{color:#1d4ed8}
+#profile-menu{position:fixed;right:14px;top:66px;z-index:50;display:none;min-width:190px;padding:7px;border-radius:14px}#profile-menu.show{display:block}#profile-menu button{width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:9px;font-size:12px;font-weight:700;color:#334155}#profile-menu button:hover{background:#eff6ff}
+#interaction-chip{display:none!important}
+#mobile-controls{position:fixed;left:14px;bottom:18px;z-index:12;display:none;gap:7px}#mobile-controls button{height:4
+POS 7093
+ion:fixed;z-index:60;right:18px;bottom:570px;max-width:340px;display:none;background:#172033;color:#fff;border-radius:12px;padding:10px 13px;font-size:11px;box-shadow:var(--shadow)}
+#profile-modal,#pc-app-modal,#notice-modal,#settings-modal{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.42);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}#profile-modal.show,#pc-app-modal.show,#notice-modal.show,#settings-modal.show{display:flex}.modal{width:min(520px,100%);max-height:min(90dvh,820px);overflow:auto;border-radius:22px;padding:20px}.modal h2{font-size:19px;margin:0 0 6px}.modal p{font-size:12px;color:var(--muted);line-height:1.55}.field{display:flex;flex-direction:column;gap:6px;margin:13px 0}.field label{font-size:11px;color:#526074;font-weight:800}.field input,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;font-size:13px}.field textarea{min-height:75px;resize:vertical}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.modal-help{font-size:10px;color:#718096}.skin-preview{height:130px;border:1px dashed #b9c5d5;border-radius:12px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden}.skin-preview iframe{width:100px;height:120px;border:0;pointer-events:none}.notice{padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:11px;line-height:1.5}
+#pc-app-modal{z-index:70;background:rgba(15,23,42,.58)}#pc-window{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;display:flex;flex-direction:column;border-radius:0;overflow:hidden;background:#e9e3d9;box-shadow:none}#pc-window-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #d7e0eb;font-size:12px;font-weight:800}#pc-frame{flex:1;min-height:0;width:100%;height:100%;border:0;background:#fff}#pc-fallback{padding:7px 12px;background:#fff;border-top:1px solid #e5eaf1;font-size:11px}#pc-spectator-note{font-size:11px;line-height:1.5;flex:0 0 auto}#pc-fallback a{color:#1d4ed8}
+#profile-menu{position:fixed;right:14px;top:66px;z-index:50;display:none;min-width:190px;padding:7px;border-radius:14px}#profile-menu.show{display:block}#profile-menu button{width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:9px;font-size:12px;font-weight:700;color:#334155}#profile-menu button:hover{background:#eff6ff}
+#interaction-chip{display:none!important}
+#mobile-controls{position:fixed;left:14px;bottom:18px;z-index:12;display:none;gap:7px}#mobile-controls button{height:42px;min-width:42px;border:1px solid #cbd5e1;background:rgba(255,255,255,.9);border-radius:12px;font-weight:900;color:#334155;touch-action:none}
+#boot-blocker{position:fixed;inset:0;z-index:100;background:#f8fafc;displ
+POS 32052
+ます。次回からはこのブラウザで自動的に再開します。</div>
+    <div id="auth-error" role="status" aria-live="polite"></div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
+      <button id="auth-switch" class="ui-btn soft">ログインはこちら</button>
+      <button id="auth-submit" class="ui-btn primary">確認メールを送信</button>
+    </div>
+  </div>
+</div>
+<!-- First-time profile and settings -->
+<div id="profile-modal">
+  <div class="modal glass">
+    <h2 id="profile-title">プレイヤープロフィール</h2>
+    <p id="profile-intro">オンラインワールドで使う名前とアカウント名を設定してください。住所・電話番号などの個人情報は入力しないでください。</p>
+    <div class="field"><label for="display-name">表示名（他のプレイヤーに見えます）</label><input id="display-name" maxlength="20" placeholder="例：BlueFox"/></div>
+    <div class="field"><label for="account-handle">アカウント名（英数字・_、3〜16文字）</label><input id="account-handle" maxlength="16" placeholder="例：blue_fox" autocapitalize="off"/></div>
+    <div class="field"><label>スキン</label><div class="skin-preview" id="skin-preview"><span class="modal-help">標準の人型アバター</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="default-skin" class="ui-btn soft">標準の人型を使う</button><button id="upload-skin" class="ui-btn">HTMLスキンを読み込む</button><input id="skin-file" type="file" accept=".html,.htm,text/html" hidden /></div><div id="skin-audit">読み込み時にHTML・CSSを検査し、スクリプト・外部読込・危険な要素は実行せず除去します（40KBまで）。</div></div>
+    <div class="field"><button id="profile-open-wardrobe" type="button" class="ui-btn soft">👕 アバター着せ替え・外見設定</button><div class="modal-help">衣服・顔・髪・身長などを変更できます。</div></div><div class="field"><label for="profile-escape-file">緊急回避画像（初回設定・必須）</label><input id="profile-escape-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="modal-help">ESCキーでいつでも表示する画像です。あとから詳細 → 設定で変更できます。10MBまで。</div></div>
+    <div class="notice">メールアドレスはSupabase Authに保存されます。確認メールを開いて登録を完了してください。表示名とアカウント名は他の参加者に表示されます。</div>
+    <div id="profile-error" class="modal-help" style="color:#b91c1c;margin-top:8px"></div>
+    <div class="modal-actions"><button id="profile-cancel" class="ui-btn">閉じる</button><button id="save-profile" class="ui-btn primary">プロフィールを保存</button></div>
+  </div>
+</div>
+
+
+<div id="cosmetic-workspace" role="dialog" aria-modal="true" aria-label="ショップと着せ替え">
+<header id="cosmetic-workspace-head"><div><div id="cosmetic-workspace-title">CLASSROOM · SHOP</div><div id="cosmetic-workspace-sub">500 ITEMS · 20 CATEGORIES</div></div><div id="cosmetic-workspace-actions"><div id="cosmetic-g-balance">G --</div><button id="cosmetic-workspace-close" type="button" aria-label="閉じる">×</button></div></header>
+<div id="cosmetic-workspace-body"><nav id="cosmetic-category-list"></nav>
+<section id="cosmetic-catalog-panel"><div id="cosmetic-catalog-tools"><input id="cosmetic-search" type="search" placeholder="商品名・カテゴリを検索"><select id="cosmetic-sort"><option value="price_desc">高価な順</option><option value="price_asc">安い順
+
+===== profile-tab =====
+NOT FOUND
+
+===== avatar =====
+POS 9939
+ion:fixed;inset:0;z-index:100;background:#f8fafc;display:flex;align-items:center;justify-content:center;padding:22px}#boot-card{width:min(520px,100%);border-radius:22px;padding:24px;text-align:left}#boot-card h1{font-size:23px;margin:0 0 8px;letter-spacing:.1em}#boot-card p{font-size:12px;color:#64748b;line-height:1.7}#boot-error{font-size:12px;color:#b91c1c;white-space:pre-wrap;margin-top:12px}
+.avatar-html{position:fixed;z-index:8;display:none;width:64px;height:84px;border:0;pointer-events:none;transform:translate(-50%,-100%);overflow:hidden;transform-origin:bottom center}.avatar-label{position:fixed;z-index:9;display:none;transform:translate(-50%,-100%);padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid #d6deea;box-shadow:0 3px 12px rgba(15,23,42,.11);font-size:10px;font-weight:900;color:#26344b;white-space:nowrap;pointer-events:none}
+#developer-exit{display:none!important}#developer-exit.show{display:inline-flex!important;position:fixed;top:84px;left:14px;z-index:40;background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+#emergency-overlay{position:fixed;inset:0;z-index:200;background:#05070c;display:none;align-items:stretch;justify-content:stretch;padding:0;margin:0;overflow:hidden}#emergency-overlay.show{display:flex}#emergency-overlay img{position:absolute;inset:0;display:block;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;object-fit:cover;object-position:center;transform:scale(1.4);transform-origin:center;border:0;margin:0;padding:0}#emergency-overlay .emergency-empty{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;text-align:center;font-weight:800;line-height:1.8;text-shadow:0 2px 12px #000}#emergency-image{z-index:0}#emergency-exit{position:absolute;z-index:2;top:14px;right:14px}
+#cinema-hud{position:fixed;z-index:38;left:16px;right:auto;bottom:16px;transform:none;display:none;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(420px,calc(100vw - 24px));padding:10px;border-radius:16px}#cinema-hud.show{display:flex}#cinema-hud input{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:11px}#cinema-video{position:fixed;left:-10px;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0}#cinema-video.show{display:block}
+#escape-image-preview{width:100%;max-height:150px;object-fit:contain;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;display:none}#skin-audit{padding:8px 10px;border-radius:9px;background:#f8fafc;border:1px solid #dbe3ee;font-size:10px;color:#475569;line-height:1.5}
+@media(max-width:700px){#cinema-hud{left:8px;top:118px;bottom:auto;width:min(250px,calc(100vw - 16px));justify-content:flex-start}#identity-card{min-width:0;padding:9px 11px}#identity-sub{display:none}#top-actions{gap:4px;padding:7px}#top-actions .ui-btn{pa
+POS 10121
+text-align:left}#boot-card h1{font-size:23px;margin:0 0 8px;letter-spacing:.1em}#boot-card p{font-size:12px;color:#64748b;line-height:1.7}#boot-error{font-size:12px;color:#b91c1c;white-space:pre-wrap;margin-top:12px}
+.avatar-html{position:fixed;z-index:8;display:none;width:64px;height:84px;border:0;pointer-events:none;transform:translate(-50%,-100%);overflow:hidden;transform-origin:bottom center}.avatar-label{position:fixed;z-index:9;display:none;transform:translate(-50%,-100%);padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid #d6deea;box-shadow:0 3px 12px rgba(15,23,42,.11);font-size:10px;font-weight:900;color:#26344b;white-space:nowrap;pointer-events:none}
+#developer-exit{display:none!important}#developer-exit.show{display:inline-flex!important;position:fixed;top:84px;left:14px;z-index:40;background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+#emergency-overlay{position:fixed;inset:0;z-index:200;background:#05070c;display:none;align-items:stretch;justify-content:stretch;padding:0;margin:0;overflow:hidden}#emergency-overlay.show{display:flex}#emergency-overlay img{position:absolute;inset:0;display:block;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;object-fit:cover;object-position:center;transform:scale(1.4);transform-origin:center;border:0;margin:0;padding:0}#emergency-overlay .emergency-empty{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;text-align:center;font-weight:800;line-height:1.8;text-shadow:0 2px 12px #000}#emergency-image{z-index:0}#emergency-exit{position:absolute;z-index:2;top:14px;right:14px}
+#cinema-hud{position:fixed;z-index:38;left:16px;right:auto;bottom:16px;transform:none;display:none;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(420px,calc(100vw - 24px));padding:10px;border-radius:16px}#cinema-hud.show{display:flex}#cinema-hud input{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:11px}#cinema-video{position:fixed;left:-10px;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0}#cinema-video.show{display:block}
+#escape-image-preview{width:100%;max-height:150px;object-fit:contain;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;display:none}#skin-audit{padding:8px 10px;border-radius:9px;background:#f8fafc;border:1px solid #dbe3ee;font-size:10px;color:#475569;line-height:1.5}
+@media(max-width:700px){#cinema-hud{left:8px;top:118px;bottom:auto;width:min(250px,calc(100vw - 16px));justify-content:flex-start}#identity-card{min-width:0;padding:9px 11px}#identity-sub{display:none}#top-actions{gap:4px;padding:7px}#top-actions .ui-btn{padding:8px 9px;font-size:10px}#hint{display:none!important}#chat-dock{right:8px;bottom:8px;width:min(340px,calc(100vw - 16px));height:min(440px,52dvh)}#chat-dock.collapsed{height:46px
+POS 34772
+-catalog-tools"><input id="cosmetic-search" type="search" placeholder="商品名・カテゴリを検索"><select id="cosmetic-sort"><option value="price_desc">高価な順</option><option value="price_asc">安い順</option><option value="name_asc">名前順</option></select><span id="cosmetic-count">500 ITEMS</span></div><div id="cosmetic-item-grid"></div></section>
+<aside id="cosmetic-preview-panel"><div id="cosmetic-preview-title">3D AVATAR PREVIEW</div><div id="cosmetic-preview-stage"><canvas id="cosmetic-preview-canvas"></canvas><div id="cosmetic-preview-hint">ドラッグして360°回転</div></div>
+<div id="cosmetic-appearance-controls">
+<label class="cosmetic-control"><span>身長</span><input id="cosmetic-height" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-height-value">100%</output></label>
+<label class="cosmetic-control"><span>脚の比率</span><input id="cosmetic-leg" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-leg-value">100%</output></label>
+<label class="cosmetic-control"><span>体型表現</span><select id="cosmetic-build"><option value="compact">コンパクト</option><option value="standard">標準</option><option value="broad">ワイド</option></select><output></output></label>
+<label class="cosmetic-control"><span>頭の形</span><select id="cosmetic-head"><option value="round">ラウンド</option><option value="oval">オーバル</option><option value="angular">アングル</option></select><output></output></label>
+<label class="cosmetic-control"><span>肌色</span><select id="cosmetic-skin"><option value="tone_1">トーン 1</option><option value="tone_2">トーン 2</option><option value="tone_3">トーン 3</option><option value="tone_4">トーン 4</option><option value="tone_5">トーン 5</option><option value="tone_6">トーン 6</option></select><output></output></label>
+</div><div id="cosmetic-equipped"><div id="cosmetic-equipped-title">現在の着用アイテム</div><div id="cosmetic-equipped-list"></div></div><div id="cosmetic-save-status">着用変更・外見設定はアカウントに保存されます。</div><div id="cosmetic-mode-note">購入しただけでは着用されません。</div></aside></div></div>
+
+<!-- The external game remains inside the game room as a computer application window. -->
+<div id="pc-app-modal">
+  <div id="pc-window">
+    <div id="pc-window-head"><span id="pc-window-title">PC-01 · YMcfaft</span><div style="display:flex;gap:6px"><button id="pc-emergency-toggle" class="ui-btn">緊急表示（ESC）</button><button id="close-pc-app" class="ui-btn">ウィンドウを閉じる</button></div><div id="pc-spectator-note" class="notice" style="display:none;margin:8px 12px 0"><strong>観戦表示</strong> · <span id="pc-spectator-name"></span> がこのPCを使用中です。配信者が画面共有を開始すると、ここにリアルタイム映像が表示されます。</div>
+    </div>
+    <div id="pc-share-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#172c32;color:#fff"><button id="pc-share-start" class="ui-btn primary" type="button">画面配信を開始</button><button id="pc-share-stop" class="ui-btn" type="button" style="display:none">配信を停止</button><
+
+===== shop-modal =====
+NOT FOUND
+
+===== shop-catalog =====
+NOT FOUND
+
+===== function buildWorld() =====
+NOT FOUND
+
+===== state.roomPortals=[] =====
+POS 143701
+ddTextSign(cinemaRoomRoot,'240 SEATS  ·  10 ROWS  ·  3 + 6 + 3 + 3 + 6 + 3',0,1.25,19.0,0,10,.5,'#ffffff','#aeb8c4');
+  cinemaRoomRoot.position.set(0,0,20000);buildDoor(cinemaRoomRoot,0,15.83,'CINEMA_RETURN',true);const cinemaReturnDoor=state.doorMeshes[state.doorMeshes.length-1];cinemaReturnDoor.x=0;cinemaReturnDoor.z=20015.83;cinemaRoomRoot.updateMatrixWorld(true);setCinemaLights(true,false);
+  state.roomPortals=[];
+registerRoomWarpPortal(world,1,-18,-17.65,{x:-10018,y:0,z:9980.5,yaw:Math.PI,room:'game1'},'ROOM 01',0x52b7ff);
+registerRoomWarpPortal(world,'ROOM1_RETURN',-10018,9985.72,{x:-18,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 01',0x52b7ff);
+registerRoomWarpPortal(world,2,-14,-17.65,{x:9957,y:0,z:10031.5,yaw:Math.PI,room:'game2'},'GAME CENTER',0x35d5c2);
+registerRoomWarpPortal(world,'ROOM2_RETURN',9957,10036.72,{x:-14,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 02',0x35d5c2);
+registerRoomWarpPortal(world,'CINEMA',0,17.65,{x:0,y:0,z:20019.5,yaw:0,room:'cinema'},'CINEMA',0x9e83ff);
+registerRoomWarpPortal(world,'CINEMA_RETURN',0,20014.28,{x:0,y:0,z:12.5,yaw:Math.PI,room:'terminal'},'TERMINAL CINEMA',0x9e83ff);
+world.updateMatrixWorld(true);for(const group of new Set((state.seats||[]).map(s=>s.group).filter(Boolean)))refreshBuildableSeats(group);ensureBuildableSeatRegistrations();enrichAllClassroomPCs();softenRegisteredSeatCushions();buildWorldColliders(world);
+  state.playerAvatar=buildPerson(scene,0x3b82f6);state.playerLabel=makeNameSprite('PLAYER');state.playerAvatar.add(state.playerLabel);state.playerLabel.position.set(0,2.38,0);state.playerLabel.visible=false;state.playerAvatar.visible=false;
+  state.raycaster=new THREE.Raycaster();addEventListener('resize',onResize);
+}
+function buildWorldColliders(root){
+  state.colliders=[];root.updateMatrixWorld(true);
+  const effectivelyVisible=(obj)=>{for(let n=obj;n&&n!==root.parent;n=n.parent){if(!n.visible)return false;}return true;};
+  const box=new THREE.Box3();const size=new THREE.Vector3();
+  root.traverse(obj=>{
+    if(!obj.isMesh||!effectivelyVisible(obj)||obj.userData.nonCollidingDecoration||obj.userData.surface==='floor'||obj.userData.isDoor||obj.userData.doorInset) return;
+    const m=obj.material;const opacity=Array.isArray(m)?Math.max(...m.map(x=>x.opacity??1)):(m?.opacity??1);
+    if(opacity<=.02||obj.geometry?.type==='PlaneGeometry')return;
+    box.setFromObject(obj);box.getSize(size);
+    if(((box.max.y<.42||box.min.y>2.25)&&!obj.userData.forceCollider)||size.x<.075||size.z<.075)return;
+    const pad=.015;let ownerGroup=null;for(let n=obj.parent;n&&n!==root;n=n.parent){if(n.userData?.buildableKey){ownerGroup=n;break;}}state.colliders.push({minX:box.min.x-pad,maxX:box.max.x+pad,minZ:box.min.z-pad,maxZ:box.max.z+pad,minY:box.min.y,maxY:box.max.y,ownerGroup,object:obj});
+  });
+}
+function collidesAt(x,z,radius=.36){
+  // Use the candidate position's floor height, not the previous frame
+
+===== registerRoomWarpPortal(world,'CINEMA' =====
+POS 144201
+oom:'game1'},'ROOM 01',0x52b7ff);
+registerRoomWarpPortal(world,'ROOM1_RETURN',-10018,9985.72,{x:-18,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 01',0x52b7ff);
+registerRoomWarpPortal(world,2,-14,-17.65,{x:9957,y:0,z:10031.5,yaw:Math.PI,room:'game2'},'GAME CENTER',0x35d5c2);
+registerRoomWarpPortal(world,'ROOM2_RETURN',9957,10036.72,{x:-14,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 02',0x35d5c2);
+registerRoomWarpPortal(world,'CINEMA',0,17.65,{x:0,y:0,z:20019.5,yaw:0,room:'cinema'},'CINEMA',0x9e83ff);
+registerRoomWarpPortal(world,'CINEMA_RETURN',0,20014.28,{x:0,y:0,z:12.5,yaw:Math.PI,room:'terminal'},'TERMINAL CINEMA',0x9e83ff);
+world.updateMatrixWorld(true);for(const group of new Set((state.seats||[]).map(s=>s.group).filter(Boolean)))refreshBuildableSeats(group);ensureBuildableSeatRegistrations();enrichAllClassroomPCs();softenRegisteredSeatCushions();buildWorldColliders(world);
+  state.playerAvatar=buildPerson(scene,0x3b82f6);state.playerLabel=makeNameSprite('PLAYER');state.playerAvatar.add(state.playerLabel);state.playerLabel.position.set(0,2.38,0);state.playerLabel.visible=false;state.playerAvatar.visible=false;
+  state.raycaster=new THREE.Raycaster();addEventListener('resize',onResize);
+}
+function buildWorldColliders(root){
+  state.colliders=[];root.updateMatrixWorld(true);
+  const effectivelyVisible=(obj)=>{for(let n=obj;n&&n!==root.parent;n=n.parent){if(!n.visible)return false;}return true;};
+  const box=new THREE.Box3();const size=new THREE.Vector3();
+  root.traverse(obj=>{
+    if(!obj.isMesh||!effectivelyVisible(obj)||obj.userData.nonCollidingDecoration||obj.userData.surface==='floor'||obj.userData.isDoor||obj.userData.doorInset) return;
+    const m=obj.material;const opacity=Array.isArray(m)?Math.max(...m.map(x=>x.opacity??1)):(m?.opacity??1);
+    if(opacity<=.02||obj.geometry?.type==='PlaneGeometry')return;
+    box.setFromObject(obj);box.getSize(size);
+    if(((box.max.y<.42||box.min.y>2.25)&&!obj.userData.forceCollider)||size.x<.075||size.z<.075)return;
+    const pad=.015;let ownerGroup=null;for(let n=obj.parent;n&&n!==root;n=n.parent){if(n.userData?.buildableKey){ownerGroup=n;break;}}state.colliders.push({minX:box.min.x-pad,maxX:box.max.x+pad,minZ:box.min.z-pad,maxZ:box.max.z+pad,minY:box.min.y,maxY:box.max.y,ownerGroup,object:obj});
+  });
+}
+function collidesAt(x,z,radius=.36){
+  // Use the candidate position's floor height, not the previous frame's cached height.
+  const feet=Math.max(0,Number(getCinemaGroundHeight(x,z))||0)+Math.max(0,Number(state.jumpHeight)||0);
+  const bodyHeight=state.crouched?1.22:1.78;
+  for(const b of state.colliders){
+    if(b.minY>=feet+bodyHeight || b.maxY<=feet+.02)continue;
+    const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(z,b.maxZ));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  // Cinema benches are registered with type "cinema", not "chair".
+  /
+
+===== registerRoomWarpPortal(world,'CINEMA_RETURN' =====
+POS 144307
+-12.5,yaw:0,room:'terminal'},'TERMINAL 01',0x52b7ff);
+registerRoomWarpPortal(world,2,-14,-17.65,{x:9957,y:0,z:10031.5,yaw:Math.PI,room:'game2'},'GAME CENTER',0x35d5c2);
+registerRoomWarpPortal(world,'ROOM2_RETURN',9957,10036.72,{x:-14,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 02',0x35d5c2);
+registerRoomWarpPortal(world,'CINEMA',0,17.65,{x:0,y:0,z:20019.5,yaw:0,room:'cinema'},'CINEMA',0x9e83ff);
+registerRoomWarpPortal(world,'CINEMA_RETURN',0,20014.28,{x:0,y:0,z:12.5,yaw:Math.PI,room:'terminal'},'TERMINAL CINEMA',0x9e83ff);
+world.updateMatrixWorld(true);for(const group of new Set((state.seats||[]).map(s=>s.group).filter(Boolean)))refreshBuildableSeats(group);ensureBuildableSeatRegistrations();enrichAllClassroomPCs();softenRegisteredSeatCushions();buildWorldColliders(world);
+  state.playerAvatar=buildPerson(scene,0x3b82f6);state.playerLabel=makeNameSprite('PLAYER');state.playerAvatar.add(state.playerLabel);state.playerLabel.position.set(0,2.38,0);state.playerLabel.visible=false;state.playerAvatar.visible=false;
+  state.raycaster=new THREE.Raycaster();addEventListener('resize',onResize);
+}
+function buildWorldColliders(root){
+  state.colliders=[];root.updateMatrixWorld(true);
+  const effectivelyVisible=(obj)=>{for(let n=obj;n&&n!==root.parent;n=n.parent){if(!n.visible)return false;}return true;};
+  const box=new THREE.Box3();const size=new THREE.Vector3();
+  root.traverse(obj=>{
+    if(!obj.isMesh||!effectivelyVisible(obj)||obj.userData.nonCollidingDecoration||obj.userData.surface==='floor'||obj.userData.isDoor||obj.userData.doorInset) return;
+    const m=obj.material;const opacity=Array.isArray(m)?Math.max(...m.map(x=>x.opacity??1)):(m?.opacity??1);
+    if(opacity<=.02||obj.geometry?.type==='PlaneGeometry')return;
+    box.setFromObject(obj);box.getSize(size);
+    if(((box.max.y<.42||box.min.y>2.25)&&!obj.userData.forceCollider)||size.x<.075||size.z<.075)return;
+    const pad=.015;let ownerGroup=null;for(let n=obj.parent;n&&n!==root;n=n.parent){if(n.userData?.buildableKey){ownerGroup=n;break;}}state.colliders.push({minX:box.min.x-pad,maxX:box.max.x+pad,minZ:box.min.z-pad,maxZ:box.max.z+pad,minY:box.min.y,maxY:box.max.y,ownerGroup,object:obj});
+  });
+}
+function collidesAt(x,z,radius=.36){
+  // Use the candidate position's floor height, not the previous frame's cached height.
+  const feet=Math.max(0,Number(getCinemaGroundHeight(x,z))||0)+Math.max(0,Number(state.jumpHeight)||0);
+  const bodyHeight=state.crouched?1.22:1.78;
+  for(const b of state.colliders){
+    if(b.minY>=feet+bodyHeight || b.maxY<=feet+.02)continue;
+    const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(z,b.maxZ));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  // Cinema benches are registered with type "cinema", not "chair".
+  // Check full seat-bank groups so elevated back rows cannot be walked through.
+  const checkedSeatGroups=ne
+
+===== function updateRoomState(){ =====
+POS 159274
+tar.rotation.y=state.yaw;applyAvatarPose(state.playerAvatar,'stand');}
+  if(state.seatedAt)releaseSeat();
+  state.room=target.room;
+  if(oldRoom!==target.room){if(state.buildMode)exitBuildMode();$('cinema-hud').classList.toggle('show',target.room==='cinema');if(target.room==='cinema')loadCinemaState();renderPresence();}
+  saveLastPosition();trackPresence(true);
+  toast('ワープしました：'+portal.label);
+}
+function updateRoomState(){const p=state.camera.position;
+ for(const portal of state.roomPortals||[]){if(!portal.door.open)continue;const dx=p.x-portal.gateX,dz=p.z-portal.gateZ,y=portal.gateYaw||0,c=Math.cos(y),si=Math.sin(y);const lx=dx*c-dz*si,lz=dx*si+dz*c;if(Math.abs(lx)<.9&&Math.abs(lz)<.42){warpThroughRoomPortal(portal);return;}}
+ const next=isInsideRoom1(p.x,p.z)?'game1':isInsideRoom2(p.x,p.z)?'game2':isInsideCinema(p.x,p.z)?'cinema':'terminal';
+ if(next!==state.room){if(state.buildMode)exitBuildMode();state.room=next;if(state.seatedAt)releaseSeat();$('cinema-hud').classList.toggle('show',next==='cinema');if(next==='cinema')loadCinemaState();renderPresence();trackPresence(true);}
+}
+function clearKeys(){const wasCrouched=state.crouched;state.keys.clear();state.crouched=false;if(wasCrouched&&!state.seatedAt){state.camera.position.y=(state.cinemaGroundY||0)+1.68+state.jumpHeight;applyAvatarPose(state.playerAvatar,'stand');trackPresence(true);}}
+function movementAllowed(){return !state.seatedAt&&!$('profile-modal').classList.contains('show')&&!$('pc-app-modal').classList.contains('show')&&!$('terminal-pc-modal').classList.contains('show')&&!state.emergencyVisible;}
+function updateMovement(dt){
+  if(!movementAllowed())return;
+  updateRoomState();
+  let f=(state.keys.has('w')||state.keys.has('arrowup')?1:0)-(state.keys.has('s')||state.keys.has('arrowdown')?1:0);
+  let r=(state.keys.has('d')||state.keys.has('arrowright')?1:0)-(state.keys.has('a')||state.keys.has('arrowleft')?1:0);
+  if(!f&&!r)return;
+  const len=Math.hypot(f,r)||1;f/=len;r/=len;
+  const speed=4.3,dx=(-Math.sin(state.yaw)*f+Math.cos(state.yaw)*r)*speed*dt,dz=(-Math.cos(state.yaw)*f-Math.sin(state.yaw)*r)*speed*dt;
+  const x=state.camera.position.x,z=state.camera.position.z;let moved=false;
+  if(canMoveTo(x+dx,z,x,z)){state.camera.position.x=x+dx;moved=true;}
+  const cx=state.camera.position.x,cz=state.camera.position.z;
+  if(canMoveTo(cx,cz+dz,cx,cz)){state.camera.position.z=cz+dz;moved=true;}
+  if(moved){
+    const nextGround=getCinemaGroundHeight(state.camera.position.x,state.camera.position.z);
+    const delta=nextGround-(Number(state.cinemaGroundY)||0);
+    if(Math.abs(delta)>.0001){state.cinemaGroundY=nextGround;state.camera.position.y+=delta;if(state.playerAvatar)state.playerAvatar.position.y+=delta;}
+    updateRoomState();
+  }
+}
+function updateJump(dt){
+  if(state.seatedAt)return;
+  const groundY=Math.max(0,Number(state.cinemaGroundY)||0);
+  const oldFeet=groundY+Math.max(0,Number(s
+
+===== function setDoor( =====
+POS 154366
+position.set(0,1.78,.018);inner.scale.y=1.48;portal.add(inner);
+ addTextSign(portal,'WARP GATE  //  '+label,0,3.72,.045,0,2.5,.34,'#eaffff','#164e63');
+ portal.traverse(o=>{if(o.isMesh)o.userData.nonCollidingDecoration=true;});portal.visible=Boolean(door.open);door.portalGroup=portal;
+ const entry={door,gateX,gateZ,gateYaw:yaw,destination,label};state.roomPortals.push(entry);return entry;
+}
+async function setDoor(door,open){
+  applyDoorState(door,open);
+  const payload={door_id:String(door.index),open:door.open,updated_at:new Date().toISOString()};
+  if(state.worldChannel)state.worldChannel.send({type:'broadcast',event:'door_state',payload});
+  if(state.supabase&&state.user){const row={id:1,room01_door_open:Boolean(state.activeDoor?.open),cinema_door_open:Boolean(state.cinemaDoor?.open),updated_by:state.user.id,updated_at:new Date().toISOString()};const {error}=await state.supabase.from('whitespace_world_state').upsert(row,{onConflict:'id'});if(error){toast('ドア状態を共有できませんでした：'+error.message);await loadWorldDoorState();}}
+}
+async function loadWorldDoorState(){
+  if(!state.supabase)return;
+  const {data,error}=await state.supabase.from('whitespace_world_state').select('room01_door_open,cinema_door_open').eq('id',1).maybeSingle();
+  if(error){console.warn('door state',error);return;}
+  if(data){applyDoorState(1,Boolean(data.room01_door_open));applyDoorState('CINEMA',Boolean(data.cinema_door_open));}
+}
+function toggleDoor(door){if(!isNearDoor(door)){toast('ドアの近くまで歩いてください。');return;}if(state.seatedAt){toast('ドアを通る前にスペースキーで席を立ってください。');return;}setDoor(door,!door.open);}
+function getCinemaStairLaneCenters(){
+  const counts=[3,6,3,3,6,3],spacing=.92,gap=1.58;
+  const span=counts.reduce((sum,count)=>sum+count*spacing,0)+gap*(counts.length-1);
+  const lanes=[];let cursor=-span/2;
+  for(let i=0;i<counts.length-1;i++){cursor+=counts[i]*spacing;lanes.push(cursor+gap/2);cursor+=gap;}
+  lanes.unshift(-18.5);lanes.push(18.5);return lanes;
+}
+function getCinemaGroundHeight(x,z){
+  if(!isInsideCinema(x,z))return 0;
+  const localZ=z-20000;
+  const onStairLane=getCinemaStairLaneCenters().some(laneX=>Math.abs(x-laneX)<=.71);
+  if(!onStairLane){const row=Math.floor((localZ-30.675)/3.25);return Math.max(0,Math.min(9,row))*.4;}
+  const stepCount=3,stepRise=.4/stepCount,treadDepth=.78/stepCount;
+  for(let transition=1;transition<=9;transition++){
+    const center=30.675+transition*3.25,start=center-treadDepth*stepCount/2,base=(transition-1)*.4;
+    if(localZ<start)return base;
+    for(let step=0;step<stepCount;step++){if(localZ<start+(step+1)*treadDepth)return base+(step+1)*stepRise;}
+  }
+  return 3.6;
+}
+function isInsideRoom1(x,z){return x>-10034.6&&x<-10001.4&&z>9945.7&&z<9986.4;}
+function isInsideRoom2(x,z){return x>9953.8&&x<10046.2&&z>9964&&z<10037.5;}
+function isInsideTerminal(x,z){return x>-20.5&&x<20.5&&z>-18.5&&z<18.5;}
+function isInsideCinema(x,z){return x>-20.5&&x
