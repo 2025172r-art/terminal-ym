@@ -69,7 +69,7 @@ jobs:
           const marker=s.indexOf('function updateRoomState(){'),ss=s.lastIndexOf('<script',marker),oe=s.indexOf('>',ss),ce=s.indexOf('</script>',marker);
           if(marker<0||ss<0||oe<0||ce<0)throw new Error('SCRIPT_BOUNDS');
           new vm.Script(s.slice(oe+1,ce),{filename:'classroom-app.js'});
-          for(const x of ['pad=addBox(portal,','portal.visible=Boolean(door.open)','gateYaw:yaw','localZ0','ROOM1_RETURN','ROOM2_RETURN','CINEMA_RETURN'])if(!s.includes(x))throw new Error('MISSING '+x);
+          for(const x of ['pad=addBox(portal,','portal.visible=Boolean(door.open)','gateYaw:yaw','const crosses=','ROOM1_RETURN','ROOM2_RETURN','CINEMA_RETURN'])if(!s.includes(x))throw new Error('MISSING '+x);
           const gz=zlib.gzipSync(Buffer.from(s,'utf8'),{level:9,mtime:0}).toString('base64');
           if(zlib.gunzipSync(Buffer.from(gz,'base64')).toString('utf8')!==s)throw new Error('GZIP_ROUNDTRIP');
           const out=html.replace(pm[1],gz),m2=out.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/),s2=zlib.gunzipSync(Buffer.from(m2[1],'base64')).toString('utf8');
