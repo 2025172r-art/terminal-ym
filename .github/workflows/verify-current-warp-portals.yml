@@ -1,0 +1,66 @@
+name: Verify current warp portal implementation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-current-warp-portals.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inspect portal and movement logic
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m)throw new Error('PAYLOAD_NOT_FOUND');
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const terms=[
+            "const room1Root=","const gameCenterRoot=","cinemaRoomRoot.position.set",
+            "function registerRoomWarpPortal(","function applyDoorState(",
+            "function canMoveTo(","function warpThroughRoomPortal(",
+            "function updateRoomState(){","function updateMovement(",
+            "state.roomPortals=[]","registerRoomWarpPortal(world,1,",
+            "registerRoomWarpPortal(world,2,","registerRoomWarpPortal(world,'CINEMA'",
+            "registerRoomWarpPortal(world,'ROOM1_RETURN'",
+            "registerRoomWarpPortal(world,'ROOM2_RETURN'",
+            "registerRoomWarpPortal(world,'CINEMA_RETURN'",
+            "for(const child of [...gameCenterRoot.children])"
+          ];
+          const out=[];
+          for(const term of terms){
+            const p=s.indexOf(term);
+            out.push('\n===== '+term+' @ '+p+' =====\n'+(p>=0?s.slice(Math.max(0,p-250),Math.min(s.length,p+3600)):'NOT FOUND'));
+          }
+          const report=out.join('\n');
+          fs.writeFileSync('current-warp-review.txt',report);
+          console.log('REVIEW_TERMS='+terms.length+' REPORT_BYTES='+report.length);
+          const checks={
+            room1Remote:s.includes('room1Root.position.set(-10000,0,10000)'),
+            gameCenterRemote:s.includes('gameCenterRoot.position.set(0,0,0)'),
+            cinemaRemote:s.includes('cinemaRoomRoot.position.set(0,0,20000)'),
+            sixPortalEntries:(s.match(/registerRoomWarpPortal\(/g)||[]).length-1===6,
+            updateRoomStateCalled:s.includes('updateRoomState();'),
+            gatesHiddenOnClosed:s.includes('portalGroup.visible=d.open'),
+            clickHandlerFindsDoor:s.includes('intersectObjects(state.doorMeshes.map(d=>d.leaf),false)'),
+            hasOldDirectPortal:s.includes('p.set(9993,1.68,9991)')
+          };
+          fs.writeFileSync('current-warp-checks.json',JSON.stringify(checks,null,2));
+          console.log(JSON.stringify(checks));
+          if(Object.values(checks).some((v,i)=>i!==Object.keys(checks).indexOf('hasOldDirectPortal') && v===false))
+            throw new Error('WARP_REVIEW_CHECK_FAILED');
+          NODE
+      - name: Commit inspection
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add current-warp-review.txt current-warp-checks.json
+          git commit -m "Add temporary warp implementation review"
+          git push
