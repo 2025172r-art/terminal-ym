@@ -1,0 +1,62 @@
+name: Inspect shop avatar and arcade frontend
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-shop-avatar-front.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract shop and avatar frontend functions
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const out=[];
+          const terms=[
+            'classroom_arcade_get_wallet','classroom_arcade_start_game','classroom_arcade_finish_game',
+            'classroom_cosmetic_catalog','classroom_cosmetic_inventory','classroom_avatar_get','classroom_avatar_save',
+            'shop-modal','shop-page','shop-catalog','function renderShop','function openShop',
+            'function openProfile','function renderProfile','profile-modal','詳細',
+            'function buildPerson(','function buildHand(','function buildFinger(',
+            'function makeAvatar','avatarCanvas','profile-avatar','avatar-preview',
+            'Game Center','GAME CENTER','arcade-games','reaction','memory','rhythm'
+          ];
+          for(const term of terms){
+            const q=term.toLowerCase();let p=s.toLowerCase().indexOf(q),n=0;
+            out.push('\n===== '+term+' =====');
+            if(p<0){out.push('NOT FOUND');continue;}
+            while(p>=0&&n<5){
+              out.push('POS '+p+'\n'+s.slice(Math.max(0,p-350),Math.min(s.length,p+1900)));
+              n++;p=s.toLowerCase().indexOf(q,p+q.length);
+            }
+          }
+          const count=(term)=>{const re=new RegExp(term,'g');return (s.match(re)||[]).length;};
+          out.unshift('SUMMARY='+JSON.stringify({
+            shopText:(s.match(/shop/ig)||[]).length,
+            cosmeticRefs:(s.match(/classroom_cosmetic_/g)||[]).length,
+            avatarRefs:(s.match(/classroom_avatar_/g)||[]).length,
+            arcadeRefs:(s.match(/classroom_arcade_/g)||[]).length,
+            buildPersonCount:count('function buildPerson\\\\('),
+            buildHandCount:count('function buildHand\\\\(')
+          }));
+          fs.writeFileSync('shop-avatar-front-report.txt',out.join('\n'));
+          console.log(out[0]);
+          console.log('REPORT_BYTES='+out.join('\n').length);
+          NODE
+      - name: Commit report
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add shop-avatar-front-report.txt
+          git commit -m "Add temporary shop frontend inspection"
+          git push
