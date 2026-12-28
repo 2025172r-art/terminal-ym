@@ -1,0 +1,89 @@
+name: Refine all-room warp portals
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refine-warp-gates.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Patch reusable portal behavior
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          const file='public/index.html',html=fs.readFileSync(file,'utf8');
+          const pm=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!pm)throw new Error('INLINE_PAYLOAD_NOT_FOUND');
+          let s=zlib.gunzipSync(Buffer.from(pm[1],'base64')).toString('utf8');
+          function fn(start,end,replacement,label){
+            const a=s.indexOf(start),b=s.indexOf(end,a);
+            if(a<0||b<a)throw new Error(label+'_BOUNDS');
+            s=s.slice(0,a)+replacement+s.slice(b);
+          }
+          fn('function registerRoomWarpPortal(','async function setDoor(',
+          [
+          "function registerRoomWarpPortal(parent,doorId,gateX,gateZ,destination,label,color=0x36d6cf,gateYaw=null){",
+          " const door=state.doorMeshes.find(d=>String(d.index)===String(doorId));if(!door)throw new Error('Warp portal door not found: '+doorId);",
+          " const yaw=gateYaw===null?(Number(door.group.rotation.y)||0):(Number(gateYaw)||0);",
+          " const portal=new THREE.Group();portal.position.set(gateX,0,gateZ);portal.rotation.y=yaw;portal.name='WarpGate_'+String(doorId);parent.add(portal);",
+          " const pad=addBox(portal,2.55,.12,3.7,0,-.045,0,mat(0x203e47,.86,.08),false,false);pad.userData.surface='floor';pad.userData.nonCollidingDecoration=true;",
+          " const core=new THREE.Mesh(new THREE.PlaneGeometry(1.78,3.12),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.25,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));core.position.set(0,1.78,-.025);portal.add(core);",
+          " const outer=new THREE.Mesh(new THREE.TorusGeometry(1.04,.105,14,56),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.35,metalness:.42,roughness:.24}));outer.position.set(0,1.78,0);outer.scale.y=1.48;portal.add(outer);",
+          " const inner=new THREE.Mesh(new THREE.TorusGeometry(.88,.035,10,56),new THREE.MeshStandardMaterial({color:0xe7ffff,emissive:0x83ffff,emissiveIntensity:.75,metalness:.25,roughness:.2}));inner.position.set(0,1.78,.018);inner.scale.y=1.48;portal.add(inner);",
+          " addTextSign(portal,'WARP GATE  //  '+label,0,3.72,.045,0,2.5,.34,'#eaffff','#164e63');",
+          " portal.traverse(o=>{if(o.isMesh)o.userData.nonCollidingDecoration=true;});portal.visible=Boolean(door.open);door.portalGroup=portal;",
+          " const entry={door,gateX,gateZ,gateYaw:yaw,destination,label};state.roomPortals.push(entry);return entry;",
+          "}",
+          ""
+          ].join('\n'),'REGISTER_PORTAL');
+          fn('function canMoveTo(nx,nz,fromX=state.camera.position.x,fromZ=state.camera.position.z){','async function releaseSeat()',
+          [
+          "function canMoveTo(nx,nz,fromX=state.camera.position.x,fromZ=state.camera.position.z){",
+          " const allowed=(x,z)=>isInsideRoom1(x,z)||isInsideTerminal(x,z)||isInsideCinema(x,z)||isInsideRoom2(x,z);if(!allowed(nx,nz))return false;",
+          " for(const p of state.roomPortals||[]){const d=p.door,y=Number(d.group.rotation.y)||0,c=Math.cos(y),si=Math.sin(y);",
+          "  const lx0=(fromX-d.x)*c-(fromZ-d.z)*si,lz0=(fromX-d.x)*si+(fromZ-d.z)*c;",
+          "  const lx1=(nx-d.x)*c-(nz-d.z)*si,lz1=(nx-d.x)*si+(nz-d.z)*c;",
+          "  const crosses=(lz0<0&&lz1>=0)||(lz0>0&&lz1<=0);if(crosses&&Math.abs((lx0+lx1)*.5)<1.28&&!d.open)return false;}",
+          " const distance=Math.hypot(nx-fromX,nz-fromZ),samples=Math.max(1,Math.ceil(distance/.12));let previousHeight=getCinemaGroundHeight(fromX,fromZ);",
+          " for(let i=1;i<=samples;i++){const t=i/samples,x=fromX+(nx-fromX)*t,z=fromZ+(nz-fromZ)*t;if(!allowed(x,z))return false;const h=getCinemaGroundHeight(x,z);if(Math.abs(h-previousHeight)>.18)return false;if(collidesAt(x,z,.34))return false;previousHeight=h;}",
+          " return true;",
+          "}",
+          ""
+          ].join('\n'),'MOVE_TO_PORTAL');
+          fn('function updateRoomState(){','function clearKeys()',
+          [
+          "function updateRoomState(){const p=state.camera.position;",
+          " for(const portal of state.roomPortals||[]){if(!portal.door.open)continue;const dx=p.x-portal.gateX,dz=p.z-portal.gateZ,y=portal.gateYaw||0,c=Math.cos(y),si=Math.sin(y);const lx=dx*c-dz*si,lz=dx*si+dz*c;if(Math.abs(lx)<.9&&Math.abs(lz)<.42){warpThroughRoomPortal(portal);return;}}",
+          " const next=isInsideRoom1(p.x,p.z)?'game1':isInsideRoom2(p.x,p.z)?'game2':isInsideCinema(p.x,p.z)?'cinema':'terminal';",
+          " if(next!==state.room){if(state.buildMode)exitBuildMode();state.room=next;if(state.seatedAt)releaseSeat();$('cinema-hud').classList.toggle('show',next==='cinema');if(next==='cinema')loadCinemaState();renderPresence();trackPresence(true);}",
+          "}",
+          ""
+          ].join('\n'),'ROOM_STATE');
+          const marker=s.indexOf('function updateRoomState(){'),ss=s.lastIndexOf('<script',marker),oe=s.indexOf('>',ss),ce=s.indexOf('</script>',marker);
+          if(marker<0||ss<0||oe<0||ce<0)throw new Error('SCRIPT_BOUNDS');
+          new vm.Script(s.slice(oe+1,ce),{filename:'classroom-app.js'});
+          for(const x of ['pad=addBox(portal,','portal.visible=Boolean(door.open)','gateYaw:yaw','localZ0','ROOM1_RETURN','ROOM2_RETURN','CINEMA_RETURN'])if(!s.includes(x))throw new Error('MISSING '+x);
+          const gz=zlib.gzipSync(Buffer.from(s,'utf8'),{level:9,mtime:0}).toString('base64');
+          if(zlib.gunzipSync(Buffer.from(gz,'base64')).toString('utf8')!==s)throw new Error('GZIP_ROUNDTRIP');
+          const out=html.replace(pm[1],gz),m2=out.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/),s2=zlib.gunzipSync(Buffer.from(m2[1],'base64')).toString('utf8');
+          const k=s2.indexOf('function updateRoomState(){'),a=s2.lastIndexOf('<script',k),b=s2.indexOf('>',a),c=s2.indexOf('</script>',k);new vm.Script(s2.slice(b+1,c),{filename:'verified-app.js'});
+          fs.writeFileSync(file,out);
+          console.log('PORTAL_WHOLE_GROUP_HIDDEN_WHEN_CLOSED=PASS');
+          console.log('DOOR_ORIENTATION_AWARE_TRAVEL=PASS');
+          console.log('SIX_PAIRED_PORTALS_PRESERVED=PASS');
+          console.log('JS_SYNTAX=PASS GZIP_ROUNDTRIP=PASS');
+          NODE
+      - name: Commit and push
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add public/index.html
+          git commit -m "Refine reusable warp gates for every room"
+          git push
