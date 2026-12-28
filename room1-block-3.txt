@@ -1,0 +1,83 @@
+ration=true;for(let rib=0;rib<7;rib++){const slat=addBox(cinemaRoomRoot,.055,.045,1.02,-15+rib*1.875,15.61,z,cinemaAcousticFrame,false,false);slat.userData.nonCollidingDecoration=true;}}
+    // Lightweight cinema-grade systems. Repeated trim is deliberately kept to a small mesh count.
+  const cinemaSpeakerCabinetMat=mat(0x111720,.58,.42),cinemaSpeakerGrilleMat=mat(0x252d37,.72,.3);
+  const cinemaVentMat=mat(0x303944,.62,.42),cinemaVentDarkMat=mat(0x10151b,.9,.12),cinemaRackMat=mat(0x171c23,.52,.58);
+  const cinemaDecoration=(object)=>{object.userData.nonCollidingDecoration=true;return object;};
+  const cinemaBox=(parent,w,h,d,x,y,z,material)=>cinemaDecoration(addBox(parent,w,h,d,x,y,z,material,false,false));
+  const addCinemaSpeaker=(parent,w,h,d,x,y,z,rotationY=0)=>{
+    const speaker=new THREE.Group();speaker.position.set(x,y,z);speaker.rotation.y=rotationY;
+    cinemaBox(speaker,w,h,d,0,0,0,cinemaSpeakerCabinetMat);
+    cinemaBox(speaker,w*.76,h*.82,.025,0,0,d/2+.014,cinemaSpeakerGrilleMat);
+    parent.add(speaker);return speaker;
+  };
+  // Three screen channels and four subwoofer enclosures behind the screen.
+  for(const x of [-15.2,-7.6,0,7.6,15.2])addCinemaSpeaker(cinemaRoomRoot,1.5,2.2,.46,x,10.77,21.39);
+  for(const x of [-3.6,-1.2,1.2,3.6])addCinemaSpeaker(cinemaRoomRoot,1.02,.92,.48,x,.86,21.38);
+  // Twelve side surrounds and four rear surrounds, aligned with the shifted seating field.
+  for(const side of [-1,1])for(const z of [32.3,38.5,44.7,50.9,57.1,63.3])
+    addCinemaSpeaker(cinemaRoomRoot,.78,1.02,.38,side*20.34,8.35,z,side===-1?Math.PI/2:-Math.PI/2);
+  for(const x of [-14,-7,7,14])addCinemaSpeaker(cinemaRoomRoot,.86,1.12,.38,x,8.15,63.92,Math.PI);
+  // Eight compact ceiling effects speakers.
+  const cinemaOverheadSpeakerMat=mat(0x252c35,.56,.46);
+  for(const x of [-7.6,7.6])for(const z of [31,40,49,58]){
+    const puck=new THREE.Mesh(new THREE.CylinderGeometry(.29,.34,.13,16),cinemaOverheadSpeakerMat);
+    puck.position.set(x,15.56,z);cinemaRoomRoot.add(cinemaDecoration(puck));
+  }
+  // Supply diffusers and rear return-air grilles; remove individually modeled grille fins.
+  for(const side of [-1,1])for(const z of [33.5,42.5,51.5,60.5]){
+    const x=side*15.7;
+    cinemaBox(cinemaRoomRoot,.24,.065,4.4,x,15.66,z,cinemaVentMat);
+    cinemaBox(cinemaRoomRoot,.14,.018,4.1,x,15.62,z,cinemaVentDarkMat);
+  }
+  for(const x of [-14,14]){
+    cinemaBox(cinemaRoomRoot,2.2,1.42,.10,x,11.0,64.12,cinemaVentMat);
+    cinemaBox(cinemaRoomRoot,2.0,1.22,.025,x,11.0,64.055,cinemaVentDarkMat);
+  }
+  // Two projection equipment racks with minimal status lamps.
+  const rackLedMaterials=[new THREE.MeshStandardMaterial({color:0x43c68a,emissive:0x16814a,emissiveIntensity:.9}),new THREE.MeshStandardMaterial({color:0x6ca8df,emissive:0x245d9c,emissiveIntensity:.8})];
+  for(const side of [-1,1]){
+    const rack=new THREE.Group();rack.position.set(side*2.2,13.15,61.5);cinemaRoomRoot.add(rack);
+    cinemaBox(rack,.82,2.35,.94,0,0,0,cinemaRackMat);
+    cinemaBox(rack,.72,2.17,.035,0,0,.49,cinemaVentDarkMat);
+    for(let led=0;led<2;led++){
+      const lamp=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),rackLedMaterials[led]);
+      lamp.position.set(-.12+led*.24,1.0,.55);rack.add(cinemaDecoration(lamp));
+    }
+  }
+  // Outside aisle handrails only; no central aisle width is reduced.
+  const cinemaHandrailMat=mat(0x252a31,.42,.62);
+  for(const side of [-1,1])for(let transition=1;transition<=9;transition++){
+    const stairCenterZ=30.675+transition*3.25,baseHeight=(transition-1)*.4,railX=side*19.28;
+    const rail=new THREE.Group();rail.position.set(railX,baseHeight+1.2,stairCenterZ);
+    rail.rotation.x=-Math.atan2(.4,.78);cinemaRoomRoot.add(rail);
+    const topRail=addBox(rail,.10,.08,.94,0,0,0,cinemaHandrailMat,false,true);topRail.userData.forceCollider=true;
+const lowerRail=addBox(rail,.09,.06,.94,0,-.42,0,cinemaHandrailMat,false,true);lowerRail.userData.forceCollider=true;
+for(const end of [-.39,.39]){const post=addBox(cinemaRoomRoot,.10,1.16,.10,railX,baseHeight+.58,stairCenterZ+end,cinemaHandrailMat,false,true);post.userData.forceCollider=true;}
+  }
+  // Visual emergency fittings only; actual code compliance requires a professional design.
+  const cinemaExtinguisherMat=new THREE.MeshStandardMaterial({color:0xb3262d,roughness:.62,metalness:.08});
+  for(const side of [-1,1]){
+    const extinguisher=new THREE.Group();extinguisher.position.set(side*19.3,1.03,19.2);cinemaRoomRoot.add(extinguisher);
+    const canister=new THREE.Mesh(new THREE.CylinderGeometry(.13,.14,.72,12),cinemaExtinguisherMat);
+    extinguisher.add(cinemaDecoration(canister));
+    cinemaBox(extinguisher,.31,.9,.08,0,0,-.14,cinemaVentMat);
+    cinemaBox(cinemaRoomRoot,.42,.22,.07,side*19.3,1.76,19.2,cinemaExtinguisherMat);
+  }
+  const cinemaDetectorMat=mat(0xbfc6ce,.52,.12),cinemaSprinklerMat=mat(0x8b949e,.34,.68);
+  for(const x of [-13,0,13])for(const z of [28,42,56]){
+    const detector=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.055,12),cinemaDetectorMat);
+    detector.position.set(x,15.68,z);cinemaRoomRoot.add(cinemaDecoration(detector));
+    const sprinkler=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,.07,10),cinemaSprinklerMat);
+    sprinkler.position.set(x,15.66,z+2.0);cinemaRoomRoot.add(cinemaDecoration(sprinkler));
+  }
+  // Acoustic portal lining.
+  for(const side of [-1,1]){
+    cinemaBox(cinemaRoomRoot,.22,3.4,.52,side*1.32,2.05,17.15,cinemaAcousticFrame);
+    cinemaBox(cinemaRoomRoot,.12,3.05,.16,side*1.47,2.05,17.18,cinemaAcousticFabric);
+  }
+  // Discreet warm aisle-edge guidance and row-number plaques on both outer aisles.
+  const cinemaAisleLed=new THREE.MeshStandardMaterial({color:0x72502d,emissive:0xffb34d,emissiveIntensity:.9,roughness:.38});
+  for(let row=0;row<10;row++){const z=32.3+row*3.25,y=.22+row*.4;for(const side of [-1,1]){const led=addBox(cinemaRoomRoot,.075,.045,2.25,side*18.62,y,z,cinemaAisleLed,false,false);led.userData.nonCollidingDecoration=true;addTextSign(cinemaRoomRoot,String(row+1).padStart(2,'0'),side*18.7,y+.62,z+1.1,side===-1?Math.PI/2:-Math.PI/2,.58,.3,'#17191e','#f5c987');}}
+  addTextSign(cinemaRoomRoot,'ACOUSTIC AUDITORIUM  ·  ROW LIGHTING  ·  EMERGENCY WAYFINDING',0,1.15,62.9,Math.PI,7.2,.34,'#17191e','#c7a77d');
+  const cinemaSwitch=new THREE.Group();cinemaSwitch.name='CinemaPowerSwitch';cinemaSwitch.position.set(2.12,1.72,16.43);cinemaRoomRoot.add(cinemaSwitch);
+  const cinemaSwitchPlate=addBox(cinemaSwitch,.78,1.08,.12,0,0,0,mat(0x171b22,.38,.55),false,false)

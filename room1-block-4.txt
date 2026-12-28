@@ -1,0 +1,57 @@
+;cinemaSwitchPlate.userData.nonCollidingDecoration=true;
+  const cinemaPowerRing=new THREE.Mesh(new THREE.TorusGeometry(.255,.035,12,36),mat(0x9aa7b4,.34,.65));cinemaPowerRing.position.set(0,.10,.075);cinemaPowerRing.userData.nonCollidingDecoration=true;cinemaSwitch.add(cinemaPowerRing);state.cinemaPowerRing=cinemaPowerRing;
+  const powerButtonMaterial=new THREE.MeshStandardMaterial({color:0x328d5b,roughness:.22,metalness:.38,emissive:0x165a31,emissiveIntensity:.65});
+  const cinemaPowerButton=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.085,36),powerButtonMaterial);cinemaPowerButton.rotation.x=Math.PI/2;cinemaPowerButton.position.set(0,.10,.12);cinemaPowerButton.userData.nonCollidingDecoration=true;cinemaSwitch.add(cinemaPowerButton);state.cinemaPowerButton=cinemaPowerButton;state.cinemaSwitchLever=cinemaPowerButton;
+  const cinemaSwitchIndicatorMaterial=new THREE.MeshStandardMaterial({color:0x58d68d,emissive:0x42d987,emissiveIntensity:1.2,roughness:.2});
+  const cinemaSwitchIndicator=new THREE.Mesh(new THREE.SphereGeometry(.065,16,12),cinemaSwitchIndicatorMaterial);cinemaSwitchIndicator.position.set(0,-.25,.09);cinemaSwitchIndicator.userData.nonCollidingDecoration=true;cinemaSwitch.add(cinemaSwitchIndicator);state.cinemaSwitchIndicator=cinemaSwitchIndicator;
+  addTextSign(cinemaSwitch,'POWER',0,-.43,.075,0,.48,.13,'#dce4eb','#20252c');
+  const cinemaSwitchHitArea=new THREE.Mesh(new THREE.PlaneGeometry(.94,1.2),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));cinemaSwitchHitArea.position.set(0,0,.17);cinemaSwitchHitArea.userData.nonCollidingDecoration=true;cinemaSwitch.add(cinemaSwitchHitArea);
+  state.cinemaLightSwitch=cinemaSwitch;  const cinemaSeatMat=getClassroomChairFabricMaterial(0xa32636),cinBackMat=getClassroomChairFabricMaterial(0x861a29),cinArmMat=mat(0x171d25,.38,.58),cinMetal=mat(0x242c36,.34,.68),cinTierMat=mat(0x111318,.94,.02);
+  const cinemaSeatGlowMaterial=cinemaSeatMat.clone();cinemaSeatGlowMaterial.emissive=new THREE.Color(0x620012);cinemaSeatGlowMaterial.emissiveIntensity=.12;state.cinemaSeatGlowMaterial=cinemaSeatGlowMaterial;const cinSeatGlowMaterial=cinemaSeatGlowMaterial;state.cinSeatGlowMaterial=cinSeatGlowMaterial;
+  state.cinemaSeatGlowMeshes=[];
+  const cinemaStairTreadMat=new THREE.MeshStandardMaterial({color:0x737d89,roughness:.82,metalness:.08});
+  const cinemaStairRiserMat=new THREE.MeshStandardMaterial({color:0x414a55,roughness:.88,metalness:.04});
+  const cinemaStairNosingMat=new THREE.MeshStandardMaterial({color:0xd5e0eb,roughness:.48,metalness:.16,emissive:0x566779,emissiveIntensity:.72});
+  const cinemaStairEdgeMat=new THREE.MeshStandardMaterial({color:0x9aa9b8,roughness:.55,metalness:.18,emissive:0x25313d,emissiveIntensity:.35});
+  const cinemaBankCounts=[3,6,3,3,6,3],cinSeatSpacing=.92,cinBankGap=1.58;
+  const cinemaSeatSpan=cinemaBankCounts.reduce((sum,count)=>sum+count*cinSeatSpacing,0)+cinBankGap*(cinemaBankCounts.length-1);
+  let cinemaBankCursor=-cinemaSeatSpan/2;
+  const cinemaBanks=cinemaBankCounts.map((count,index)=>{const width=count*cinSeatSpacing,centerX=cinemaBankCursor+width/2,yaw=index===0?-.14:index===5?.14:0;cinemaBankCursor+=width+cinBankGap;return {count,width,centerX,yaw,index};});
+  const cinemaStairLaneXs=[];let laneCursor=-cinemaSeatSpan/2;
+  for(let i=0;i<cinemaBanks.length-1;i++){laneCursor+=cinemaBanks[i].width;cinemaStairLaneXs.push(laneCursor+cinBankGap/2);laneCursor+=cinBankGap;}
+  cinemaStairLaneXs.unshift(-18.5);cinemaStairLaneXs.push(18.5);
+  const cinemaStairTreadMaterial=new THREE.MeshStandardMaterial({color:0x4b535f,roughness:.84,metalness:.06});
+  const cinemaStairRiserMaterial=new THREE.MeshStandardMaterial({color:0x262c35,roughness:.94,metalness:.02});
+  const cinemaStairEdgeMaterial=new THREE.MeshStandardMaterial({color:0xffc276,roughness:.38,metalness:.16,emissive:0xa75a18,emissiveIntensity:.78});
+  let cinemaSeatSerial=0,cinemaVisibleStairTreadCount=0;
+
+const cinemaStairInstanceCapacity=cinemaStairLaneXs.length*9*3;
+const cinemaStairEdgeInstanceCapacity=cinemaStairLaneXs.length*9*2;
+const cinemaStairTreadInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1.42,.04,.78/3),cinemaStairTreadMaterial,cinemaStairInstanceCapacity);
+const cinemaStairRiserInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1.42,.4/3,.035),cinemaStairRiserMaterial,cinemaStairInstanceCapacity);
+const cinemaStairNosingInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(1.455,.025,.055),cinemaStairNosingMat,cinemaStairInstanceCapacity);
+const cinemaStairEdgeInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,.08,.82),cinemaStairEdgeMaterial,cinemaStairEdgeInstanceCapacity);
+for(const [mesh,name] of [[cinemaStairTreadInstances,'CinemaStairTreads'],[cinemaStairRiserInstances,'CinemaStairRisers'],[cinemaStairNosingInstances,'CinemaStairNosings'],[cinemaStairEdgeInstances,'CinemaStairEdges']]){mesh.name=name;mesh.userData.nonCollidingDecoration=true;cinemaRoomRoot.add(mesh);}
+const cinemaStairTransform=new THREE.Object3D();
+const placeCinemaStairInstance=(mesh,index,x,y,z)=>{cinemaStairTransform.position.set(x,y,z);cinemaStairTransform.rotation.set(0,0,0);cinemaStairTransform.scale.set(1,1,1);cinemaStairTransform.updateMatrix();mesh.setMatrixAt(index,cinemaStairTransform.matrix);};
+let cinemaStairInstanceIndex=0,cinemaStairEdgeInstanceIndex=0;
+
+  for(let row=0;row<10;row++){
+    const rowZ=32.3+row*3.25,rowHeight=row*.4;
+    for(const bank of cinemaBanks){
+      const tier=addBox(cinemaRoomRoot,bank.width+.24,.4,2.38,bank.centerX,rowHeight-.20,rowZ,cinTierMat,false,true);tier.userData.nonCollidingDecoration=true;tier.userData.cinemaSeatPlatform=true;tier.userData.row=row+1;
+    }
+    // Six high-contrast treads per aisle. A complete flight rises 40 cm.
+    if(row<9){
+      const transition=row+1,stairCenterZ=30.675+transition*3.25;
+      const stepCount=3,baseHeight=row*.4,stepRise=.4/stepCount,treadDepth=.78/stepCount,stairWidth=1.42;
+      const flightStartZ=stairCenterZ-(treadDepth*stepCount)/2;
+
+      for(let laneIndex=0;laneIndex<cinemaStairLaneXs.length;laneIndex++){
+        const laneX=cinemaStairLaneXs[laneIndex];
+        for(let step=0;step<stepCount;step++){
+          const topHeight=baseHeight+(step+1)*stepRise;
+          const treadZ=flightStartZ+(step+.5)*treadDepth;
+          const index=cinemaStairInstanceIndex++;
+          placeCinemaStairInstance(cinemaStairTreadInstances,index,laneX,topHeight-.02,treadZ);
+          placeCinemaStairInstanc

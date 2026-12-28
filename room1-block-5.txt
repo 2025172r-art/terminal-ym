@@ -1,0 +1,73 @@
+e(cinemaStairRiserInstances,index,laneX,baseHeight+step*stepRise+stepRise/2,flightStartZ+(step+1)*treadDepth-.0175);
+          placeCinemaStairInstance(cinemaStairNosingInstances,index,laneX,topHeight-.0125,flightStartZ+step*treadDepth+.025);
+          cinemaVisibleStairTreadCount++;
+        }
+        for(const side of [-1,1]){
+          const index=cinemaStairEdgeInstanceIndex++;
+          placeCinemaStairInstance(cinemaStairEdgeInstances,index,laneX+side*(stairWidth/2-.025),baseHeight+.035,stairCenterZ);
+        }
+      }
+    }
+    for(const bank of cinemaBanks){
+      const bankGroup=new THREE.Group();bankGroup.position.set(bank.centerX,rowHeight,rowZ);bankGroup.rotation.y=bank.yaw;bankGroup.userData.isCinemaBench=true;bankGroup.userData.cinemaBankIndex=bank.index;bankGroup.userData.cinemaBankCount=bank.count;cinemaRoomRoot.add(bankGroup);
+      const seatTargets=[];
+      addBox(bankGroup,bank.width+.12,.14,.13,0,.37,-.43,cinMetal,false,true);
+      addBox(bankGroup,bank.width+.12,.14,.13,0,.37,.43,cinMetal,false,true);
+      addBox(bankGroup,bank.width+.08,.10,.72,0,.31,0,cinMetal,false,true);
+      for(let seatIndex=0;seatIndex<bank.count;seatIndex++){
+        const localX=(seatIndex-(bank.count-1)/2)*cinSeatSpacing;
+        const seatTarget=addSoftFurnitureCushion(bankGroup,.84,.24,1.08,localX,.91,0,cinSeatGlowMaterial,true);
+        seatTarget.material=cinSeatGlowMaterial;seatTarget.userData.cinemaSeatCushionGlow=true;seatTargets.push(seatTarget);state.cinemaSeatGlowMeshes.push(seatTarget);
+        const backrest=addSoftFurnitureCushion(bankGroup,.86,1.16,.22,localX,1.57,.47,cinBackMat,false);backrest.userData.seatBackrest=true;
+        addSoftFurnitureCushion(bankGroup,.78,.15,.13,localX,1.28,.31,cinArmMat,false);
+        for(const dx of [-.30,.30])for(const pz of [-.43,.43])addFurnitureLeg(bankGroup,localX+dx,.43,pz,cinMetal,0,dx>0?.025:-.025);
+      }
+      // Shared padded armrests and cup holders connect each 3- or 6-seat bench.
+      for(let armIndex=0;armIndex<=bank.count;armIndex++){
+        const armX=(armIndex-bank.count/2)*cinSeatSpacing;
+        addSoftFurnitureCushion(bankGroup,.16,.57,1.08,armX,1.10,0,cinArmMat,false);
+        addSoftFurnitureCushion(bankGroup,.25,.13,1.12,armX,1.43,0,cinArmMat,false);
+        const cup=new THREE.Mesh(new THREE.CylinderGeometry(.072,.078,.028,18),cinMetal);cup.position.set(armX,1.505,.18);cup.userData.nonCollidingDecoration=true;bankGroup.add(cup);
+      }
+      bankGroup.userData.seatCushions=seatTargets;bankGroup.userData.seatIds=[];
+      for(let seatIndex=0;seatIndex<seatTargets.length;seatIndex++){
+        const cinemaSeatId='cinema-'+String(++cinemaSeatSerial).padStart(3,'0');bankGroup.userData.seatIds.push(cinemaSeatId);
+        registerSeat(cinemaSeatId,seatTargets[seatIndex],bankGroup,'cinema',cinemaSeatSerial);state.seats[state.seats.length-1].yaw=bank.yaw;
+      }
+    }
+  }
+
+// Step-free wheelchair viewing positions at the level of the first row.
+const accessibleBayFillMat=new THREE.MeshStandardMaterial({color:0x174c59,roughness:.94,metalness:0});
+const accessibleBayLineMat=new THREE.MeshStandardMaterial({color:0xb9edf0,roughness:.55,metalness:0,emissive:0x244e55,emissiveIntensity:.12});
+const accessibleRouteMat=new THREE.MeshStandardMaterial({color:0x6eafb5,roughness:.72,metalness:0,emissive:0x16363a,emissiveIntensity:.08});
+const accessibleIconCanvas=document.createElement("canvas");accessibleIconCanvas.width=256;accessibleIconCanvas.height=256;
+const accessibleIconCtx=accessibleIconCanvas.getContext("2d");
+accessibleIconCtx.strokeStyle="#efffff";accessibleIconCtx.fillStyle="#efffff";accessibleIconCtx.lineWidth=17;
+accessibleIconCtx.lineCap="round";accessibleIconCtx.lineJoin="round";
+accessibleIconCtx.beginPath();accessibleIconCtx.arc(137,164,48,0,Math.PI*2);accessibleIconCtx.stroke();
+accessibleIconCtx.beginPath();accessibleIconCtx.arc(100,47,15,0,Math.PI*2);accessibleIconCtx.fill();
+accessibleIconCtx.beginPath();accessibleIconCtx.moveTo(107,72);accessibleIconCtx.lineTo(137,101);accessibleIconCtx.lineTo(137,132);accessibleIconCtx.lineTo(174,132);accessibleIconCtx.lineTo(193,165);accessibleIconCtx.stroke();
+accessibleIconCtx.beginPath();accessibleIconCtx.moveTo(137,101);accessibleIconCtx.lineTo(99,145);accessibleIconCtx.lineTo(150,145);accessibleIconCtx.stroke();
+const accessibleIconTexture=new THREE.CanvasTexture(accessibleIconCanvas);accessibleIconTexture.colorSpace=THREE.SRGBColorSpace;
+for(const side of [-1,1]){
+  const bayX=side*15.72,bayZ=32.3;
+  const bay=addBox(cinemaRoomRoot,.98,.018,1.58,bayX,.012,bayZ,accessibleBayFillMat,false,false);
+  bay.userData.nonCollidingDecoration=true;bay.userData.accessibleViewingBay=true;
+  const bayLines=[
+    [.035,.014,1.58,bayX-.49,.032,bayZ],[.035,.014,1.58,bayX+.49,.032,bayZ],
+    [.98,.014,.035,bayX,.032,bayZ-.79],[.98,.014,.035,bayX,.032,bayZ+.79]
+  ];
+  for(const [w,h,d,x,y,z] of bayLines){const line=addBox(cinemaRoomRoot,w,h,d,x,y,z,accessibleBayLineMat,false,false);line.userData.nonCollidingDecoration=true;}
+  const icon=new THREE.Mesh(new THREE.PlaneGeometry(.56,.56),new THREE.MeshBasicMaterial({map:accessibleIconTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+  icon.rotation.x=-Math.PI/2;icon.position.set(bayX,.043,bayZ);icon.renderOrder=4;icon.userData.nonCollidingDecoration=true;cinemaRoomRoot.add(icon);
+  // Clear 1.42 m route from each side passage to the level bay.
+  for(const routeX of [side*16.34,side*17.76]){const guide=addBox(cinemaRoomRoot,.035,.014,8.55,routeX,.024,27.22,accessibleRouteMat,false,false);guide.userData.nonCollidingDecoration=true;guide.userData.accessibleRouteMarking=true;}
+  for(const arrowZ of [23.8,27.2,30.5]){
+    const stem=addBox(cinemaRoomRoot,.045,.014,.36,side*17.05,.027,arrowZ,accessibleRouteMat,false,false);stem.userData.nonCollidingDecoration=true;
+    for(const turn of [-1,1]){const wing=addBox(cinemaRoomRoot,.045,.014,.23,side*17.05,.027,arrowZ+.16,accessibleRouteMat,false,false);wing.rotation.y=turn*.65;wing.userData.nonCollidingDecoration=true;}
+  }
+  addTextSign(cinemaRoomRoot,"車椅子観覧スペース  /  STEP-FREE",side*20.16,2.55,bayZ,side===-1?Math.PI/2:-Math.PI/2,2.7,.42,"#143a43","#f1ffff");
+}
+if(cinemaStairInstanceIndex!==cinemaStairInstanceCapacity||cinemaStairEdgeInstanceIndex!==cinemaStairEdgeInstanceCapacity)throw new Error('Cinema stair instance count mismatch');
+for(const mesh of [cinemaStairTreadInstances,cinemaStairRiserInstances,cinemaStairNosingInstances,cinemaStairEdgeInstance

@@ -1,0 +1,54 @@
+pMaterial});
+  const cinemaCeiling=addBox(cinemaRoomRoot,42.45,.42,48.45,0,16.02,40,cinemaCeilingMaterial,false,true);cinemaCeiling.userData.surface='ceiling';cinemaCeiling.userData.nonCollidingDecoration=true;
+  const ceilingPanelMaterial=mat(0x080a0e,.96,.02);for(let i=0;i<7;i++){const panel=addBox(cinemaRoomRoot,5.7,.035,37.5,-17.1+i*5.7,15.79,40,ceilingPanelMaterial,false,false);panel.userData.nonCollidingDecoration=true;}
+  addTextSign(cinemaRoomRoot,'CLASSROOM CINEMA',0,6.0,63.45,Math.PI,7.4,.8,'#111318','#f4e9d8');
+  addTextSign(cinemaRoomRoot,'EXIT // TERMINAL',0,4.75,16.28,Math.PI,3.2,.58,'#16191e','#ffffff');
+    const screenFrame=new THREE.Group();screenFrame.name='CinemaScreenFrame';screenFrame.position.set(0,0,21.92);cinemaRoomRoot.add(screenFrame);
+  const cinemaFrameMaterial=mat(0x171a20,.32,.34),cinemaScreenBackingMaterial=mat(0x020306,.99,0);
+  // Four narrow structural rails leave real side passages instead of a full-width solid wall.
+  addBox(screenFrame,35.2,.28,.22,0,15.95,0,cinemaFrameMaterial,false,false);
+  addBox(screenFrame,35.2,.28,.22,0,.56,0,cinemaFrameMaterial,false,false);
+  addBox(screenFrame,.28,15.11,.22,-17.14,8.255,0,cinemaFrameMaterial,false,false);
+  addBox(screenFrame,.28,15.11,.22,17.14,8.255,0,cinemaFrameMaterial,false,false);
+  // Opaque acoustic backing sits behind the image plane and prevents walking through the screen.
+  const cinemaScreenBacking=addBox(cinemaRoomRoot,34.08,15.11,.12,0,8.255,21.60,cinemaScreenBackingMaterial,false,true);cinemaScreenBacking.userData.solidCollider=true;
+  // Low-level guide strips identify the two unobstructed side routes around the screen.
+  const cinemaPassageGuideMat=new THREE.MeshStandardMaterial({color:0x7a5934,emissive:0xffc16b,emissiveIntensity:.45,roughness:.52});
+  for(const side of [-1,1]){const guide=addBox(cinemaRoomRoot,.07,.025,3.25,side*18.35,.018,19.82,cinemaPassageGuideMat,false,false);guide.userData.nonCollidingDecoration=true;}
+  const screenPlane=new THREE.Mesh(new THREE.PlaneGeometry(34,15.11),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.FrontSide,depthWrite:true,toneMapped:false}));screenPlane.position.set(0,8.255,21.70);screenPlane.rotation.y=0;screenPlane.renderOrder=10;cinemaRoomRoot.add(screenPlane);state.cinemaScreen=screenPlane;attachCinemaTextureToProjector();if(state.cinemaEmbedUrl)updateCinemaScreenOverlay();
+  addTextSign(cinemaRoomRoot,'SCREEN',0,15.42,21.61,0,3.3,.34,'#17191d','#ffffff');
+  const cinemaProjector=new THREE.Group();cinemaProjector.position.set(0,14.45,60.2);cinemaRoomRoot.add(cinemaProjector);state.cinemaProjector=cinemaProjector;
+  const projectorBodyMat=mat(0x20262e,.34,.62),projectorGlass=new THREE.MeshStandardMaterial({color:0x91c5df,emissive:0x4c9fc4,emissiveIntensity:.8,metalness:.62,roughness:.18});
+  addBox(cinemaProjector,1.12,.42,.82,0,0,0,projectorBodyMat,true,true);
+  addBox(cinemaProjector,.34,.12,.92,0,-.26,0,mat(0x303944,.42,.64),false,false);
+  const projectorLens=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.13,28),projectorGlass);projectorLens.rotation.x=Math.PI/2;projectorLens.position.set(0,0,-.48);cinemaProjector.add(projectorLens);
+  const projectorVentMat=mat(0x080c11,.78,.24);for(let i=0;i<5;i++)addBox(cinemaProjector,.025,.22,.012,-.38+i*.095,.02,.19,projectorVentMat,false,false);
+  const projectorTarget=new THREE.Object3D();projectorTarget.position.set(0,8.255,21.6);cinemaRoomRoot.add(projectorTarget);
+  const projectorBeam=new THREE.SpotLight(0xe5f2ff,.48,58,.415,.55,1.3);projectorBeam.position.set(0,14.35,59.7);projectorBeam.target=projectorTarget;cinemaRoomRoot.add(projectorBeam);state.cinemaProjectorLight=projectorBeam;
+  state.cinemaRoomLights=[];state.cinemaLightMaterials=[cinemaStripMaterial];state.cinemaLightsOn=true;
+  const cinemaLightPositions=[[-10,25],[0,25],[10,25],[-10,41],[0,41],[10,41],[-10,57],[0,57],[10,57]];
+  for(const [lx,lz] of cinemaLightPositions){const light=new THREE.PointLight(0xffd7ad,.86,17,2);light.position.set(lx,14.85,lz);cinemaRoomRoot.add(light);state.cinemaRoomLights.push({light,intensity:.86});}
+  const cinemaFixtureMaterial=new THREE.MeshStandardMaterial({color:0x24262b,emissive:0xffd39a,emissiveIntensity:.62,roughness:.38});state.cinemaLightMaterials.push(cinemaFixtureMaterial);
+  for(const [lx,lz] of cinemaLightPositions){addBox(cinemaRoomRoot,1.65,.075,.32,lx,15.69,lz,cinemaFixtureMaterial,false,false);}
+  // Real auditorium finishes: acoustic fabric, timber diffuser ribs, low-level aisle guidance and row markers.
+  const cinemaAcousticFabric=new THREE.MeshStandardMaterial({color:0x29202a,roughness:.96,metalness:0});
+  const cinemaAcousticFrame=mat(0x40343a,.72,.18),cinemaTimber=mat(0x49352b,.78,.12);
+  const cinemaSconceMat=new THREE.MeshStandardMaterial({color:0x7a5538,emissive:0xffb96d,emissiveIntensity:.42,roughness:.5});
+  for(const side of [-1,1]){
+    for(const z of [28.5,38.5,48.5,58.5]){
+      const x=side*20.72;
+      const panel=addBox(cinemaRoomRoot,.22,3.75,5.2,x,8.05,z,cinemaAcousticFabric,false,false);panel.userData.nonCollidingDecoration=true;
+      for(const y of [6.12,9.98]){const rail=addBox(cinemaRoomRoot,.28,.12,5.42,x,y,z,cinemaAcousticFrame,false,false);rail.userData.nonCollidingDecoration=true;}
+      for(const zz of [z-2.66,z+2.66]){const stile=addBox(cinemaRoomRoot,.28,3.9,.12,x,8.05,zz,cinemaAcousticFrame,false,false);stile.userData.nonCollidingDecoration=true;}
+      for(let rib=0;rib<7;rib++){const slat=addBox(cinemaRoomRoot,.08,3.3,.045,side*20.56,8.05,z-2.35+rib*.39,cinemaTimber,false,false);slat.userData.nonCollidingDecoration=true;}
+    }
+    for(const z of [25.5,35.5,45.5,55.5,62.0]){
+      const sconce=addBox(cinemaRoomRoot,.16,.82,.46,side*20.42,2.35,z,cinemaSconceMat,false,false);sconce.userData.nonCollidingDecoration=true;
+      const cap=addBox(cinemaRoomRoot,.2,.08,.56,side*20.42,2.79,z,cinemaAcousticFrame,false,false);cap.userData.nonCollidingDecoration=true;
+    }
+  }
+  // Rear-wall diffuser: alternating timber fins scatter reflected sound.
+  for(let fin=0;fin<17;fin++){const x=-17.4+fin*1.24;const depth=.12+(fin%3)*.12;const rib=addBox(cinemaRoomRoot,.18,4.6,depth,x,8.0,63.55-depth/2,cinemaTimber,false,false);rib.userData.nonCollidingDecoration=true;}
+  // Suspended black acoustic clouds between the warm ceiling fixtures.
+  const cinemaCeilingBaffle=mat(0x151820,.94,.04);
+  for(let b=0;b<5;b++){const z=30+b*6.2;const cloud=addBox(cinemaRoomRoot,31.5,.12,1.15,0,15.52,z,cinemaCeilingBaffle,false,false);cloud.userData.nonCollidingDeco
