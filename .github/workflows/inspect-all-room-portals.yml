@@ -1,0 +1,49 @@
+name: Inspect common door controls for all-room portals
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-all-room-portals.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract door and room transition functions
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m)throw new Error('BASE64_NOT_FOUND');
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const terms=[
+            'function toggleDoor','function buildDoor','state.doorMeshes',
+            'doorMeshes.find','isDoor','doorId','intersectObjects',
+            'pointerdown','function handleWorldClick','function onCanvasClick',
+            "buildDoor(world,-18.0","for(let i=2;i<=10",
+            'function updateRoomState','function canMoveTo',
+            'const gameCenterRoot','addRoomShell(world,-25.5,-35'
+          ];
+          const out=[];
+          for(const term of terms){
+            let p=s.indexOf(term),n=0;
+            out.push('\n===== '+term+' =====');
+            if(p<0){out.push('NOT FOUND');continue;}
+            while(p>=0&&n<4){out.push('POS '+p+'\n'+s.slice(Math.max(0,p-500),Math.min(s.length,p+2600)));p=s.indexOf(term,p+term.length);n++;}
+          }
+          fs.writeFileSync('all-room-portal-inspection.txt',out.join('\n'));
+          console.log('INSPECTED_TERMS='+terms.length+' REPORT_BYTES='+out.join('\n').length);
+          NODE
+      - name: Commit report
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add all-room-portal-inspection.txt
+          git commit -m "Add temporary common portal inspection report"
+          git push
