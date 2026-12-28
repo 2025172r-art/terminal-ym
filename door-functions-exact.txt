@@ -1,0 +1,14 @@
+function applyDoorState(doorOrId,open){const d=typeof doorOrId==='object'?doorOrId:state.doorMeshes.find(x=>String(x.index)===String(doorOrId));if(!d)return;d.open=Boolean(open);d.pivot.rotation.y=d.open?(d.index==='CINEMA'?Math.PI*.48:-Math.PI*.48):0;if(d===state.activeDoor)state.doorOpen=d.open;if(d===state.cinemaDoor)state.cinemaDoorOpen=d.open;}
+async function setDoor(door,open){
+  applyDoorState(door,open);
+  const payload={door_id:String(door.index),open:door.open,updated_at:new Date().toISOString()};
+  if(state.worldChannel)state.worldChannel.send({type:'broadcast',event:'door_state',payload});
+  if(state.supabase&&state.user){const row={id:1,room01_door_open:Boolean(state.activeDoor?.open),cinema_door_open:Boolean(state.cinemaDoor?.open),updated_by:state.user.id,updated_at:new Date().toISOString()};const {error}=await state.supabase.from('whitespace_world_state').upsert(row,{onConflict:'id'});if(error){toast('ドア状態を共有できませんでした：'+error.message);await loadWorldDoorState();}}
+}
+async function loadWorldDoorState(){
+  if(!state.supabase)return;
+  const {data,error}=await state.supabase.from('whitespace_world_state').select('room01_door_open,cinema_door_open').eq('id',1).maybeSingle();
+  if(error){console.warn('door state',error);return;}
+  if(data){applyDoorState(1,Boolean(data.room01_door_open));applyDoorState('CINEMA',Boolean(data.cinema_door_open));}
+}
+function toggleDoor(door){if(!isNearDoor(door)){toast('ドアの近くまで歩いてください。');return;}if(state.seatedAt){toast('ドアを通る前にスペースキーで席を立ってください。');return;}setDoor(door,!door.open);}

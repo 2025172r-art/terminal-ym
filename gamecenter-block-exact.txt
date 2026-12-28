@@ -1,0 +1,85 @@
+const gameCenterRoot=new THREE.Group();gameCenterRoot.position.set(-9971,0,-10051);world.add(gameCenterRoot);
+const addGameCenterLight=(color,intensity,distance,x,y,z)=>addSoftRoomLight(color,intensity,distance,x-9971,y,z-10051);
+// Room 02 is placed far away in gameCenterRoot coordinates, while its entrance remains near.
+addRoomShell(gameCenterRoot,10000,10000,90,70,9,true,false,0,-43);
+// Grand art-deco lounge atmosphere only. No betting or gambling mechanics.
+const room2Gold=mat(0xc9a45c,.28,.72),room2Velvet=mat(0x4b1732,.78,.12),room2Dark=mat(0x14242a,.34,.5);
+addBox(gameCenterRoot,74,.16,1,10000,.12,10000,room2Gold);
+for(const z of [9978,9990,10010,10022])addBox(gameCenterRoot,70,.16,.22,10000,.18,z,room2Gold);
+for(const x of [9970,10030])addBox(gameCenterRoot,.22,.18,58,x,.18,10000,room2Gold);
+for(const x of [9962,9978,10022,10038])for(const z of [9970,10030]){
+  addBox(gameCenterRoot,1.25,7.4,1.25,x,3.7,z,room2Dark);
+  addBox(gameCenterRoot,1.5,.22,1.5,x,7.35,z,room2Gold);
+  addBox(gameCenterRoot,1.36,.18,1.36,x,1.1,z,room2Gold);
+  addGameCenterLight(0xffd58a,1.1,34,x,5.8,z);
+}
+for(const x of [9967,10033])for(const z of [9984,10016]){
+  const sofa=new THREE.Group();sofa.position.set(x,0,z);gameCenterRoot.add(sofa);
+  addBox(sofa,4.0,.72,1.45,0,.62,0,room2Velvet);
+  addBox(sofa,4.0,1.38,.32,0,1.22,-.58,room2Velvet);
+  addBox(sofa,.32,1.02,1.38,-1.84,.95,0,room2Velvet);
+  addBox(sofa,.32,1.02,1.38,1.84,.95,0,room2Velvet);
+  const table=new THREE.Group();table.position.set(x,0,z+(z<10000?2.35:-2.35));gameCenterRoot.add(table);
+  addCylinder(table,.78,.78,.12,0,.72,0,room2Gold,40);
+  addCylinder(table,.12,.12,.68,0,.34,0,room2Dark,24);
+}
+for(const x of [9980,10000,10020])for(const z of [9980,10020]){
+  addGameCenterLight(0xffd28a,1.7,48,x,7.0,z);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,.075,8,40),room2Gold);ring.rotation.x=Math.PI/2;ring.position.set(x,7.2,z);gameCenterRoot.add(ring);
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;addCylinder(gameCenterRoot,.055,.055,.45,x+Math.cos(a)*1.15,6.72,z+Math.sin(a)*1.15,room2Gold,8);}
+}
+for(const z of [9966,10034])for(const x of [9980,9990,10000,10010,10020]){
+  addBox(gameCenterRoot,3.4,3.2,.22,x,3.4,z,room2Velvet);
+  addBox(gameCenterRoot,2.8,.12,.12,x,5.0,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x-1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+  addBox(gameCenterRoot,.12,2.7,.12,x+1.5,3.4,z-(z<10000?.14:-.14),room2Gold);
+}
+addTextSign(gameCenterRoot,'THE GRAND GAME CENTER',10000,6.7,9967,0,8.4,.9,'#ffedc4','#45233b');
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',10000,3.35,9974.8,0,5.2,.52,'#fff1d5','#45233b');
+addTextSign(gameCenterRoot,'EXIT TO CLASSROOM',9957,4.85,10031,Math.PI,4.8,.52,'#fff1d5','#45233b');
+addGameCenterLight(0xffdf9a,2.3,150,10000,6.3,10000);
+addGameCenterLight(0x45c9c2,1.0,85,10000,4.8,9973);
+addGameCenterLight(0xf7c88a,1.1,65,10000,4.5,10027);
+const gcCarpet=addBox(gameCenterRoot,14,.035,4.4,10000,.012,9978.2,mat(0x203e47,.86,.08),false,false);gcCarpet.userData.nonCollidingDecoration=true;
+for(const x of [9993.15,10006.85]){const edge=addBox(gameCenterRoot,.055,.045,4.35,x,.035,9978.2,room2Gold,false,false);edge.userData.nonCollidingDecoration=true;}
+const gcReception=new THREE.Group();gcReception.position.set(10000,0,9974);gameCenterRoot.add(gcReception);
+addBox(gcReception,12.8,1.02,1.95,0,.56,0,room2Dark);
+addBox(gcReception,13.1,.16,2.15,0,1.13,0,room2Gold);
+addBox(gcReception,10.8,.1,.09,0,.63,1.02,mat(0xffe3a5,.28,.62),false,false);
+for(const x of [-5.7,5.7])addBox(gcReception,.16,1.45,.16,x,.72,-.12,room2Gold,false,false);
+addTextSign(gcReception,'INFORMATION',0,1.95,1.08,0,4.5,.38,'#fff0cf','#1d333b');
+addGameCenterLight(0xffd89a,1.25,26,10000,3.2,9974);
+const gcCabinetBody=mat(0x142d37,.3,.58),gcCabinetGold=mat(0xd1ad68,.28,.7);
+const gcCabinetColors=[0x38aaa4,0xd58b58,0x648cc4,0x9e75b2];
+for(const [side,gx] of [[-1,9960.6],[1,10039.4]]){
+  for(const [i,z] of [9978,9992,10008,10022].entries()){
+    const cabinet=new THREE.Group();cabinet.position.set(gx,0,z);cabinet.rotation.y=side<0?Math.PI/2:-Math.PI/2;gameCenterRoot.add(cabinet);
+    addBox(cabinet,1.2,2.38,.92,0,1.19,0,gcCabinetBody,false,false);
+    addBox(cabinet,1.28,.09,1.0,0,2.38,0,gcCabinetGold,false,false);
+    addBox(cabinet,1.05,.82,.075,0,1.72,.49,mat(gcCabinetColors[i],.24,.25),false,false);
+    addBox(cabinet,.78,.055,.06,0,1.22,.51,gcCabinetGold,false,false);
+    addBox(cabinet,.19,.11,.14,-.24,1.12,.54,mat(0xe7c56d,.3,.42),false,false);
+    addBox(cabinet,.12,.1,.12,.17,1.12,.54,mat(0xe07b65,.32,.25),false,false);
+    addBox(cabinet,1.32,.12,1.04,0,.07,0,gcCabinetGold,false,false);
+    addTextSign(cabinet,['RHYTHM','RACING','PUZZLE','RETRO'][i],0,2.68,.48,0,1.22,.25,'#fff0cf','#1d333b');
+  }
+}
+const gcArcadeSign=addTextSign(gameCenterRoot,'ARCADE  ·  FREE PLAY',10000,4.25,9970,0,6.2,.55,'#fff0cf','#15343e');gcArcadeSign.userData.nonCollidingDecoration=true;
+const gcEntranceRunner=addBox(gameCenterRoot,4.8,.035,26,9957,.022,10022,mat(0x203e47,.86,.08),false,false);gcEntranceRunner.userData.nonCollidingDecoration=true;
+for(const side of [-1,1]){const runnerEdge=addBox(gameCenterRoot,.055,.04,25.8,9957+side*2.34,.045,10022,room2Gold,false,false);runnerEdge.userData.nonCollidingDecoration=true;}
+addTextSign(gameCenterRoot,'WELCOME TO GAME CENTER',9957,4.9,10027,0,5.6,.56,'#fff1d5','#45233b');
+const room2DeskMat=applyClassroomMaterialFinish(mat(0x8e7055,.58,.12),'wood');
+const room2LegMat=mat(0x717d83,.44,.42);
+let room2SeatIndex=0;
+for(const z of [9984,9998,10012,10026])for(const x of [9972,9986,10000,10014,10028]){
+  const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);gameCenterRoot.add(deskGroup);
+  const top=addBox(deskGroup,3.5,.16,1.55,0,.98,0,room2DeskMat);top.userData.placementSurface='desk';
+  for(const sx of [-1,1])for(const sz of [-.5,.5])addBox(deskGroup,.12,.92,.12,sx,.45,sz,room2LegMat);
+  registerBuildable(deskGroup,'builtin:desk:game2:'+(++room2SeatIndex),'desk','game2');
+  deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[3.6,1.65];
+  const chair=buildChair(gameCenterRoot,x,z+2.0,Math.PI);
+  registerChair(chair,'classroom-build-00000000-0000-4000-8000-'+String(200+room2SeatIndex).padStart(12,'0'));
+}
+ gameCenterRoot.updateMatrixWorld(true);world.updateMatrixWorld(true);
+for(const child of [...gameCenterRoot.children])world.attach(child);
+world.remove(gameCenterRoot);world.updateMatrixWorld(true);

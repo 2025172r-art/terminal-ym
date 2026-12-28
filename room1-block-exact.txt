@@ -1,0 +1,43 @@
+addRoomShell(world,-25.5,-35,18,38,6,true,false,0,7.5);
+  addTextSign(world,'EXIT // TERMINAL',-18,4.65,-16.2,0,3.1,.6,'#ffffff','#1d4ed8');addTextSign(world,'EXIT // TERMINAL',-18,4.65,-15.78,Math.PI,3.1,.6,'#ffffff','#1d4ed8');
+  addTextSign(world,'YMcfaft',-25.5,5.25,-53.82,0,3.2,.55,'#f2e6d2','#24585d');
+  const stations=[[-30.7,-23.4],[-25.5,-23.4],[-20.3,-23.4],[-30.7,-32.4],[-25.5,-32.4],[-20.3,-32.4]];
+  stations.forEach((p,i)=>{
+    const [x,z]=p;const desk=applyClassroomMaterialFinish(mat(0x956d4f,.58,.14),'wood'),edge=mat(0x6e7772,.42,.38);const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);world.add(deskGroup);const deskTop=addBox(deskGroup,2.45,.16,1.25,0,.98,0,desk);deskTop.userData.placementSurface='desk';for(const sx of [-1,1])for(const sz of [-.45,.45])addBox(deskGroup,.1,.92,.1,sx,.45,sz,edge);registerBuildable(deskGroup,`builtin:desk:game1:${i+1}`,'desk','game1');deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[2.52,1.32];
+    const chair=buildChair(world,x,z+2.0,Math.PI);registerChair(chair,`terminal-chair-${String(++chairCount).padStart(2,'0')}`);
+    const pcGroup=new THREE.Group();pcGroup.position.set(x,0,z);world.add(pcGroup);addBox(pcGroup,.2,.23,.18,0,1.17,-.28,edge,false,false);
+    const monitor=addBox(pcGroup,1.32,.88,.12,0,1.88,-.45,mat(0x172033,.25,.35),false,false);monitor.userData={type:'computer',station:i+1};
+    const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.18,.72),new THREE.MeshBasicMaterial({color:0x9cc6fa}));screen.position.set(0,1.9,-.38);screen.userData={type:'computer',station:i+1};pcGroup.add(screen);pcGroup.userData.buildScreen=screen;pcGroup.userData.buildMonitor=monitor;registerBuildable(pcGroup,`builtin:pc:game1:${i+1}`,'pc','game1');pcGroup.userData.placementSurface='desk';pcGroup.userData.supportObjectKey=`builtin:desk:game1:${i+1}`;
+    /* PC screen is emissive; no per-PC PointLight. */addBox(deskGroup,.8,.035,.28,0,1.1,.15,mat(0xd9b879,.5),false,false);
+    state.stations.push({id:i+1,x,z,screen,monitor,group:pcGroup});
+  });
+  // 24 additional student desk/chair places + the six interactive PC seats = 30 Room 01 seats.
+  const room1DeskMat=applyClassroomMaterialFinish(mat(0x967453,.62,.12),'wood'),room1LegMat=mat(0x737d83,.44,.42);
+  const room1SeatColumns=[-32.5,-29.6,-26.7,-23.8,-20.9,-18.0],room1SeatRows=[-38,-42,-46,-50];
+  let room1ExtraSeatIndex=0;
+  for(const z of room1SeatRows)for(const x of room1SeatColumns){
+    const deskGroup=new THREE.Group();deskGroup.position.set(x,0,z);world.add(deskGroup);
+    const top=addBox(deskGroup,2.6,.14,1.15,0,.96,0,room1DeskMat);top.userData.placementSurface='desk';
+    for(const sx of [-1,1])for(const sz of [-.43,.43])addBox(deskGroup,.1,.9,.1,sx,.44,sz,room1LegMat);
+    const placeId=String(++room1ExtraSeatIndex).padStart(2,'0');
+    registerBuildable(deskGroup,'builtin:desk:game1:extra-'+placeId,'desk','game1');
+    deskGroup.userData.placementSurface='floor';deskGroup.userData.footprint=[2.72,1.25];
+    const chair=buildChair(world,x,z+1.65,Math.PI);registerChair(chair,'room1-extra-chair-'+placeId);
+    const stationId=6+room1ExtraSeatIndex;
+      const pcGroup=new THREE.Group();pcGroup.position.set(x,0,z);world.add(pcGroup);
+      addBox(pcGroup,.2,.23,.18,0,1.17,-.28,room1LegMat,false,false);
+      const pcMonitor=addBox(pcGroup,1.32,.88,.12,0,1.88,-.45,mat(0x172033,.25,.35),false,false);
+      pcMonitor.userData={type:'computer',station:stationId};
+      const pcScreen=new THREE.Mesh(new THREE.PlaneGeometry(1.18,.72),new THREE.MeshBasicMaterial({color:0x9cc6fa}));
+      pcScreen.position.set(0,1.9,-.38);pcScreen.userData={type:'computer',station:stationId};pcGroup.add(pcScreen);
+      pcGroup.userData.buildScreen=pcScreen;pcGroup.userData.buildMonitor=pcMonitor;
+      registerBuildable(pcGroup,'builtin:pc:game1:'+stationId,'pc','game1');
+      pcGroup.userData.placementSurface='desk';pcGroup.userData.supportObjectKey='builtin:desk:game1:extra-'+placeId;
+      /* PC screen is emissive; no per-PC PointLight. */
+      addBox(deskGroup,.8,.035,.28,0,1.1,.15,mat(0xd9b879,.5),false,false);
+      syncBuildableComputerRegistry(pcGroup);
+
+  }
+  addTextSign(world,'WORKSPACE // 01',-25.5,4.7,-39.82,0,3.4,.52,'#ffffff','#1d4ed8');
+  let room1PlantIndex=0;for(const [x,z] of [[-32,-19.2],[-20,-19.2]]){const plant=new THREE.Group();plant.position.set(x,0,z);world.add(plant);addBox(plant,.62,.52,.62,0,.26,0,mat(0xb96748,.76));const stem=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,1.25,8),mat(0x4f754b));stem.position.set(0,.95,0);plant.add(stem);for(let j=0;j<4;j++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0x4d9254));leaf.position.set(Math.sin(j*1.57)*.28,1.35+Math.cos(j*1.3)*.2,Math.cos(j*1.57)*.2);leaf.scale.set(1,.55,.7);plant.add(leaf);}registerBuildable(plant,`builtin:plant:game1:${++room1PlantIndex}`,'plant','game1');}
+    
