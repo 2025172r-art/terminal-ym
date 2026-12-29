@@ -1,0 +1,31 @@
+name: Inspect chat wallet and online presence integration
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/inspect-chat-wallet.yml
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m)throw Error('payload missing');
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const terms=['whitespace_chat_messages','chat-send','chat-input','sendChat','chatMessages','notify_enabled','notification','friend','friends','classroom_arcade_get_wallet','balance_g','trackPresence','presence','RTCPeerConnection','supabase.channel'];
+          for(const term of terms){
+            let i=-1,n=0;
+            while((i=s.indexOf(term,i+1))>=0&&n<5){
+              console.log('\n### '+term+' @ '+i+'\n'+s.slice(Math.max(0,i-500),Math.min(s.length,i+1100)).replace(/\n/g,' '));n++;
+            }
+          }
+          NODE
