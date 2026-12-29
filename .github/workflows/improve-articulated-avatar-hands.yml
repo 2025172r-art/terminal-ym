@@ -43,7 +43,14 @@ jobs:
           source=source.replace(rightHandOld,rightHandNew);
           if((source.match(/function\s+buildFiveFingerHand\s*\(/g)||[]).length!==2)throw new Error('Hand builder declarations changed unexpectedly');
           for(const token of ['articulated-five-digit-v2','makeDigit(\'index\'','makeDigit(\'middle\'','makeDigit(\'ring\'','makeDigit(\'little\'','makeDigit(\'thumb\'','new THREE.TorusGeometry','rightHand.scale.x=-1'])if(!source.includes(token))throw new Error('Missing hand-model feature: '+token);
-          const scripts=[...source.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
+          const scripts=[];let cursor=0;
+          while(true){
+            const start=source.indexOf('<script',cursor);if(start<0)break;
+            const open=source.indexOf('>',start);if(open<0)break;
+            const close=source.indexOf('</script>',open+1);if(close<0)break;
+            const body=source.slice(open+1,close);if(body.trim())scripts.push(body);
+            cursor=close+9;
+          }
           if(!scripts.length)throw new Error('No inline JavaScript blocks found for syntax validation');
           for(let i=0;i<scripts.length;i++){
             const path='/tmp/classroom-inline-'+i+'.js';
