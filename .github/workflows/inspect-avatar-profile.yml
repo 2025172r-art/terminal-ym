@@ -14,39 +14,39 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Extract packed application and record profile/avatar code
+      - name: Extract profile, persistence, camera and movement code
         run: |
           node <<'NODE'
           const fs = require('fs');
           const zlib = require('zlib');
-          const file = 'public/index.html';
-          const html = fs.readFileSync(file, 'utf8');
+          const html = fs.readFileSync('public/index.html', 'utf8');
           const match = html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
           if (!match) throw new Error('Packed app payload not found');
           const source = zlib.gunzipSync(Buffer.from(match[1], 'base64')).toString('utf8');
           const terms = [
-            'function buildPerson', 'buildPerson(', 'function applyAvatarCosmetics',
-            'applyAvatarPose', 'プロフィール', 'アバター', '身長', '肌色', '体型',
-            'localPlayer', 'camera.position', 'Capsule', 'collider', 'hitbox',
-            'avatar_customizations', 'profile-panel', 'profile'
+            'id="profile-modal"', 'id="profile-form"', 'profile-save', 'saveProfile',
+            'openProfile', 'function openProfile', 'function saveProfile',
+            'avatarAppearance', 'avatar_appearance', 'AVATAR_SKIN_COLORS',
+            'function applyAvatarCosmetics', 'cosmetic-preview-canvas',
+            'classroom_avatar_save', 'classroom_avatar_get',
+            'function collidesAt', 'camera.position.y', 'state.playerAvatar',
+            'function updateAvatarLocomotion', 'state.crouched?1.22:1.78'
           ];
-          const out = [];
-          out.push('SOURCE_LENGTH=' + source.length);
+          const out = ['SOURCE_LENGTH=' + source.length];
           for (const term of terms) {
             let pos = -1, count = 0;
-            while ((pos = source.indexOf(term, pos + 1)) !== -1 && count < 4) {
-              const start = Math.max(0, pos - 1000);
-              const end = Math.min(source.length, pos + term.length + 2200);
-              out.push('\\n===== ' + term + ' @ ' + pos + ' =====\\n' + source.slice(start, end));
+            while ((pos = source.indexOf(term, pos + 1)) !== -1 && count < 7) {
+              out.push('\n===== ' + term + ' @ ' + pos + ' =====\n' +
+                source.slice(Math.max(0, pos - 1100), Math.min(source.length, pos + term.length + 2300)));
               count++;
             }
           }
-          fs.writeFileSync('avatar-profile-inspection.txt', out.join('\\n'));
+          fs.writeFileSync('avatar-profile-inspection.txt', out.join('\n'));
           NODE
       - name: Commit inspection report
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add avatar-profile-inspection.txt
-          git commit -m "Inspect avatar profile implementation" || exit 0
+          git commit -m "Refresh avatar profile inspection report" || exit 0
           git push
