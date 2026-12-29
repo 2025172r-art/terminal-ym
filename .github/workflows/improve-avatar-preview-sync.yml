@@ -162,11 +162,6 @@ jobs:
           replaceFunction('function bindCosmeticWorkspace(){','function bindUI(){',newBind,'live controls and autosave bindings');
 
           replaceOne(
-            'function stopCosmeticPreview(){if(state.cosmeticPreviewFrame)cancelAnimationFrame(state.cosmeticPreviewFrame);if(state.cosmeticPreviewResize)removeEventListener(\'resize\',state.cosmeticPreviewResize);state.cosmeticPreviewFrame=0;state.cosmeticPreviewResize=null;if(state.cosmeticPreviewRenderer)state.cosmeticPreviewRenderer.dispose();state.cosmeticPreviewRenderer=null;state.cosmeticPreviewRoot=null;state.cosmeticPreviewCamera=null;}',
-            newStop,
-            'legacy preview cleanup reference');
-
-          replaceOne(
             'function closeCosmeticWorkspace(){if(!state.cosmeticWorkspaceOpen)return;state.cosmeticWorkspaceOpen=false;',
             'function closeCosmeticWorkspace(){if(!state.cosmeticWorkspaceOpen)return;if(state.avatarSaveTimer){clearTimeout(state.avatarSaveTimer);state.avatarSaveTimer=0;saveAvatarStyle(state.avatarEquippedItems,state.avatarAppearance);}state.cosmeticWorkspaceOpen=false;',
             'flush pending appearance save on close');
