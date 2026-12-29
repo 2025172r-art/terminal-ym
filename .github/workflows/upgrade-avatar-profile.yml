@@ -64,6 +64,18 @@ jobs:
             "const hs=a.headShape==='oval'?[.94,1.12,1]:a.headShape==='angular'?[1.08,.96,1.05]:[1,1,1],headWidth=THREE.MathUtils.clamp(Number(a.headWidth)||1,.9,1.12),headHeight=THREE.MathUtils.clamp(Number(a.headHeight)||1,.9,1.12);p.head.scale.set(hs[0]*headWidth,hs[1]*headHeight,hs[2]);p.hairCap.scale.set(hs[0]*headWidth,hs[1]*headHeight,hs[2]);root.userData.appearance=a;root.scale.set(bodyScale,avatarAppearanceHeight(a),bodyScale);",
             1, 'head and model scale');
           replaceOne(
+            "root.scale.set(bodyScale,avatarAppearanceHeight(a),bodyScale);",
+            "root.scale.set(1,avatarAppearanceHeight(a),1);",
+            1, 'avoid doubled body width');
+          replaceOne(
+            "root.scale.set(bodyScale,height,bodyScale);",
+            "root.scale.set(1,height,1);",
+            1, 'pose width scale correction');
+          replaceOne(
+            "root.scale.set(bodyScale,height*.72,bodyScale);",
+            "root.scale.set(1,height*.72,1);",
+            1, 'crouch width scale correction');
+          replaceOne(
             "root.scale.set(1,Number(root.userData.appearance?.height)||1,1);",
             "const appearance=root.userData.appearance||{},height=avatarAppearanceHeight(appearance),bodyScale=avatarAppearanceWidthScale(appearance);root.scale.set(bodyScale,height,bodyScale);",
             1, 'pose scaling');
