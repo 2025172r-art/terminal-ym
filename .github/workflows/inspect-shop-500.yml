@@ -1,0 +1,51 @@
+name: Inspect 500 item shop rendering
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/inspect-shop-500.yml
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract shop UI and model sources
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m)throw new Error('No packed app payload');
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const terms=[
+            'cosmetic-workspace','cosmetic-workspace-body','cosmetic-category-list','cosmetic-item-grid',
+            'function renderCosmeticItems','function renderCatNav','function catItem','function itemModel',
+            'function applyAvatarCosmetics','function createCosmetic','function buildPerson',
+            'function toggleCosmeticWear','function saveAvatarStyle','function loadAvatarWardrobeData',
+            'function bindUI','menu-shop','details-button','profile-menu','shop-catalog',
+            'function bindCosmeticWorkspace','function updateControls','cosmeticSearchText',
+            'model_variant','is_layerable','is_developer_signature'
+          ];
+          const out=['SOURCE_LEN='+s.length];
+          for(const term of terms){
+            const p=s.indexOf(term);
+            if(p<0){out.push('===== '+term+' NOT FOUND =====');continue;}
+            out.push('===== '+term+' @ '+p+' =====\n'+s.slice(Math.max(0,p-1200),Math.min(s.length,p+7000)));
+          }
+          // Record exact structural IDs and catalog keys used by the frontend
+          const ids=[...s.matchAll(/id="(cosmetic-[^"]+|menu-shop|details-button|profile-menu)"/g)].map(m=>m[1]);
+          out.push('===== DOM IDS =====\n'+[...new Set(ids)].join(','));
+          fs.writeFileSync('shop-500-inspection.txt',out.join('\n'));
+          NODE
+      - name: Commit inspection
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add shop-500-inspection.txt
+          git commit -m "Inspect 500 item shop frontend" || exit 0
+          git push
