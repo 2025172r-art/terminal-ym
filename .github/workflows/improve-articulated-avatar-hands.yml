@@ -1,0 +1,60 @@
+name: Improve articulated 3D avatar hands
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/improve-articulated-avatar-hands.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Replace legacy hand meshes and validate the app
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),cp=require('child_process');
+          const file='public/index.html';
+          let html=fs.readFileSync(file,'utf8');
+          const matches=[...html.matchAll(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/g)];
+          if(matches.length!==1)throw new Error('Expected one compressed app payload, found '+matches.length);
+          let source=zlib.gunzipSync(Buffer.from(matches[0][1],'base64')).toString('utf8');
+          const replacement="function buildFiveFingerHand(baseSkin){\n  const group=new THREE.Group();\n  const skin=baseSkin.clone();\n  skin.roughness=.72;\n  skin.metalness=0;\n  const nailMaterial=new THREE.MeshStandardMaterial({color:0xe6c8bb,roughness:.52,metalness:0});\n  const creaseMaterial=new THREE.MeshStandardMaterial({color:0x8a6658,roughness:.95,transparent:true,opacity:.18,depthWrite:false});\n  const addMesh=(geometry,material,parent=group,position=null,scale=null)=>{\n    const mesh=new THREE.Mesh(geometry,material);\n    if(position)mesh.position.set(position[0],position[1],position[2]);\n    if(scale)mesh.scale.set(scale[0],scale[1],scale[2]);\n    mesh.castShadow=true;\n    mesh.receiveShadow=true;\n    parent.add(mesh);\n    return mesh;\n  };\n  const palm=addMesh(new THREE.SphereGeometry(1,32,24),skin,group,[-.001,.019,0],[.068,.078,.026]);\n  palm.name='palm';\n  const thenar=addMesh(new THREE.SphereGeometry(1,24,18),skin,group,[-.039,-.004,.011],[.029,.044,.023]);\n  thenar.name='thenar';\n  const wrist=addMesh(new THREE.CylinderGeometry(.027,.034,.058,20,2),skin,group,[0,-.061,0],[1,1,.84]);\n  wrist.name='wrist';\n  const fingers=[];\n  const makeDigit=(name,x,y,lengths,radius,splay=0,flex=[.055,.085],thumb=false)=>{\n    const root=new THREE.Group();\n    root.name=name+'_mcp';\n    root.position.set(x,y,.004);\n    root.rotation.z=splay;\n    group.add(root);\n    const joints=[root];\n    let pivot=root;\n    lengths.forEach((length,index)=>{\n      const r=radius*(1-index*.17);\n      addMesh(new THREE.SphereGeometry(1,18,14),skin,pivot,[0,0,0],[r*1.02,r*1.02,r*.9]).name=name+'_joint_'+index;\n      const phalanx=addMesh(new THREE.SphereGeometry(1,20,16),skin,pivot,[0,length*.47,0],[r*.88,length*.57,r*.78]);\n      phalanx.name=name+'_phalanx_'+index;\n      if(index<2){\n        const crease=addMesh(new THREE.TorusGeometry(r*.76,.00155,5,16),creaseMaterial,pivot,[0,length*.91,r*.72]);\n        crease.rotation.x=Math.PI/2;\n        crease.name=name+'_crease_'+index;\n      }\n      const nail=addMesh(new THREE.SphereGeometry(1,16,12),nailMaterial,pivot,[0,length*.68,r*.76],[r*.48,length*.19,.0018]);\n      nail.name=name+'_nail_'+index;\n      if(index<lengths.length-1){\n        const next=new THREE.Group();\n        next.name=name+(index===0?'_pip':'_dip');\n        next.position.y=length;\n        next.rotation.x=flex[index]||0;\n        if(thumb)next.rotation.z=index===0?-.13:-.04;\n        pivot.add(next);\n        pivot=next;\n        joints.push(next);\n      }\n    });\n    fingers.push({name,joints,thumb});\n    return root;\n  };\n  // Four individually jointed fingers: metacarpal knuckles, PIP and DIP pivots.\n  makeDigit('index',-.044,.071,[.041,.031,.024],.011,.105,[.055,.085]);\n  makeDigit('middle',-.015,.078,[.047,.035,.027],.0118,.035,[.05,.08]);\n  makeDigit('ring',.016,.074,[.044,.033,.025],.0112,-.045,[.06,.09]);\n  makeDigit('little',.043,.064,[.035,.026,.020],.0095,-.145,[.07,.10]);\n  // The opposable thumb has its own CMC/MCP/IP chain and a diagonal palm attachment.\n  makeDigit('thumb',-.050,.018,[.035,.028,.022],.012,.91,[.09,.12],true);\n  group.userData.skinMaterial=skin;\n  group.userData.nailMaterial=nailMaterial;\n  group.userData.creaseMaterial=creaseMaterial;\n  group.userData.fingerJoints=fingers;\n  group.userData.handQuality='articulated-five-digit-v2';\n  return group;\n}";
+          const starts=[...source.matchAll(/function\s+buildFiveFingerHand\s*\(/g)].map(m=>m.index);
+          if(starts.length!==2)throw new Error('Expected two legacy hand builders, found '+starts.length);
+          function endOfFunction(text,start){
+           const open=text.indexOf('{',start);if(open<0)throw new Error('Hand builder opening brace missing');
+           let depth=0;
+           for(let i=open;i<text.length;i++){
+            const c=text[i];if(c==='{')depth++;else if(c==='}'&&--depth===0)return i+1;
+           }
+           throw new Error('Unclosed hand builder');
+          }
+          for(const start of starts.slice().reverse()){
+           const end=endOfFunction(source,start);
+           source=source.slice(0,start)+replacement+source.slice(end);
+          }
+          const rightHandOld='const rightHand=buildFiveFingerHand(skin);rightHand.position.set(.47,.96,0);root.add(rightHand);';
+          const rightHandNew='const rightHand=buildFiveFingerHand(skin);rightHand.scale.x=-1;rightHand.position.set(.47,.96,0);root.add(rightHand);';
+          if(source.split(rightHandOld).length-1!==1)throw new Error('Could not uniquely locate right hand placement for mirroring');
+          source=source.replace(rightHandOld,rightHandNew);
+          if((source.match(/function\s+buildFiveFingerHand\s*\(/g)||[]).length!==2)throw new Error('Hand builder declarations changed unexpectedly');
+          for(const token of ['articulated-five-digit-v2','makeDigit(\'index\'','makeDigit(\'middle\'','makeDigit(\'ring\'','makeDigit(\'little\'','makeDigit(\'thumb\'','new THREE.TorusGeometry','rightHand.scale.x=-1'])if(!source.includes(token))throw new Error('Missing hand-model feature: '+token);
+          fs.writeFileSync('/tmp/classroom-app.js',source);
+          cp.execFileSync('node',['--check','/tmp/classroom-app.js'],{stdio:'inherit'});
+          const packed=zlib.gzipSync(Buffer.from(source,'utf8'),{level:9,mtime:0}).toString('base64');
+          html=html.replace(/atob\(['"][A-Za-z0-9+/=]+['"]\)/, "atob('"+packed+"')");
+          if(!html.includes(packed))throw new Error('Repacked payload was not written');
+          fs.writeFileSync(file,html,'utf8');
+          console.log('HAND_MODEL_PATCH_OK',{oldBuilders:starts.length,bytes:source.length,packed:packed.length,syntax:'passed',features:5});
+          NODE
+      - name: Commit the updated game payload
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/index.html
+          git commit -m 'Upgrade avatar hands to articulated five-finger models'
+          git push
