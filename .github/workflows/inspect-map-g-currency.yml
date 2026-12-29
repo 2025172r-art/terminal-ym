@@ -1,0 +1,25 @@
+name: Inspect map and shared G currency
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-map-g-currency.yml']
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib');
+          const html=fs.readFileSync('public/index.html','utf8');
+          const m=html.match(/atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m)throw Error('payload not found');
+          const s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString();
+          const keys=['function buildWorld','function buildRoom','function buildRoom2','function buildGameCenter','function buildCinema','function updateRoomState','function warpThroughRoomPortal','room2Gold','addRoomShell(world,10000','addRoomShell(world,','game2','cinema','state.currency','state.gold','localStorage','G //','G</','詳細','detail','buildDoor(world','function updateHUD','function renderHUD'];
+          for(const k of keys){let p=-1,n=0;while((p=s.indexOf(k,p+1))>=0&&n<5){console.log('\n### '+k+' @ '+p+' ###\n'+s.slice(Math.max(0,p-350),Math.min(s.length,p+1800)));n++;}}
+          console.log('\n### HTML HEADERS ###\n'+html.slice(0,4500));
+          NODE
