@@ -1,0 +1,1395 @@
+SOURCE_LEN=324602
+===== cosmetic-workspace @ 20035 =====
+d1e1d9}
+#cinema-queue-list .cinema-queue-cancel{flex:0 0 auto;padding:6px 8px;border:1px solid #d1aaa0;border-radius:8px;background:#7b3838;color:white;font-size:10px;cursor:pointer}
+#cinema-queue-list .cinema-queue-cancel:disabled{opacity:.5;cursor:wait}
+#cinema-hud .cinema-url-controls{display:flex;flex-direction:column;gap:5px;width:100%;border-top:1px solid #69867d;padding-top:8px}
+#cinema-hud .cinema-url-controls label{font-size:11px;font-weight:750;color:#fff}
+#cinema-hud .cinema-url-entry{display:flex;gap:6px;align-items:center;width:100%}
+#cinema-hud #cinema-embed-url{flex:1;min-width:0;height:36px;padding:7px 9px;border:1px solid #82958e;border-radius:8px;background:#f7f7f2;color:#1d3034;font-size:11px}
+#cinema-hud .cinema-url-controls small{font-size:9px;color:#c9ddd3;line-height:1.45}
+#cinema-embed-stage{box-sizing:border-box;background:#000;box-shadow:0 0 22px #000a;outline:1px solid #1c2229}
+</head>
+<body>
+<canvas id="world" aria-label="3Dオンラインワールド"></canvas>
+<style>#classroom-aim-dot{position:fixed;left:50%;top:50%;width:4px;height:4px;transform:translate(-50%,-50%);border-radius:50%;background:#101010;box-shadow:0 0 1px 1px #ffffffa0;pointer-events:none;z-index:30}
+#cosmetic-workspace{position:fixed;inset:0;z-index:190;background:#eef2f7;color:#172033;display:none;flex-direction:column;font-family:system-ui,sans-serif}#cosmetic-workspace.show{display:flex}
+#cosmetic-workspace-head{height:60px;min-height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(110deg,#101c32,#273d61);color:#fff}
+#cosmetic-workspace-title{font-size:18px;font-weight:900}#cosmetic-workspace-sub{font-size:10px;opacity:.75}#cosmetic-workspace-actions{display:flex;gap:14px;align-items:center}
+#cosmetic-g-balance{font-size:15px;font-weight:900;color:#f7d88a}#cosmetic-workspace-close{width:40px;height:40px;border:0;border-radius:12px;background:#ffffff24;color:white;font-size:28px;cursor:pointer}
+#cosmetic-workspace-body{flex:1;min-height:0;display:grid;grid-template-columns:180px minmax(300px,1fr) 320px;gap:12px;padding:12px;overflow:hidden}
+#cosmetic-category-list{overflow:auto;background:white;border:1px solid #dce3ed;border-radius:15px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.cosmetic-category-btn{border:0;border-radius:9px;background:transparent;color:#334155;padding:9px 10px;text-align:left;font-size:12px;font-weight:750;cursor:pointer}.cosmetic-category-btn.active{background:#1e3a5f;color:#fff}
+#cosmetic-catalog-panel{min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px}#cosmetic-catalog-tools{display:flex;gap:8px;align-items:center}
+#cosmetic-search{flex:1;min-width:90px;height:38px;border:1px solid #d6deea;border-radius:10px;padding:0 10px;background:white}
+#cosmetic-sort{height:38px;border:1px solid #d6deea;border-radius:10px;background:white;padding:0 8px}#cosmetic-count{font-size:10px;color:#64748b}
+#cosmetic-item-grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;align-content:start}
+.cosmetic-item-card{background:white;border:1px solid #dce3ed;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cosmetic-item-swatch{height:65px;display:grid;place-items:center;position:relative;background:linear-gradient(135deg,#f7f9fc,#e8eef6)}.cosmetic-item-swatch i{width:45px;height:45px;border-radius:14px;background:var(--item-color);border:2px solid white;box-shadow:0 4px 12px #0002}
+.cosmetic-item-tag{position:absolute;top:6px;left:6px;font-size:8px;font-weight:900;background:#172b47;color:white;border-radius:5px;padding:4px}.cosmetic-item-tag.layer{left:auto;right:6px;background:#d8a438;color:#1c2737}
+.cosmetic-item-info{padding:8px;display:flex;flex-direction:column;gap:5px;flex:1}.cosmetic-item-name{font-size:10px;font-weight:850;min-height:28px;line-height:1.35}.cosmetic-item-price{font-size:12px;color:#9a6a16;font-weight:950}
+.cosmetic-item-action{border:0;border-radius:8px;padding:7px;background:#24476e;color:white;font-size:10px;font-weight:850;cursor:pointer}.cosmetic-item-action:disabled{background:#dfe6ee;color:#68778b}
+#cosmetic-preview-panel{background:white;border:1px solid #dce3ed;border-radius:15px;min-height:0;display:flex;flex-direction:column;overflow:hidden}#cosmetic-preview-title{padding:11px 13px 7px;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px}#cosmetic-preview-reset{border:1px solid #d5dfeb;background:#f8fafc;color:#42536a;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}#cosmetic-preview-reset:hover{background:#edf3fa}
+#cosmetic-preview-stage{height:420px;min-height:350px;position:relative;background:radial-gradient(circle at 50% 34%,white,#e9eff7 65%,#d7e0eb);overflow:hidden}#cosmetic-preview-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#cosmetic-preview-canvas.is-dragging{cursor:grabbing}#cosmetic-preview-hint{position:absolute;bottom:8px;left:10px;right:10px;text-align:center;color:#53657b;font-size:10px;line-height:1.4;pointer-events:none;background:rgba(255,255,255,.72);border:1px solid rgba(209,220,234,.7);border-radius:999px;padding:5px 8px;backdrop-filter:blur(5px)}
+#cosmetic-appearance-controls{padding:10px 12px;border-top:1px solid #e6ebf2;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.cosmetic-control{display:grid;grid-template-columns:72px 1fr 34px;align-items:center;gap:6px;font-size:10px;color:#475569}.cosmetic-control select,.cosmetic-control input{width:100%;min-width:0}.cosmetic-control select{height:27px;border:1px solid #d8e0e9;border-radius:7px;background:white;font-size:10px}.cosmetic-control output{text-align:right;font-variant-numeric:tabular-nums;font-size:9px}
+#cosmetic-equipped{border-top:1px solid #e6ebf2;padding:9px 12px;max-height:110px;overflow:auto}#cosmetic-equipped-title{font-size:10px;font-weight:900;margin-bottom:6px}
+.cosmetic-equipped-chip{display:inline-flex;gap:4px;background:#edf3f9;border-radius:99px;padding:5px 7px;margin:0 4px 4px 0;font-size:9px}.cosmetic-equipped-chip button{border:0;background:transparent;color:#a13b48;font-weight:900;cursor:pointer}
+#cosmetic-save-status,#cosmetic-mode-note{font-size:10px;color:#64748b;padding:3px 12px 9px;line-height:1.4}.cosmetic-empty{grid-column:1/-1;background:white;border:1px dashed #cbd5e1;border-radius:12px;padding:25px;text-align:center;color:#64748b;font-size:12px}
+@media(max-width:950px){#cosmetic-workspace-body{grid-template-columns:140px 1fr;grid-template-rows:minmax(0,1fr) auto}#cosmetic-preview-panel{grid-column:1/-1;display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr}#cosmetic-preview-title{grid-column:1/-1}#cosmetic-preview-stage{height:360px;min-height:320px}}
+@media(max-width:620px){#cosmetic-workspace-head{height:54px;min-height:54px;padding:0 10px}#cosmetic-workspace-title{font-size:14px}#cosmetic-workspace-body{display:flex;flex-direction:column;gap:7px;padding:7px}#cosmetic-category-list{max-height:65px;flex-direction:row;flex:none;overflow:auto}.cosmetic-category-btn{white-space:nowrap;padding:7px 9px}#cosmetic-catalog-panel{flex:1;min-height:210px}#cosmetic-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#cosmetic-preview-panel{flex:none;display:flex}#cosmetic-preview-stage{height:320px;min-height:300px}#cosmetic-appearance-controls{display:grid;grid-template-columns:1fr 1fr}#cosmetic-g-balance{font-size:12px}}
+
+</style>
+<div id="classroom-aim-dot" aria-hidden="true"></div>
+<div id="topbar">
+  <div id="identity-card" class="glass">
+    <div id="identity-title"><span class="dot"></span><span>２年B組（2026年度）</span></div>
+    <div id="identity-sub">ONLINE CAMPUS · SHARED WORLD</div>
+    <div id="status-pill"><i></i><span id="connection-status">接続準備中</span></div>
+  </div>
+  <div id="top-actions" class="glass">
+    <button id="developer-exit" class="ui-btn" type="button">開発者モード解除</button><button id="details-button" class="ui-btn" aria-haspopup="true" aria-expanded="false">詳細 ▾</button>
+  </div>
+</div>
+<div id="profile-menu" class="glass">
+  <div class="menu-sta
+===== cosmetic-workspace-body @ 20807 =====
+px;color:#c9ddd3;line-height:1.45}
+#cinema-embed-stage{box-sizing:border-box;background:#000;box-shadow:0 0 22px #000a;outline:1px solid #1c2229}
+</head>
+<body>
+<canvas id="world" aria-label="3Dオンラインワールド"></canvas>
+<style>#classroom-aim-dot{position:fixed;left:50%;top:50%;width:4px;height:4px;transform:translate(-50%,-50%);border-radius:50%;background:#101010;box-shadow:0 0 1px 1px #ffffffa0;pointer-events:none;z-index:30}
+#cosmetic-workspace{position:fixed;inset:0;z-index:190;background:#eef2f7;color:#172033;display:none;flex-direction:column;font-family:system-ui,sans-serif}#cosmetic-workspace.show{display:flex}
+#cosmetic-workspace-head{height:60px;min-height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(110deg,#101c32,#273d61);color:#fff}
+#cosmetic-workspace-title{font-size:18px;font-weight:900}#cosmetic-workspace-sub{font-size:10px;opacity:.75}#cosmetic-workspace-actions{display:flex;gap:14px;align-items:center}
+#cosmetic-g-balance{font-size:15px;font-weight:900;color:#f7d88a}#cosmetic-workspace-close{width:40px;height:40px;border:0;border-radius:12px;background:#ffffff24;color:white;font-size:28px;cursor:pointer}
+#cosmetic-workspace-body{flex:1;min-height:0;display:grid;grid-template-columns:180px minmax(300px,1fr) 320px;gap:12px;padding:12px;overflow:hidden}
+#cosmetic-category-list{overflow:auto;background:white;border:1px solid #dce3ed;border-radius:15px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.cosmetic-category-btn{border:0;border-radius:9px;background:transparent;color:#334155;padding:9px 10px;text-align:left;font-size:12px;font-weight:750;cursor:pointer}.cosmetic-category-btn.active{background:#1e3a5f;color:#fff}
+#cosmetic-catalog-panel{min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px}#cosmetic-catalog-tools{display:flex;gap:8px;align-items:center}
+#cosmetic-search{flex:1;min-width:90px;height:38px;border:1px solid #d6deea;border-radius:10px;padding:0 10px;background:white}
+#cosmetic-sort{height:38px;border:1px solid #d6deea;border-radius:10px;background:white;padding:0 8px}#cosmetic-count{font-size:10px;color:#64748b}
+#cosmetic-item-grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;align-content:start}
+.cosmetic-item-card{background:white;border:1px solid #dce3ed;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cosmetic-item-swatch{height:65px;display:grid;place-items:center;position:relative;background:linear-gradient(135deg,#f7f9fc,#e8eef6)}.cosmetic-item-swatch i{width:45px;height:45px;border-radius:14px;background:var(--item-color);border:2px solid white;box-shadow:0 4px 12px #0002}
+.cosmetic-item-tag{position:absolute;top:6px;left:6px;font-size:8px;font-weight:900;background:#172b47;color:white;border-radius:5px;padding:4px}.cosmetic-item-tag.layer{left:auto;right:6px;background:#d8a438;color:#1c2737}
+.cosmetic-item-info{padding:8px;display:flex;flex-direction:column;gap:5px;flex:1}.cosmetic-item-name{font-size:10px;font-weight:850;min-height:28px;line-height:1.35}.cosmetic-item-price{font-size:12px;color:#9a6a16;font-weight:950}
+.cosmetic-item-action{border:0;border-radius:8px;padding:7px;background:#24476e;color:white;font-size:10px;font-weight:850;cursor:pointer}.cosmetic-item-action:disabled{background:#dfe6ee;color:#68778b}
+#cosmetic-preview-panel{background:white;border:1px solid #dce3ed;border-radius:15px;min-height:0;display:flex;flex-direction:column;overflow:hidden}#cosmetic-preview-title{padding:11px 13px 7px;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px}#cosmetic-preview-reset{border:1px solid #d5dfeb;background:#f8fafc;color:#42536a;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}#cosmetic-preview-reset:hover{background:#edf3fa}
+#cosmetic-preview-stage{height:420px;min-height:350px;position:relative;background:radial-gradient(circle at 50% 34%,white,#e9eff7 65%,#d7e0eb);overflow:hidden}#cosmetic-preview-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#cosmetic-preview-canvas.is-dragging{cursor:grabbing}#cosmetic-preview-hint{position:absolute;bottom:8px;left:10px;right:10px;text-align:center;color:#53657b;font-size:10px;line-height:1.4;pointer-events:none;background:rgba(255,255,255,.72);border:1px solid rgba(209,220,234,.7);border-radius:999px;padding:5px 8px;backdrop-filter:blur(5px)}
+#cosmetic-appearance-controls{padding:10px 12px;border-top:1px solid #e6ebf2;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.cosmetic-control{display:grid;grid-template-columns:72px 1fr 34px;align-items:center;gap:6px;font-size:10px;color:#475569}.cosmetic-control select,.cosmetic-control input{width:100%;min-width:0}.cosmetic-control select{height:27px;border:1px solid #d8e0e9;border-radius:7px;background:white;font-size:10px}.cosmetic-control output{text-align:right;font-variant-numeric:tabular-nums;font-size:9px}
+#cosmetic-equipped{border-top:1px solid #e6ebf2;padding:9px 12px;max-height:110px;overflow:auto}#cosmetic-equipped-title{font-size:10px;font-weight:900;margin-bottom:6px}
+.cosmetic-equipped-chip{display:inline-flex;gap:4px;background:#edf3f9;border-radius:99px;padding:5px 7px;margin:0 4px 4px 0;font-size:9px}.cosmetic-equipped-chip button{border:0;background:transparent;color:#a13b48;font-weight:900;cursor:pointer}
+#cosmetic-save-status,#cosmetic-mode-note{font-size:10px;color:#64748b;padding:3px 12px 9px;line-height:1.4}.cosmetic-empty{grid-column:1/-1;background:white;border:1px dashed #cbd5e1;border-radius:12px;padding:25px;text-align:center;color:#64748b;font-size:12px}
+@media(max-width:950px){#cosmetic-workspace-body{grid-template-columns:140px 1fr;grid-template-rows:minmax(0,1fr) auto}#cosmetic-preview-panel{grid-column:1/-1;display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr}#cosmetic-preview-title{grid-column:1/-1}#cosmetic-preview-stage{height:360px;min-height:320px}}
+@media(max-width:620px){#cosmetic-workspace-head{height:54px;min-height:54px;padding:0 10px}#cosmetic-workspace-title{font-size:14px}#cosmetic-workspace-body{display:flex;flex-direction:column;gap:7px;padding:7px}#cosmetic-category-list{max-height:65px;flex-direction:row;flex:none;overflow:auto}.cosmetic-category-btn{white-space:nowrap;padding:7px 9px}#cosmetic-catalog-panel{flex:1;min-height:210px}#cosmetic-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#cosmetic-preview-panel{flex:none;display:flex}#cosmetic-preview-stage{height:320px;min-height:300px}#cosmetic-appearance-controls{display:grid;grid-template-columns:1fr 1fr}#cosmetic-g-balance{font-size:12px}}
+
+</style>
+<div id="classroom-aim-dot" aria-hidden="true"></div>
+<div id="topbar">
+  <div id="identity-card" class="glass">
+    <div id="identity-title"><span class="dot"></span><span>２年B組（2026年度）</span></div>
+    <div id="identity-sub">ONLINE CAMPUS · SHARED WORLD</div>
+    <div id="status-pill"><i></i><span id="connection-status">接続準備中</span></div>
+  </div>
+  <div id="top-actions" class="glass">
+    <button id="developer-exit" class="ui-btn" type="button">開発者モード解除</button><button id="details-button" class="ui-btn" aria-haspopup="true" aria-expanded="false">詳細 ▾</button>
+  </div>
+</div>
+<div id="profile-menu" class="glass">
+  <div class="menu-status" style="padding:8px 10px 9px;border-bottom:1px solid var(--line);margin-bottom:5px"><strong>２年B組（2026年度）</strong><small id="account-email-label" style="display:none!important"></small></div>
+  <button id="menu-return-terminal" type="button">↩ 帰還</button><button id="menu-settings" style="display:none!important">⚙️ 設定</button>
+  <button id="menu-profile">👤 プロフィール</button><button id="menu-shop">🛍️ ショップ <span id="menu-shop-balance" style="float:right">G --</span></button>
+  <button id="menu-chat">💬 チャット</button>
+  <button id="menu-build-mode" style="display:none">🏗️ 建築モード</button>
+  <button id="menu-notify" style="display:none!important">🔔 通知設定</button>
+  <button id="menu-emergency">🖼️ 緊急回避画像</button>
+  <button id="menu-rules" style="display:none!important
+===== cosmetic-category-list @ 20956 =====
+ead>
+<body>
+<canvas id="world" aria-label="3Dオンラインワールド"></canvas>
+<style>#classroom-aim-dot{position:fixed;left:50%;top:50%;width:4px;height:4px;transform:translate(-50%,-50%);border-radius:50%;background:#101010;box-shadow:0 0 1px 1px #ffffffa0;pointer-events:none;z-index:30}
+#cosmetic-workspace{position:fixed;inset:0;z-index:190;background:#eef2f7;color:#172033;display:none;flex-direction:column;font-family:system-ui,sans-serif}#cosmetic-workspace.show{display:flex}
+#cosmetic-workspace-head{height:60px;min-height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(110deg,#101c32,#273d61);color:#fff}
+#cosmetic-workspace-title{font-size:18px;font-weight:900}#cosmetic-workspace-sub{font-size:10px;opacity:.75}#cosmetic-workspace-actions{display:flex;gap:14px;align-items:center}
+#cosmetic-g-balance{font-size:15px;font-weight:900;color:#f7d88a}#cosmetic-workspace-close{width:40px;height:40px;border:0;border-radius:12px;background:#ffffff24;color:white;font-size:28px;cursor:pointer}
+#cosmetic-workspace-body{flex:1;min-height:0;display:grid;grid-template-columns:180px minmax(300px,1fr) 320px;gap:12px;padding:12px;overflow:hidden}
+#cosmetic-category-list{overflow:auto;background:white;border:1px solid #dce3ed;border-radius:15px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.cosmetic-category-btn{border:0;border-radius:9px;background:transparent;color:#334155;padding:9px 10px;text-align:left;font-size:12px;font-weight:750;cursor:pointer}.cosmetic-category-btn.active{background:#1e3a5f;color:#fff}
+#cosmetic-catalog-panel{min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px}#cosmetic-catalog-tools{display:flex;gap:8px;align-items:center}
+#cosmetic-search{flex:1;min-width:90px;height:38px;border:1px solid #d6deea;border-radius:10px;padding:0 10px;background:white}
+#cosmetic-sort{height:38px;border:1px solid #d6deea;border-radius:10px;background:white;padding:0 8px}#cosmetic-count{font-size:10px;color:#64748b}
+#cosmetic-item-grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;align-content:start}
+.cosmetic-item-card{background:white;border:1px solid #dce3ed;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cosmetic-item-swatch{height:65px;display:grid;place-items:center;position:relative;background:linear-gradient(135deg,#f7f9fc,#e8eef6)}.cosmetic-item-swatch i{width:45px;height:45px;border-radius:14px;background:var(--item-color);border:2px solid white;box-shadow:0 4px 12px #0002}
+.cosmetic-item-tag{position:absolute;top:6px;left:6px;font-size:8px;font-weight:900;background:#172b47;color:white;border-radius:5px;padding:4px}.cosmetic-item-tag.layer{left:auto;right:6px;background:#d8a438;color:#1c2737}
+.cosmetic-item-info{padding:8px;display:flex;flex-direction:column;gap:5px;flex:1}.cosmetic-item-name{font-size:10px;font-weight:850;min-height:28px;line-height:1.35}.cosmetic-item-price{font-size:12px;color:#9a6a16;font-weight:950}
+.cosmetic-item-action{border:0;border-radius:8px;padding:7px;background:#24476e;color:white;font-size:10px;font-weight:850;cursor:pointer}.cosmetic-item-action:disabled{background:#dfe6ee;color:#68778b}
+#cosmetic-preview-panel{background:white;border:1px solid #dce3ed;border-radius:15px;min-height:0;display:flex;flex-direction:column;overflow:hidden}#cosmetic-preview-title{padding:11px 13px 7px;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px}#cosmetic-preview-reset{border:1px solid #d5dfeb;background:#f8fafc;color:#42536a;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}#cosmetic-preview-reset:hover{background:#edf3fa}
+#cosmetic-preview-stage{height:420px;min-height:350px;position:relative;background:radial-gradient(circle at 50% 34%,white,#e9eff7 65%,#d7e0eb);overflow:hidden}#cosmetic-preview-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#cosmetic-preview-canvas.is-dragging{cursor:grabbing}#cosmetic-preview-hint{position:absolute;bottom:8px;left:10px;right:10px;text-align:center;color:#53657b;font-size:10px;line-height:1.4;pointer-events:none;background:rgba(255,255,255,.72);border:1px solid rgba(209,220,234,.7);border-radius:999px;padding:5px 8px;backdrop-filter:blur(5px)}
+#cosmetic-appearance-controls{padding:10px 12px;border-top:1px solid #e6ebf2;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.cosmetic-control{display:grid;grid-template-columns:72px 1fr 34px;align-items:center;gap:6px;font-size:10px;color:#475569}.cosmetic-control select,.cosmetic-control input{width:100%;min-width:0}.cosmetic-control select{height:27px;border:1px solid #d8e0e9;border-radius:7px;background:white;font-size:10px}.cosmetic-control output{text-align:right;font-variant-numeric:tabular-nums;font-size:9px}
+#cosmetic-equipped{border-top:1px solid #e6ebf2;padding:9px 12px;max-height:110px;overflow:auto}#cosmetic-equipped-title{font-size:10px;font-weight:900;margin-bottom:6px}
+.cosmetic-equipped-chip{display:inline-flex;gap:4px;background:#edf3f9;border-radius:99px;padding:5px 7px;margin:0 4px 4px 0;font-size:9px}.cosmetic-equipped-chip button{border:0;background:transparent;color:#a13b48;font-weight:900;cursor:pointer}
+#cosmetic-save-status,#cosmetic-mode-note{font-size:10px;color:#64748b;padding:3px 12px 9px;line-height:1.4}.cosmetic-empty{grid-column:1/-1;background:white;border:1px dashed #cbd5e1;border-radius:12px;padding:25px;text-align:center;color:#64748b;font-size:12px}
+@media(max-width:950px){#cosmetic-workspace-body{grid-template-columns:140px 1fr;grid-template-rows:minmax(0,1fr) auto}#cosmetic-preview-panel{grid-column:1/-1;display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr}#cosmetic-preview-title{grid-column:1/-1}#cosmetic-preview-stage{height:360px;min-height:320px}}
+@media(max-width:620px){#cosmetic-workspace-head{height:54px;min-height:54px;padding:0 10px}#cosmetic-workspace-title{font-size:14px}#cosmetic-workspace-body{display:flex;flex-direction:column;gap:7px;padding:7px}#cosmetic-category-list{max-height:65px;flex-direction:row;flex:none;overflow:auto}.cosmetic-category-btn{white-space:nowrap;padding:7px 9px}#cosmetic-catalog-panel{flex:1;min-height:210px}#cosmetic-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#cosmetic-preview-panel{flex:none;display:flex}#cosmetic-preview-stage{height:320px;min-height:300px}#cosmetic-appearance-controls{display:grid;grid-template-columns:1fr 1fr}#cosmetic-g-balance{font-size:12px}}
+
+</style>
+<div id="classroom-aim-dot" aria-hidden="true"></div>
+<div id="topbar">
+  <div id="identity-card" class="glass">
+    <div id="identity-title"><span class="dot"></span><span>２年B組（2026年度）</span></div>
+    <div id="identity-sub">ONLINE CAMPUS · SHARED WORLD</div>
+    <div id="status-pill"><i></i><span id="connection-status">接続準備中</span></div>
+  </div>
+  <div id="top-actions" class="glass">
+    <button id="developer-exit" class="ui-btn" type="button">開発者モード解除</button><button id="details-button" class="ui-btn" aria-haspopup="true" aria-expanded="false">詳細 ▾</button>
+  </div>
+</div>
+<div id="profile-menu" class="glass">
+  <div class="menu-status" style="padding:8px 10px 9px;border-bottom:1px solid var(--line);margin-bottom:5px"><strong>２年B組（2026年度）</strong><small id="account-email-label" style="display:none!important"></small></div>
+  <button id="menu-return-terminal" type="button">↩ 帰還</button><button id="menu-settings" style="display:none!important">⚙️ 設定</button>
+  <button id="menu-profile">👤 プロフィール</button><button id="menu-shop">🛍️ ショップ <span id="menu-shop-balance" style="float:right">G --</span></button>
+  <button id="menu-chat">💬 チャット</button>
+  <button id="menu-build-mode" style="display:none">🏗️ 建築モード</button>
+  <button id="menu-notify" style="display:none!important">🔔 通知設定</button>
+  <button id="menu-emergency">🖼️ 緊急回避画像</button>
+  <button id="menu-rules" style="display:none!important">🛡️ 安全・プライバシー</button>
+  <button id="menu-signout" style="display:none!important">↪ サインアウト</button>
+</div>
+<div id="settings-modal">
+  <div class="
+===== cosmetic-item-grid @ 21771 =====
+gap:14px;align-items:center}
+#cosmetic-g-balance{font-size:15px;font-weight:900;color:#f7d88a}#cosmetic-workspace-close{width:40px;height:40px;border:0;border-radius:12px;background:#ffffff24;color:white;font-size:28px;cursor:pointer}
+#cosmetic-workspace-body{flex:1;min-height:0;display:grid;grid-template-columns:180px minmax(300px,1fr) 320px;gap:12px;padding:12px;overflow:hidden}
+#cosmetic-category-list{overflow:auto;background:white;border:1px solid #dce3ed;border-radius:15px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.cosmetic-category-btn{border:0;border-radius:9px;background:transparent;color:#334155;padding:9px 10px;text-align:left;font-size:12px;font-weight:750;cursor:pointer}.cosmetic-category-btn.active{background:#1e3a5f;color:#fff}
+#cosmetic-catalog-panel{min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px}#cosmetic-catalog-tools{display:flex;gap:8px;align-items:center}
+#cosmetic-search{flex:1;min-width:90px;height:38px;border:1px solid #d6deea;border-radius:10px;padding:0 10px;background:white}
+#cosmetic-sort{height:38px;border:1px solid #d6deea;border-radius:10px;background:white;padding:0 8px}#cosmetic-count{font-size:10px;color:#64748b}
+#cosmetic-item-grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;align-content:start}
+.cosmetic-item-card{background:white;border:1px solid #dce3ed;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cosmetic-item-swatch{height:65px;display:grid;place-items:center;position:relative;background:linear-gradient(135deg,#f7f9fc,#e8eef6)}.cosmetic-item-swatch i{width:45px;height:45px;border-radius:14px;background:var(--item-color);border:2px solid white;box-shadow:0 4px 12px #0002}
+.cosmetic-item-tag{position:absolute;top:6px;left:6px;font-size:8px;font-weight:900;background:#172b47;color:white;border-radius:5px;padding:4px}.cosmetic-item-tag.layer{left:auto;right:6px;background:#d8a438;color:#1c2737}
+.cosmetic-item-info{padding:8px;display:flex;flex-direction:column;gap:5px;flex:1}.cosmetic-item-name{font-size:10px;font-weight:850;min-height:28px;line-height:1.35}.cosmetic-item-price{font-size:12px;color:#9a6a16;font-weight:950}
+.cosmetic-item-action{border:0;border-radius:8px;padding:7px;background:#24476e;color:white;font-size:10px;font-weight:850;cursor:pointer}.cosmetic-item-action:disabled{background:#dfe6ee;color:#68778b}
+#cosmetic-preview-panel{background:white;border:1px solid #dce3ed;border-radius:15px;min-height:0;display:flex;flex-direction:column;overflow:hidden}#cosmetic-preview-title{padding:11px 13px 7px;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px}#cosmetic-preview-reset{border:1px solid #d5dfeb;background:#f8fafc;color:#42536a;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}#cosmetic-preview-reset:hover{background:#edf3fa}
+#cosmetic-preview-stage{height:420px;min-height:350px;position:relative;background:radial-gradient(circle at 50% 34%,white,#e9eff7 65%,#d7e0eb);overflow:hidden}#cosmetic-preview-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#cosmetic-preview-canvas.is-dragging{cursor:grabbing}#cosmetic-preview-hint{position:absolute;bottom:8px;left:10px;right:10px;text-align:center;color:#53657b;font-size:10px;line-height:1.4;pointer-events:none;background:rgba(255,255,255,.72);border:1px solid rgba(209,220,234,.7);border-radius:999px;padding:5px 8px;backdrop-filter:blur(5px)}
+#cosmetic-appearance-controls{padding:10px 12px;border-top:1px solid #e6ebf2;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.cosmetic-control{display:grid;grid-template-columns:72px 1fr 34px;align-items:center;gap:6px;font-size:10px;color:#475569}.cosmetic-control select,.cosmetic-control input{width:100%;min-width:0}.cosmetic-control select{height:27px;border:1px solid #d8e0e9;border-radius:7px;background:white;font-size:10px}.cosmetic-control output{text-align:right;font-variant-numeric:tabular-nums;font-size:9px}
+#cosmetic-equipped{border-top:1px solid #e6ebf2;padding:9px 12px;max-height:110px;overflow:auto}#cosmetic-equipped-title{font-size:10px;font-weight:900;margin-bottom:6px}
+.cosmetic-equipped-chip{display:inline-flex;gap:4px;background:#edf3f9;border-radius:99px;padding:5px 7px;margin:0 4px 4px 0;font-size:9px}.cosmetic-equipped-chip button{border:0;background:transparent;color:#a13b48;font-weight:900;cursor:pointer}
+#cosmetic-save-status,#cosmetic-mode-note{font-size:10px;color:#64748b;padding:3px 12px 9px;line-height:1.4}.cosmetic-empty{grid-column:1/-1;background:white;border:1px dashed #cbd5e1;border-radius:12px;padding:25px;text-align:center;color:#64748b;font-size:12px}
+@media(max-width:950px){#cosmetic-workspace-body{grid-template-columns:140px 1fr;grid-template-rows:minmax(0,1fr) auto}#cosmetic-preview-panel{grid-column:1/-1;display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr}#cosmetic-preview-title{grid-column:1/-1}#cosmetic-preview-stage{height:360px;min-height:320px}}
+@media(max-width:620px){#cosmetic-workspace-head{height:54px;min-height:54px;padding:0 10px}#cosmetic-workspace-title{font-size:14px}#cosmetic-workspace-body{display:flex;flex-direction:column;gap:7px;padding:7px}#cosmetic-category-list{max-height:65px;flex-direction:row;flex:none;overflow:auto}.cosmetic-category-btn{white-space:nowrap;padding:7px 9px}#cosmetic-catalog-panel{flex:1;min-height:210px}#cosmetic-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#cosmetic-preview-panel{flex:none;display:flex}#cosmetic-preview-stage{height:320px;min-height:300px}#cosmetic-appearance-controls{display:grid;grid-template-columns:1fr 1fr}#cosmetic-g-balance{font-size:12px}}
+
+</style>
+<div id="classroom-aim-dot" aria-hidden="true"></div>
+<div id="topbar">
+  <div id="identity-card" class="glass">
+    <div id="identity-title"><span class="dot"></span><span>２年B組（2026年度）</span></div>
+    <div id="identity-sub">ONLINE CAMPUS · SHARED WORLD</div>
+    <div id="status-pill"><i></i><span id="connection-status">接続準備中</span></div>
+  </div>
+  <div id="top-actions" class="glass">
+    <button id="developer-exit" class="ui-btn" type="button">開発者モード解除</button><button id="details-button" class="ui-btn" aria-haspopup="true" aria-expanded="false">詳細 ▾</button>
+  </div>
+</div>
+<div id="profile-menu" class="glass">
+  <div class="menu-status" style="padding:8px 10px 9px;border-bottom:1px solid var(--line);margin-bottom:5px"><strong>２年B組（2026年度）</strong><small id="account-email-label" style="display:none!important"></small></div>
+  <button id="menu-return-terminal" type="button">↩ 帰還</button><button id="menu-settings" style="display:none!important">⚙️ 設定</button>
+  <button id="menu-profile">👤 プロフィール</button><button id="menu-shop">🛍️ ショップ <span id="menu-shop-balance" style="float:right">G --</span></button>
+  <button id="menu-chat">💬 チャット</button>
+  <button id="menu-build-mode" style="display:none">🏗️ 建築モード</button>
+  <button id="menu-notify" style="display:none!important">🔔 通知設定</button>
+  <button id="menu-emergency">🖼️ 緊急回避画像</button>
+  <button id="menu-rules" style="display:none!important">🛡️ 安全・プライバシー</button>
+  <button id="menu-signout" style="display:none!important">↪ サインアウト</button>
+</div>
+<div id="settings-modal">
+  <div class="modal glass">
+    <h2>緊急回避画像の設定</h2>
+    <p>緊急回避画面に表示する画像を設定・変更できます。</p><div class="field" style="display:none!important"><label>登録メールアドレス</label><input id="settings-account-email" type="email" readonly value=""></div>
+    <div class="field"><label>緊急回避画像（ESCで表示）</label><img id="escape-image-preview" alt="緊急回避画像プレビュー"><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="escape-image-upload-button" class="ui-btn soft">画像を設定・変更</button><button id="escape-image-remove" class="ui-btn">画像を削除</button><input id="escape-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div><div class="modal-help">画像は非公開のSupabaseストレージに保存されます。10MBまで。</div></div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button id="settings-profile" class="ui-btn soft">👤 
+===== function renderCosmeticItems @ 294759 =====
+1,.009,6,18),i,x,2,-.222);add(new THREE.BoxGeometry(.045,.012,.012),i,0,2,-.224);}
+  else if(s==='bag'){add(new THREE.BoxGeometry(.28,.38,.14),i,0,1.08,.285);add(new THREE.BoxGeometry(.12,.05,.03),i,0,1.27,.205);}
+  else if(s==='neckwear')add(new THREE.TorusGeometry(.105,.018,8,22),i,0,1.77,0,1,1,.85,Math.PI/2);
+  else if(s==='wrist'){for(const x of [-.43,.43])add(new THREE.TorusGeometry(.057,.012,6,14),i,x,1.08,0,1,1,.7,Math.PI/2);}
+  else if(s==='legwear'){for(const x of [-.16,.16])add(new THREE.TorusGeometry(.105,.012,6,16),i,x,.49,0,1,1,.72,Math.PI/2);}
+  else if(s==='special')add(new THREE.OctahedronGeometry(.09),i,.23,1.57,-.12);
+ }
+}
+function currentEquipped(){return new Set((state.avatarEquippedItems||[]).map(v=>typeof v==='string'?v:v?.item_code).filter(Boolean));}
+function renderCatNav(){const nav=$('cosmetic-category-list');nav.innerHTML=COSMETIC_CATEGORIES.map(c=>'<button class="cosmetic-category-btn '+(state.cosmeticWorkspaceCategory===c[0]?'active':'')+'" data-cat="'+c[0]+'">'+c[1]+'</button>').join('');nav.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{state.cosmeticWorkspaceCategory=b.dataset.cat;renderCatNav();renderCosmeticItems();}));}
+function renderCosmeticItems(){
+ const g=$('cosmetic-item-grid');let a=(state.cosmeticCatalog||[]).filter(i=>(state.cosmeticWorkspaceMode!=='wardrobe'||state.cosmeticOwned.has(i.item_code))&&(state.cosmeticWorkspaceCategory==='all'||i.category_key===state.cosmeticWorkspaceCategory));
+ const q=state.cosmeticSearchText.toLowerCase();if(q)a=a.filter(i=>(i.item_name+' '+i.category_label+' '+i.item_code).toLowerCase().includes(q));
+ const sort=$('cosmetic-sort').value;a.sort((x,y)=>sort==='price_asc'?x.price_g-y.price_g:sort==='name_asc'?x.item_name.localeCompare(y.item_name,'ja'):y.price_g-x.price_g);
+ $('cosmetic-count').textContent=a.length+' ITEMS';if(!a.length){g.innerHTML='<div class="cosmetic-empty">商品がありません。</div>';return;}
+ const worn=currentEquipped();g.innerHTML=a.map(i=>{const owned=state.cosmeticOwned.has(i.item_code),wear=worn.has(i.item_code),label=state.cosmeticWorkspaceMode==='shop'?(owned?'購入済み':'購入する'):(wear?'着用中 · 外す':'着用する'),disabled=state.cosmeticWorkspaceMode==='shop'&&owned;return '<article class="cosmetic-item-card"><div class="cosmetic-item-swatch" style="--item-color:'+escCos(i.color_hex)+'"><i></i>'+(i.is_developer_signature?'<span class="cosmetic-item-tag">DEVELOPER</span>':'')+(i.is_layerable?'<span class="cosmetic-item-tag layer">◎</span>':'')+'</div><div class="cosmetic-item-info"><div class="cosmetic-item-name">'+escCos(i.item_name)+'</div><div class="cosmetic-item-price">'+Number(i.price_g).toLocaleString('ja-JP')+' G</div><button class="cosmetic-item-action" data-act="'+(state.cosmeticWorkspaceMode==='shop'?'buy':'wear')+'" data-code="'+escCos(i.item_code)+'" '+(disabled?'disabled':'')+'>'+label+'</button></div></article>';}).join('');
+}
+function renderEquipped(){const box=$('cosmetic-equipped-list'),items=[...currentEquipped()].map(catItem).filter(Boolean);box.innerHTML=items.length?items.map(i=>'<span class="cosmetic-equipped-chip">'+escCos(i.item_name)+(state.cosmeticWorkspaceMode==='wardrobe'?'<button data-off="'+i.item_code+'">×</button>':'')+'</span>').join(''):'<span class="cosmetic-equipped-chip">標準スタイル</span>';}
+function updateControls(){const a=state.avatarAppearance;$('cosmetic-height').value=a.height;$('cosmetic-leg').value=a.legLength;$('cosmetic-build').value=a.build;$('cosmetic-body-width').value=a.bodyWidth??1;$('cosmetic-head').value=a.headShape;$('cosmetic-head-width').value=a.headWidth??1;$('cosmetic-head-height').value=a.headHeight??1;$('cosmetic-skin').value=a.skin;$('cosmetic-height-value').textContent=Math.round(a.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(a.legLength*100)+'%';$('cosmetic-body-width-value').textContent=Math.round((a.bodyWidth??1)*100)+'%';$('cosmetic-head-width-value').textContent=Math.round((a.headWidth??1)*100)+'%';$('cosmetic-head-height-value').textContent=Math.round((a.headHeight??1)*100)+'%';$('cosmetic-appearance-controls').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'flex':'none';$('cosmetic-equipped').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'block':'none';$('cosmetic-mode-note').textContent=state.cosmeticWorkspaceMode==='shop'?'購入しただけでは着用されません。プロフィールの着せ替えで選んでください。':'◎は同じ部位の商品を2点まで重ね着できます。外見設定は変更すると保存されます。';}
+function renderCosmeticWorkspace(){$('cosmetic-workspace-title').textContent=state.cosmeticWorkspaceMode==='shop'?'CLASSROOM · SHOP':'AVATAR · WARDROBE';$('cosmetic-workspace-sub').textContent=state.cosmeticWorkspaceMode==='shop'?'500 ITEMS · 20 CATEGORIES':'3D FITTING ROOM · ALL ROOMS';updateGDisplay();renderCatNav();renderCosmeticItems();renderEquipped();updateControls();if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);}
+function initCosmeticPreview(){
+ const canvas=$('cosmetic-preview-canvas');if(!canvas||state.cosmeticPreviewRenderer)return;
+ try{
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef6);
+  const camera=new THREE.PerspectiveCamera(32,1,.1,100);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8898ad,1.9));
+  const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(-3,7,5);scene.add(light);
+  const fill=new THREE.DirectionalLight(0xdce9ff,.55);fill.position.set(4,3,-5);scene.add(fill);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(2,48),new THREE.MeshStandardMaterial({color:0xd3dce8,roughness:.86}));
+  floor.rotation.x=-Math.PI/2;scene.add(floor);
+  const root=buildPerson(scene,0x496f99);applyAvatarCosmetics(root,state.avatarEquippedItems,state.avatarAppearance);
+  const orbit={
+   theta:0,phi:1.38,radius:5.1,target:new THREE.Vector3(0,1.08,0),
+   update(){const s=Math.sin(this.phi);camera.position.set(this.target.x+this.radius*s*Math.sin(this.theta),this.target.y+this.radius*Math.cos(this.phi),this.target.z+this.radius*s*Math.cos(this.theta));camera.lookAt(this.target);},
+   fit(){const h=avatarAppearanceHeight(state.avatarAppearance);this.target.set(0,1.08*h,0);this.radius=THREE.MathUtils.clamp(5.05+Math.max(0,h-1)*1.1,4.75,5.65);this.update();},
+   reset(){this.theta=0;this.phi=1.38;this.fit();}
+  };
+  orbit.reset();state.cosmeticPreviewOrbit=orbit;
+  state.cosmeticPreviewRenderer=renderer;state.cosmeticPreviewRoot=root;state.cosmeticPreviewCamera=camera;
+  const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();orbit.update();};
+  state.cosmeticPreviewResize=resize;resize();addEventListener('resize',resize);
+  let pointerId=null,lastX=0,lastY=0;
+  const pointerDown=e=>{if(e.button!==undefined&&e.button!==0)return;pointerId=e.pointerId;lastX=e.clientX;lastY=e.clientY;canvas.classList.add('is-dragging');canvas.setPointerCapture(e.pointerId);e.preventDefault();};
+  const pointerMove=e=>{if(pointerId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;orbit.theta-=dx*.008;orbit.phi=THREE.MathUtils.clamp(orbit.phi+dy*.008,.18,1.74);orbit.update();};
+  const pointerEnd=e=>{if(pointerId!==e.pointerId)return;pointerId=null;canvas.classList.remove('is-dragging');if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);};
+  const wheel=e=>{e.preventDefault();orbit.radius=THREE.MathUtils.clamp(orbit.radius*(e.deltaY>0?1.08:.92),3.5,7.5);orbit.update();};
+  canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerEnd);canvas.addEventListener('pointercancel',pointerEnd);canvas.addEventListener('wheel',wheel,{passive:false});
+  state.cosmeticPreviewCleanup=()=>{canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerup',pointerEnd);canvas.removeEventListener('pointercancel',pointerEnd);canvas.
+===== function renderCatNav @ 294344 =====
+nMaterial.color.copy(c);p.rightHand.userData.skinMaterial.color.copy(c);}
+  else if(s==='scarf'){add(new THREE.TorusGeometry(.115,.035,8,24),i,0,1.76,0,1,1,.8,Math.PI/2);add(new THREE.BoxGeometry(.07,.28,.04),i,.1,1.61,-.09,1,1,1,0,0,-.12);}
+  else if(s==='face_accessory')add(new THREE.BoxGeometry(.22,.075,.025),i,0,1.91,-.214);
+  else if(s==='eyewear'){for(const x of [-.082,.082])add(new THREE.TorusGeometry(.061,.009,6,18),i,x,2,-.222);add(new THREE.BoxGeometry(.045,.012,.012),i,0,2,-.224);}
+  else if(s==='bag'){add(new THREE.BoxGeometry(.28,.38,.14),i,0,1.08,.285);add(new THREE.BoxGeometry(.12,.05,.03),i,0,1.27,.205);}
+  else if(s==='neckwear')add(new THREE.TorusGeometry(.105,.018,8,22),i,0,1.77,0,1,1,.85,Math.PI/2);
+  else if(s==='wrist'){for(const x of [-.43,.43])add(new THREE.TorusGeometry(.057,.012,6,14),i,x,1.08,0,1,1,.7,Math.PI/2);}
+  else if(s==='legwear'){for(const x of [-.16,.16])add(new THREE.TorusGeometry(.105,.012,6,16),i,x,.49,0,1,1,.72,Math.PI/2);}
+  else if(s==='special')add(new THREE.OctahedronGeometry(.09),i,.23,1.57,-.12);
+ }
+}
+function currentEquipped(){return new Set((state.avatarEquippedItems||[]).map(v=>typeof v==='string'?v:v?.item_code).filter(Boolean));}
+function renderCatNav(){const nav=$('cosmetic-category-list');nav.innerHTML=COSMETIC_CATEGORIES.map(c=>'<button class="cosmetic-category-btn '+(state.cosmeticWorkspaceCategory===c[0]?'active':'')+'" data-cat="'+c[0]+'">'+c[1]+'</button>').join('');nav.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{state.cosmeticWorkspaceCategory=b.dataset.cat;renderCatNav();renderCosmeticItems();}));}
+function renderCosmeticItems(){
+ const g=$('cosmetic-item-grid');let a=(state.cosmeticCatalog||[]).filter(i=>(state.cosmeticWorkspaceMode!=='wardrobe'||state.cosmeticOwned.has(i.item_code))&&(state.cosmeticWorkspaceCategory==='all'||i.category_key===state.cosmeticWorkspaceCategory));
+ const q=state.cosmeticSearchText.toLowerCase();if(q)a=a.filter(i=>(i.item_name+' '+i.category_label+' '+i.item_code).toLowerCase().includes(q));
+ const sort=$('cosmetic-sort').value;a.sort((x,y)=>sort==='price_asc'?x.price_g-y.price_g:sort==='name_asc'?x.item_name.localeCompare(y.item_name,'ja'):y.price_g-x.price_g);
+ $('cosmetic-count').textContent=a.length+' ITEMS';if(!a.length){g.innerHTML='<div class="cosmetic-empty">商品がありません。</div>';return;}
+ const worn=currentEquipped();g.innerHTML=a.map(i=>{const owned=state.cosmeticOwned.has(i.item_code),wear=worn.has(i.item_code),label=state.cosmeticWorkspaceMode==='shop'?(owned?'購入済み':'購入する'):(wear?'着用中 · 外す':'着用する'),disabled=state.cosmeticWorkspaceMode==='shop'&&owned;return '<article class="cosmetic-item-card"><div class="cosmetic-item-swatch" style="--item-color:'+escCos(i.color_hex)+'"><i></i>'+(i.is_developer_signature?'<span class="cosmetic-item-tag">DEVELOPER</span>':'')+(i.is_layerable?'<span class="cosmetic-item-tag layer">◎</span>':'')+'</div><div class="cosmetic-item-info"><div class="cosmetic-item-name">'+escCos(i.item_name)+'</div><div class="cosmetic-item-price">'+Number(i.price_g).toLocaleString('ja-JP')+' G</div><button class="cosmetic-item-action" data-act="'+(state.cosmeticWorkspaceMode==='shop'?'buy':'wear')+'" data-code="'+escCos(i.item_code)+'" '+(disabled?'disabled':'')+'>'+label+'</button></div></article>';}).join('');
+}
+function renderEquipped(){const box=$('cosmetic-equipped-list'),items=[...currentEquipped()].map(catItem).filter(Boolean);box.innerHTML=items.length?items.map(i=>'<span class="cosmetic-equipped-chip">'+escCos(i.item_name)+(state.cosmeticWorkspaceMode==='wardrobe'?'<button data-off="'+i.item_code+'">×</button>':'')+'</span>').join(''):'<span class="cosmetic-equipped-chip">標準スタイル</span>';}
+function updateControls(){const a=state.avatarAppearance;$('cosmetic-height').value=a.height;$('cosmetic-leg').value=a.legLength;$('cosmetic-build').value=a.build;$('cosmetic-body-width').value=a.bodyWidth??1;$('cosmetic-head').value=a.headShape;$('cosmetic-head-width').value=a.headWidth??1;$('cosmetic-head-height').value=a.headHeight??1;$('cosmetic-skin').value=a.skin;$('cosmetic-height-value').textContent=Math.round(a.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(a.legLength*100)+'%';$('cosmetic-body-width-value').textContent=Math.round((a.bodyWidth??1)*100)+'%';$('cosmetic-head-width-value').textContent=Math.round((a.headWidth??1)*100)+'%';$('cosmetic-head-height-value').textContent=Math.round((a.headHeight??1)*100)+'%';$('cosmetic-appearance-controls').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'flex':'none';$('cosmetic-equipped').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'block':'none';$('cosmetic-mode-note').textContent=state.cosmeticWorkspaceMode==='shop'?'購入しただけでは着用されません。プロフィールの着せ替えで選んでください。':'◎は同じ部位の商品を2点まで重ね着できます。外見設定は変更すると保存されます。';}
+function renderCosmeticWorkspace(){$('cosmetic-workspace-title').textContent=state.cosmeticWorkspaceMode==='shop'?'CLASSROOM · SHOP':'AVATAR · WARDROBE';$('cosmetic-workspace-sub').textContent=state.cosmeticWorkspaceMode==='shop'?'500 ITEMS · 20 CATEGORIES':'3D FITTING ROOM · ALL ROOMS';updateGDisplay();renderCatNav();renderCosmeticItems();renderEquipped();updateControls();if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);}
+function initCosmeticPreview(){
+ const canvas=$('cosmetic-preview-canvas');if(!canvas||state.cosmeticPreviewRenderer)return;
+ try{
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef6);
+  const camera=new THREE.PerspectiveCamera(32,1,.1,100);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8898ad,1.9));
+  const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(-3,7,5);scene.add(light);
+  const fill=new THREE.DirectionalLight(0xdce9ff,.55);fill.position.set(4,3,-5);scene.add(fill);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(2,48),new THREE.MeshStandardMaterial({color:0xd3dce8,roughness:.86}));
+  floor.rotation.x=-Math.PI/2;scene.add(floor);
+  const root=buildPerson(scene,0x496f99);applyAvatarCosmetics(root,state.avatarEquippedItems,state.avatarAppearance);
+  const orbit={
+   theta:0,phi:1.38,radius:5.1,target:new THREE.Vector3(0,1.08,0),
+   update(){const s=Math.sin(this.phi);camera.position.set(this.target.x+this.radius*s*Math.sin(this.theta),this.target.y+this.radius*Math.cos(this.phi),this.target.z+this.radius*s*Math.cos(this.theta));camera.lookAt(this.target);},
+   fit(){const h=avatarAppearanceHeight(state.avatarAppearance);this.target.set(0,1.08*h,0);this.radius=THREE.MathUtils.clamp(5.05+Math.max(0,h-1)*1.1,4.75,5.65);this.update();},
+   reset(){this.theta=0;this.phi=1.38;this.fit();}
+  };
+  orbit.reset();state.cosmeticPreviewOrbit=orbit;
+  state.cosmeticPreviewRenderer=renderer;state.cosmeticPreviewRoot=root;state.cosmeticPreviewCamera=camera;
+  const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();orbit.update();};
+  state.cosmeticPreviewResize=resize;resize();addEventListener('resize',resize);
+  let pointerId=null,lastX=0,lastY=0;
+  const pointerDown=e=>{if(e.button!==undefined&&e.button!==0)return;pointerId=e.pointerId;lastX=e.clientX;lastY=e.clientY;canvas.classList.add('is-dragging');canvas.setPointerCapture(e.pointerId);e.preventDefault();};
+  const pointerMove=e=>{if(pointerId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;orbit.theta-=dx*.008;orbit.phi=THREE.MathUtils.clamp(orbit.phi+dy*.008,.18,1.74);orbit.update();};
+  const pointerEnd=e=>{if(pointerId!==e.pointerId)return;pointerId=null;canvas.classList.remove('is-dragging');if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);};
+  const wheel=e=>{e.preventDefault();orbit.radius=THREE.MathUtils.clamp(orbit.radius*(e.deltaY>0?1.08:.92),3.5,7.5);orbit.update();};
+  canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove
+===== function catItem @ 284059 =====
+ne_3:0xd9a47d,tone_4:0xb87955,tone_5:0x8a543d,tone_6:0x593a30};
+function avatarAppearanceHeight(a=state.avatarAppearance){return THREE.MathUtils.clamp(Number(a?.height)||1,.85,1.15);}
+function avatarAppearanceWidthScale(a=state.avatarAppearance){return THREE.MathUtils.clamp(Number(a?.bodyWidth)||1,.88,1.14);}
+function avatarAppearanceBodyWidth(a=state.avatarAppearance){const build=a?.build==='compact'?.94:a?.build==='broad'?1.08:1;return THREE.MathUtils.clamp(build*avatarAppearanceWidthScale(a),.82,1.24);}
+function getAvatarViewHeight(){return (state.crouched?1.08:1.68)*avatarAppearanceHeight();}
+function getAvatarCollisionHeight(){return (state.crouched?1.22:1.78)*avatarAppearanceHeight();}
+function getAvatarCollisionRadius(){return THREE.MathUtils.clamp(.34*avatarAppearanceBodyWidth(),.29,.43);}
+function syncAvatarCameraHeight(){if(!state.camera||state.seatedAt)return;state.camera.position.y=(Number(state.cinemaGroundY)||0)+getAvatarViewHeight()+Math.max(0,Number(state.jumpHeight)||0);}
+
+function rpcRow(d){return Array.isArray(d)?d[0]||null:d||null;}
+function escCos(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function catItem(code){return state.cosmeticCatalog.find(v=>v.item_code===code)||null;}
+function setWardrobeStatus(s,bad=false){const e=$('cosmetic-save-status');if(e){e.textContent=s;e.style.color=bad?'#b42332':'#66758a';}}
+function updateGDisplay(){const s='G '+(Number(state.walletBalanceG)||0).toLocaleString('ja-JP');if($('cosmetic-g-balance'))$('cosmetic-g-balance').textContent=s;if($('menu-shop-balance'))$('menu-shop-balance').textContent=s;}
+async function loadAvatarWardrobeData(){
+ if(!state.supabase||!state.user)return;
+ try{const r=await Promise.all([state.supabase.rpc('classroom_arcade_get_wallet'),state.supabase.from('classroom_cosmetic_catalog').select('*').order('price_g',{ascending:false}),state.supabase.from('classroom_cosmetic_inventory').select('item_code'),state.supabase.rpc('classroom_avatar_get')]);
+  for(const x of r)if(x.error)throw x.error;state.walletBalanceG=Number(rpcRow(r[0].data)?.balance_g)||0;state.cosmeticCatalog=r[1].data||[];state.cosmeticOwned=new Set((r[2].data||[]).map(v=>v.item_code));
+  const saved=rpcRow(r[3].data);state.avatarEquippedItems=Array.isArray(saved?.equipped_items)?saved.equipped_items:[];state.avatarAppearance={height:1,legLength:1,build:'standard',bodyWidth:1,headShape:'round',headWidth:1,headHeight:1,skin:'tone_3',...(saved?.appearance||{})};updateGDisplay();syncAvatarCameraHeight();
+  if(typeof applyLocalProfileToAvatar==='function')applyLocalProfileToAvatar();if(state.worldChannel)trackPresence(true);
+ }catch(e){console.warn('wardrobe load',e);toast('ショップ情報を読み込めませんでした。通信を確認してください。');}
+}
+function buildFiveFingerHand(baseSkin){
+  const group=new THREE.Group();
+  const skin=baseSkin.clone();
+  skin.roughness=.72;
+  skin.metalness=0;
+  const nailMaterial=new THREE.MeshStandardMaterial({color:0xe6c8bb,roughness:.52,metalness:0});
+  const creaseMaterial=new THREE.MeshStandardMaterial({color:0x8a6658,roughness:.95,transparent:true,opacity:.18,depthWrite:false});
+  const addMesh=(geometry,material,parent=group,position=null,scale=null)=>{
+    const mesh=new THREE.Mesh(geometry,material);
+    if(position)mesh.position.set(position[0],position[1],position[2]);
+    if(scale)mesh.scale.set(scale[0],scale[1],scale[2]);
+    mesh.castShadow=true;
+    mesh.receiveShadow=true;
+    parent.add(mesh);
+    return mesh;
+  };
+  const palm=addMesh(new THREE.SphereGeometry(1,32,24),skin,group,[-.001,.019,0],[.068,.078,.026]);
+  palm.name='palm';
+  const thenar=addMesh(new THREE.SphereGeometry(1,24,18),skin,group,[-.039,-.004,.011],[.029,.044,.023]);
+  thenar.name='thenar';
+  const wrist=addMesh(new THREE.CylinderGeometry(.027,.034,.058,20,2),skin,group,[0,-.061,0],[1,1,.84]);
+  wrist.name='wrist';
+  const fingers=[];
+  const makeDigit=(name,x,y,lengths,radius,splay=0,flex=[.055,.085],thumb=false)=>{
+    const root=new THREE.Group();
+    root.name=name+'_mcp';
+    root.position.set(x,y,.004);
+    root.rotation.z=splay;
+    group.add(root);
+    const joints=[root];
+    let pivot=root;
+    lengths.forEach((length,index)=>{
+      const r=radius*(1-index*.17);
+      addMesh(new THREE.SphereGeometry(1,18,14),skin,pivot,[0,0,0],[r*1.02,r*1.02,r*.9]).name=name+'_joint_'+index;
+      const phalanx=addMesh(new THREE.SphereGeometry(1,20,16),skin,pivot,[0,length*.47,0],[r*.88,length*.57,r*.78]);
+      phalanx.name=name+'_phalanx_'+index;
+      if(index<2){
+        const crease=addMesh(new THREE.TorusGeometry(r*.76,.00155,5,16),creaseMaterial,pivot,[0,length*.91,r*.72]);
+        crease.rotation.x=Math.PI/2;
+        crease.name=name+'_crease_'+index;
+      }
+      const nail=addMesh(new THREE.SphereGeometry(1,16,12),nailMaterial,pivot,[0,length*.68,r*.76],[r*.48,length*.19,.0018]);
+      nail.name=name+'_nail_'+index;
+      if(index<lengths.length-1){
+        const next=new THREE.Group();
+        next.name=name+(index===0?'_pip':'_dip');
+        next.position.y=length;
+        next.rotation.x=flex[index]||0;
+        if(thumb)next.rotation.z=index===0?-.13:-.04;
+        pivot.add(next);
+        pivot=next;
+        joints.push(next);
+      }
+    });
+    fingers.push({name,joints,thumb});
+    return root;
+  };
+  // Four individually jointed fingers: metacarpal knuckles, PIP and DIP pivots.
+  makeDigit('index',-.044,.071,[.041,.031,.024],.011,.105,[.055,.085]);
+  makeDigit('middle',-.015,.078,[.047,.035,.027],.0118,.035,[.05,.08]);
+  makeDigit('ring',.016,.074,[.044,.033,.025],.0112,-.045,[.06,.09]);
+  makeDigit('little',.043,.064,[.035,.026,.020],.0095,-.145,[.07,.10]);
+  // The opposable thumb has its own CMC/MCP/IP chain and a diagonal palm attachment.
+  makeDigit('thumb',-.050,.018,[.035,.028,.022],.012,.91,[.09,.12],true);
+  group.userData.skinMaterial=skin;
+  group.userData.nailMaterial=nailMaterial;
+  group.userData.creaseMaterial=creaseMaterial;
+  group.userData.fingerJoints=fingers;
+  group.userData.handQuality='articulated-five-digit-v2';
+  return group;
+}
+function disposeWardrobeGroup(g){if(!g)return;g.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);ms.forEach(m=>m.dispose());});}
+function applyAvatarCosmetics(root,equipped,appearance){
+ if(!root?.userData?.parts)return;const p=root.userData.parts,codes=(Array.isArray(equipped)?equipped:[]).map(v=>typeof v==='string'?v:v?.item_code).filter(Boolean);
+ const a={height:1,legLength:1,build:'standard',bodyWidth:1,headShape:'round',headWidth:1,headHeight:1,skin:'tone_3',...(appearance||{})},sig=JSON.stringify([codes,a,state.cosmeticCatalog.length]);if(root.userData.cosmeticSignature===sig)return;root.userData.cosmeticSignature=sig;
+ if(root.userData.cosmeticGroup){root.remove(root.userData.cosmeticGroup);disposeWardrobeGroup(root.userData.cosmeticGroup);}const group=new THREE.Group();root.add(group);root.userData.cosmeticGroup=group;
+ const b=p.base;p.shirtMaterial.color.setHex(b.shirt);p.pantsMaterial.color.setHex(b.pants);p.skinMaterial.color.setHex(b.skin);p.shoeMaterial.color.setHex(b.shoe);p.hairMaterial.color.setHex(b.hair);
+ const sk=AVATAR_SKIN_COLORS[a.skin]||AVATAR_SKIN_COLORS.tone_3;p.skinMaterial.color.setHex(sk);p.leftHand.userData.skinMaterial.color.setHex(sk);p.rightHand.userData.skinMaterial.color.setHex(sk);
+ const bodyScale=avatarAppearanceWidthScale(a),w=(a.build==='compact'?.94:a.build==='broad'?1.08:1)*bodyScale;p.torso.scale.set(w,1,1);p.shoulders.scale.set(w,.52,.78);p.hips.scale.set(w,.55,.8);
+ const leg=Math.max(.85,Math.min(1.15,Number(a.legLength)||1));p.leftLeg.scale.y=leg;p.rightLeg.scale.y=leg;p.leftLeg.position.y=.43+(leg-1)*.19;p.rightLeg.position.y=.43+(leg-1)*.19;p.leftFoot.position.y=.06+(leg-1)*.22;p.rightFoot.position.y=.06+(leg-1)*.22;
+ const hs=a.headShape==='oval'?[.94,1.12,1]:a.headShape==='angular'?[1.08,.96,1.05]:[1,1,1],headWidth=THREE.MathUtils.clamp(Number(a.headWidth)||1,.9,1.12),headHeight=THREE.MathUtils.clamp(Number(a.headHeight)||1,.9,1.12);p.head.scale.set(hs[0]*headWidth,hs[1]*headHeight,hs[2]);p.hairCap.scale.set(hs[0]*headWidth,hs[1]*headHeight,hs[2]);root.userData.appeara
+===== function itemModel NOT FOUND =====
+===== function applyAvatarCosmetics @ 289132 =====
+ation.x=flex[index]||0;
+        if(thumb)next.rotation.z=index===0?-.13:-.04;
+        pivot.add(next);
+        pivot=next;
+        joints.push(next);
+      }
+    });
+    fingers.push({name,joints,thumb});
+    return root;
+  };
+  // Four individually jointed fingers: metacarpal knuckles, PIP and DIP pivots.
+  makeDigit('index',-.044,.071,[.041,.031,.024],.011,.105,[.055,.085]);
+  makeDigit('middle',-.015,.078,[.047,.035,.027],.0118,.035,[.05,.08]);
+  makeDigit('ring',.016,.074,[.044,.033,.025],.0112,-.045,[.06,.09]);
+  makeDigit('little',.043,.064,[.035,.026,.020],.0095,-.145,[.07,.10]);
+  // The opposable thumb has its own CMC/MCP/IP chain and a diagonal palm attachment.
+  makeDigit('thumb',-.050,.018,[.035,.028,.022],.012,.91,[.09,.12],true);
+  group.userData.skinMaterial=skin;
+  group.userData.nailMaterial=nailMaterial;
+  group.userData.creaseMaterial=creaseMaterial;
+  group.userData.fingerJoints=fingers;
+  group.userData.handQuality='articulated-five-digit-v2';
+  return group;
+}
+function disposeWardrobeGroup(g){if(!g)return;g.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);ms.forEach(m=>m.dispose());});}
+function applyAvatarCosmetics(root,equipped,appearance){
+ if(!root?.userData?.parts)return;const p=root.userData.parts,codes=(Array.isArray(equipped)?equipped:[]).map(v=>typeof v==='string'?v:v?.item_code).filter(Boolean);
+ const a={height:1,legLength:1,build:'standard',bodyWidth:1,headShape:'round',headWidth:1,headHeight:1,skin:'tone_3',...(appearance||{})},sig=JSON.stringify([codes,a,state.cosmeticCatalog.length]);if(root.userData.cosmeticSignature===sig)return;root.userData.cosmeticSignature=sig;
+ if(root.userData.cosmeticGroup){root.remove(root.userData.cosmeticGroup);disposeWardrobeGroup(root.userData.cosmeticGroup);}const group=new THREE.Group();root.add(group);root.userData.cosmeticGroup=group;
+ const b=p.base;p.shirtMaterial.color.setHex(b.shirt);p.pantsMaterial.color.setHex(b.pants);p.skinMaterial.color.setHex(b.skin);p.shoeMaterial.color.setHex(b.shoe);p.hairMaterial.color.setHex(b.hair);
+ const sk=AVATAR_SKIN_COLORS[a.skin]||AVATAR_SKIN_COLORS.tone_3;p.skinMaterial.color.setHex(sk);p.leftHand.userData.skinMaterial.color.setHex(sk);p.rightHand.userData.skinMaterial.color.setHex(sk);
+ const bodyScale=avatarAppearanceWidthScale(a),w=(a.build==='compact'?.94:a.build==='broad'?1.08:1)*bodyScale;p.torso.scale.set(w,1,1);p.shoulders.scale.set(w,.52,.78);p.hips.scale.set(w,.55,.8);
+ const leg=Math.max(.85,Math.min(1.15,Number(a.legLength)||1));p.leftLeg.scale.y=leg;p.rightLeg.scale.y=leg;p.leftLeg.position.y=.43+(leg-1)*.19;p.rightLeg.position.y=.43+(leg-1)*.19;p.leftFoot.position.y=.06+(leg-1)*.22;p.rightFoot.position.y=.06+(leg-1)*.22;
+ const hs=a.headShape==='oval'?[.94,1.12,1]:a.headShape==='angular'?[1.08,.96,1.05]:[1,1,1],headWidth=THREE.MathUtils.clamp(Number(a.headWidth)||1,.9,1.12),headHeight=THREE.MathUtils.clamp(Number(a.headHeight)||1,.9,1.12);p.head.scale.set(hs[0]*headWidth,hs[1]*headHeight,hs[2]);p.hairCap.scale.set(hs[0]*headWidth,hs[1]*headHeight,hs[2]);root.userData.appearance=a;root.scale.set(1,avatarAppearanceHeight(a),1);
+ const selected=codes.map(catItem).filter(Boolean),col=i=>new THREE.Color(i.color_hex||'#52647b'),matFor=i=>new THREE.MeshStandardMaterial({color:col(i),roughness:.56,metalness:.12});
+ const add=(geo,i,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{const mesh=new THREE.Mesh(geo,matFor(i));mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.set(rx,ry,rz);mesh.castShadow=true;group.add(mesh);};
+ for(const i of selected){const c=col(i),s=i.slot_key,v=Number(i.model_variant)||1;
+  if(s==='top'){p.shirtMaterial.color.copy(c);add(new THREE.BoxGeometry(.24,.045,.012),i,0,1.35,-.322);}
+  else if(s==='bottom'){p.pantsMaterial.color.copy(c);add(new THREE.BoxGeometry(.018,.36,.012),i,-.07,.83,-.245);add(new THREE.BoxGeometry(.018,.36,.012),i,.07,.83,-.245);}
+  else if(s==='outerwear'){if(!codes.some(code=>catItem(code)?.slot_key==='top'))p.shirtMaterial.color.copy(c);add(new THREE.BoxGeometry(.105,.68,.16),i,-.245,1.28,-.012,1,1,1,0,0,-.08);add(new THREE.BoxGeometry(.105,.68,.16),i,.245,1.28,-.012,1,1,1,0,0,.08);add(new THREE.BoxGeometry(.018,.38,.018),i,-.02,1.27,-.112);}
+  else if(s==='headwear'){add(new THREE.CylinderGeometry(.18,.22,.12,18),i,0,2.24,0);add(new THREE.CylinderGeometry(.27,.27,.025,20),i,0,2.18,0);}
+  else if(s==='hair'){p.hairMaterial.color.copy(c);if(v%3===0)add(new THREE.SphereGeometry(.19,14,10),i,0,1.91,.105,.9,1.45,.75);}
+  else if(s==='eyes'){for(const x of [-.082,.082]){add(new THREE.SphereGeometry(.043,12,10),i,x,2,-.204,1,1,.44);add(new THREE.SphereGeometry(.019,10,8),i,x,2,-.224,.8,.8,.35);}}
+  else if(s==='nose')add(new THREE.SphereGeometry(.035,10,8),i,0,1.94,-.226,.7,1,.68);
+  else if(s==='mouth')add(new THREE.BoxGeometry(.085,.018,.012),i,0,1.87,-.218);
+  else if(s==='ears'){for(const x of [-.235,.235])add(new THREE.SphereGeometry(.055,10,8),i,x,1.98,0,.75,1,.55);}
+  else if(s==='shoes')p.shoeMaterial.color.copy(c);
+  else if(s==='socks'){for(const x of [-.16,.16])add(new THREE.CylinderGeometry(.105,.105,.18,12),i,x,.27,0);}
+  else if(s==='gloves'){p.leftHand.userData.skinMaterial.color.copy(c);p.rightHand.userData.skinMaterial.color.copy(c);}
+  else if(s==='scarf'){add(new THREE.TorusGeometry(.115,.035,8,24),i,0,1.76,0,1,1,.8,Math.PI/2);add(new THREE.BoxGeometry(.07,.28,.04),i,.1,1.61,-.09,1,1,1,0,0,-.12);}
+  else if(s==='face_accessory')add(new THREE.BoxGeometry(.22,.075,.025),i,0,1.91,-.214);
+  else if(s==='eyewear'){for(const x of [-.082,.082])add(new THREE.TorusGeometry(.061,.009,6,18),i,x,2,-.222);add(new THREE.BoxGeometry(.045,.012,.012),i,0,2,-.224);}
+  else if(s==='bag'){add(new THREE.BoxGeometry(.28,.38,.14),i,0,1.08,.285);add(new THREE.BoxGeometry(.12,.05,.03),i,0,1.27,.205);}
+  else if(s==='neckwear')add(new THREE.TorusGeometry(.105,.018,8,22),i,0,1.77,0,1,1,.85,Math.PI/2);
+  else if(s==='wrist'){for(const x of [-.43,.43])add(new THREE.TorusGeometry(.057,.012,6,14),i,x,1.08,0,1,1,.7,Math.PI/2);}
+  else if(s==='legwear'){for(const x of [-.16,.16])add(new THREE.TorusGeometry(.105,.012,6,16),i,x,.49,0,1,1,.72,Math.PI/2);}
+  else if(s==='special')add(new THREE.OctahedronGeometry(.09),i,.23,1.57,-.12);
+ }
+}
+function currentEquipped(){return new Set((state.avatarEquippedItems||[]).map(v=>typeof v==='string'?v:v?.item_code).filter(Boolean));}
+function renderCatNav(){const nav=$('cosmetic-category-list');nav.innerHTML=COSMETIC_CATEGORIES.map(c=>'<button class="cosmetic-category-btn '+(state.cosmeticWorkspaceCategory===c[0]?'active':'')+'" data-cat="'+c[0]+'">'+c[1]+'</button>').join('');nav.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{state.cosmeticWorkspaceCategory=b.dataset.cat;renderCatNav();renderCosmeticItems();}));}
+function renderCosmeticItems(){
+ const g=$('cosmetic-item-grid');let a=(state.cosmeticCatalog||[]).filter(i=>(state.cosmeticWorkspaceMode!=='wardrobe'||state.cosmeticOwned.has(i.item_code))&&(state.cosmeticWorkspaceCategory==='all'||i.category_key===state.cosmeticWorkspaceCategory));
+ const q=state.cosmeticSearchText.toLowerCase();if(q)a=a.filter(i=>(i.item_name+' '+i.category_label+' '+i.item_code).toLowerCase().includes(q));
+ const sort=$('cosmetic-sort').value;a.sort((x,y)=>sort==='price_asc'?x.price_g-y.price_g:sort==='name_asc'?x.item_name.localeCompare(y.item_name,'ja'):y.price_g-x.price_g);
+ $('cosmetic-count').textContent=a.length+' ITEMS';if(!a.length){g.innerHTML='<div class="cosmetic-empty">商品がありません。</div>';return;}
+ const worn=currentEquipped();g.innerHTML=a.map(i=>{const owned=state.cosmeticOwned.has(i.item_code),wear=worn.has(i.item_code),label=state.cosmeticWorkspaceMode==='shop'?(owned?'購入済み':'購入する'):(wear?'着用中 · 外す':'着用する'),disabled=state.cosmeticWorkspaceMode==='shop'&&owned;return '<article class="cosmetic-item-card"><div class="cosmetic-item-swatch" style="--item-color:'+escCos(i.color_hex)+'"><i></i>'+(i.is_developer_signature?'<span class="cosmetic-item-tag">DEVELOPER</span>':'')+(i.is_layerable?'<span class="cosmetic-item-tag layer">◎</span>':'')+'</div><div class="cosmetic-item-info"><div class="cosmetic-item-name">'+escCos(i.i
+===== function createCosmetic NOT FOUND =====
+===== function buildPerson @ 81169 =====
+   nail.name=name+'_nail_'+index;
+      if(index<lengths.length-1){
+        const next=new THREE.Group();
+        next.name=name+(index===0?'_pip':'_dip');
+        next.position.y=length;
+        next.rotation.x=flex[index]||0;
+        if(thumb)next.rotation.z=index===0?-.13:-.04;
+        pivot.add(next);
+        pivot=next;
+        joints.push(next);
+      }
+    });
+    fingers.push({name,joints,thumb});
+    return root;
+  };
+  // Four individually jointed fingers: metacarpal knuckles, PIP and DIP pivots.
+  makeDigit('index',-.044,.071,[.041,.031,.024],.011,.105,[.055,.085]);
+  makeDigit('middle',-.015,.078,[.047,.035,.027],.0118,.035,[.05,.08]);
+  makeDigit('ring',.016,.074,[.044,.033,.025],.0112,-.045,[.06,.09]);
+  makeDigit('little',.043,.064,[.035,.026,.020],.0095,-.145,[.07,.10]);
+  // The opposable thumb has its own CMC/MCP/IP chain and a diagonal palm attachment.
+  makeDigit('thumb',-.050,.018,[.035,.028,.022],.012,.91,[.09,.12],true);
+  group.userData.skinMaterial=skin;
+  group.userData.nailMaterial=nailMaterial;
+  group.userData.creaseMaterial=creaseMaterial;
+  group.userData.fingerJoints=fingers;
+  group.userData.handQuality='articulated-five-digit-v2';
+  return group;
+}function buildPerson(parent,color=0x3b82f6){
+  const root=new THREE.Group();parent.add(root);
+  const shirt=mat(color,.72),pants=mat(0x475569,.86),skin=mat(0xf1c7a5,.9),shoe=mat(0x1e293b,.7),hair=mat(0x334155,.8);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.31,.38,.78,18),shirt);torso.position.y=1.24;torso.castShadow=true;root.add(torso);
+  const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.33,16,12),shirt);shoulders.scale.set(1,.52,.78);shoulders.position.y=1.58;root.add(shoulders);
+  const hips=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),pants);hips.scale.set(1,.55,.8);hips.position.y=.84;root.add(hips);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.16,12),skin);neck.position.y=1.72;root.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.235,20,16),skin);head.position.y=1.98;head.castShadow=true;root.add(head);
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.245,16,10,0,Math.PI*2,0,Math.PI*.52),hair);hairCap.position.y=2.08;root.add(hairCap);
+  const leftLeg=addRoundedLimb(root,.125,.54,pants,-.16,.43,0),rightLeg=addRoundedLimb(root,.125,.54,pants,.16,.43,0);
+  const leftFoot=addBox(root,.22,.12,.38,-.16,.12,.09,shoe,true,true),rightFoot=addBox(root,.22,.12,.38,.16,.12,.09,shoe,true,true);
+  const leftArm=addRoundedLimb(root,.095,.54,skin,-.405,1.25,0,.1),rightArm=addRoundedLimb(root,.095,.54,skin,.405,1.25,0,-.1);
+  const leftHand=buildFiveFingerHand(skin);leftHand.position.set(-.47,.96,0);root.add(leftHand);
+  const rightHand=buildFiveFingerHand(skin);rightHand.scale.x=-1;rightHand.position.set(.47,.96,0);root.add(rightHand);
+  root.userData.head=head;root.userData.parts={torso,shoulders,hips,neck,head,hairCap,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand,shirtMaterial:shirt,pantsMaterial:pants,skinMaterial:skin,shoeMaterial:shoe,hairMaterial:hair,base:{shirt:shirt.color.getHex(),pants:pants.color.getHex(),skin:skin.color.getHex(),shoe:shoe.color.getHex(),hair:hair.color.getHex()}};root.userData.rig={torso,hips,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand};root.userData.pose='stand';root.userData.walkState={phase:0,amount:0};leftFoot.position.y=.06;rightFoot.position.y=.06;
+  return root;
+}
+function applyAvatarPose(root,pose='stand'){
+  if(!root?.userData?.rig||root.userData.pose===pose)return;
+  const r=root.userData.rig;
+  for(const k of ['torso','hips','leftLeg','rightLeg','leftArm','rightArm'])r[k].rotation.set(0,0,0);
+  r.leftArm.rotation.z=.1;r.rightArm.rotation.z=-.1;
+  const appearance=root.userData.appearance||{},height=avatarAppearanceHeight(appearance),bodyScale=avatarAppearanceWidthScale(appearance);root.scale.set(1,height,1);
+  r.leftHand.position.set(-.47,.96,0);r.rightHand.position.set(.47,.96,0);
+  r.leftFoot.position.set(-.16,.06,.09);r.rightFoot.position.set(.16,.06,.09);
+  r.leftFoot.rotation.set(0,0,0);r.rightFoot.rotation.set(0,0,0);
+  if(root.userData.walkState)root.userData.walkState.amount=0;
+  if(pose==='sit_chair'||pose==='sit_sofa'||pose==='sit_cinema'){
+    r.leftLeg.rotation.x=-1.22;r.rightLeg.rotation.x=-1.22;
+    r.leftArm.rotation.x=-.78;r.rightArm.rotation.x=-.78;
+    r.leftHand.position.set(-.42,.87,-.26);r.rightHand.position.set(.42,.87,-.26);
+    r.torso.rotation.x=.04;
+  }else if(pose==='crouch'){
+    root.scale.set(1,height*.72,1);
+    r.leftLeg.rotation.x=-.62;r.rightLeg.rotation.x=-.62;
+    r.torso.rotation.x=-.12;
+    r.leftArm.rotation.x=-.22;r.rightArm.rotation.x=-.22;
+    r.leftHand.position.set(-.47,.78,-.12);r.rightHand.position.set(.47,.78,-.12);
+  }else if(pose==='jump'){
+    r.leftArm.rotation.z=.72;r.rightArm.rotation.z=-.72;
+  }
+  root.userData.pose=pose;
+}
+function updateAvatarLocomotion(root,dt,speed=0){
+    const rig=root?.userData?.rig;if(!rig)return;
+    const gait=root.userData.walkState||(root.userData.walkState={phase:0,amount:0});
+    const canWalk=root.userData.pose==='stand';
+    const target=canWalk&&speed>.09?THREE.MathUtils.clamp(speed/2.15,.12,1):0;
+    gait.amount+=(target-gait.amount)*Math.min(1,dt*(target>gait.amount?14:9));
+    if(canWalk){
+      rig.torso.rotation.x=0;
+      rig.leftArm.rotation.z=.1;rig.rightArm.rotation.z=-.1;
+    }
+    if(gait.amount>.002&&canWalk){
+      gait.phase+=dt*(6.25+Math.min(3.8,speed)*1.35);
+      const swing=Math.sin(gait.phase),liftL=Math.max(0,swing),liftR=Math.max(0,-swing),a=gait.amount;
+      rig.leftLeg.rotation.x=swing*.52*a;
+      rig.rightLeg.rotation.x=-swing*.52*a;
+      rig.leftArm.rotation.x=-swing*.31*a;
+      rig.rightArm.rotation.x=swing*.31*a;
+      rig.leftFoot.position.set(-.16,.06+liftL*.085*a,.09-swing*.12*a);
+      rig.rightFoot.position.set(.16,.06+liftR*.085*a,.09+swing*.12*a);
+      rig.leftFoot.rotation.x=-liftL*.16*a;
+      rig.rightFoot.rotation.x=-liftR*.16*a;
+      rig.leftHand.position.set(-.47,.96,swing*.075*a);
+      rig.rightHand.position.set(.47,.96,-swing*.075*a);
+    }else if(gait.amount<=.002&&canWalk){
+      gait.amount=0;
+      rig.leftLeg.rotation.x=0;rig.rightLeg.rotation.x=0;
+      rig.leftArm.rotation.x=0;rig.rightArm.rotation.x=0;
+      rig.leftFoot.position.set(-.16,.06,.09);rig.rightFoot.position.set(.16,.06,.09);
+      rig.leftFoot.rotation.set(0,0,0);rig.rightFoot.rotation.set(0,0,0);
+      rig.leftHand.position.set(-.47,.96,0);rig.rightHand.position.set(.47,.96,0);
+    }
+  }
+function makeNameSprite(label){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='rgba(255,255,255,.96)';ctx.strokeStyle='#d6deea';ctx.lineWidth=5;roundRect(ctx,8,10,496,108,45);ctx.fill();ctx.stroke();ctx.fillStyle='#263449';ctx.font='bold 46px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(label).slice(0,20),256,64,450);const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));s.scale.set(1.45,.36,1);s.position.y=2.42;return s;}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+const classroomPCGeometryCache=new Map();
+const classroomPCDisplayTextures=new Map();
+const classroomPCDisplayMaterials=new Map();
+let classroomPCKeyGeometry=null;
+let classroomPCKeyMaterial=null;
+let classroomPCMouseGeometry=null;
+let classroomPCMouseMaterial=null;
+function getClassroomPCDisplayMaterial(room='terminal'){
+    const key=room==='game1'?'game1':'terminal';
+    if(classroomPCDisplayMaterials.has(key))return classroomPCDisplayMaterials.get(key);
+    const c=document.createElement('canvas');c.width=768;c.height=432;
+    const ctx=c.getContext('2d');
+    const bg=ctx.createLinearGradient(0,0,768,432);
+    if(key==='game1'){bg.addColorStop(0,'#102b35');bg.addColorStop(.55,'#1e5960');bg.addColorStop(1,'#162f43');}
+    else{bg.addColorStop(0,'#122d45');bg.addColorStop(.55,'#23637a');bg.addColorStop(1,'#1a3858');}
+    ctx.fillStyle=bg;ctx.fillRect(0,0,768,43
+===== function toggleCosmeticWear @ 306970 =====
+ms:copiedItems;
+   state.avatarAppearance={...snapshotAppearance,...(row?.appearance||{})};
+   if(state.playerAvatar)applyAvatarCosmetics(state.playerAvatar,state.avatarEquippedItems,state.avatarAppearance);
+   syncAvatarCameraHeight();
+   if(state.cosmeticPreviewRoot){applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);state.cosmeticPreviewOrbit?.fit?.();}
+   renderEquipped();renderCosmeticItems();setWardrobeStatus('着用・外見設定をSupabaseへ保存しました。');
+   if(state.worldChannel)await trackPresence(true);
+  }
+  return true;
+ }).catch(e=>{if(revision===state.avatarSaveRevision){setWardrobeStatus(e.message||'保存できませんでした。',true);toast(e.message||'保存できませんでした。');}return false;});
+ state.avatarSaveChain=next;return next;
+}
+function scheduleAvatarStyleSave(immediate=false){
+ if(state.avatarSaveTimer)clearTimeout(state.avatarSaveTimer);
+ state.avatarSaveTimer=0;
+ if(immediate)return saveAvatarStyle(state.avatarEquippedItems,state.avatarAppearance);
+ setWardrobeStatus('変更を保存しています…');
+ state.avatarSaveTimer=setTimeout(()=>{state.avatarSaveTimer=0;saveAvatarStyle(state.avatarEquippedItems,state.avatarAppearance);},220);
+ return Promise.resolve(true);
+}
+async function toggleCosmeticWear(code){const item=catItem(code);if(!item||!state.cosmeticOwned.has(code))return;const next=[...(state.avatarEquippedItems||[])],idx=next.findIndex(v=>(typeof v==='string'?v:v.item_code)===code);if(idx>=0)next.splice(idx,1);else{const same=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key===item.slot_key);if(item.slot_key==='outerwear'&&item.is_layerable&&same.length<2&&same.every(v=>catItem(typeof v==='string'?v:v.item_code)?.is_layerable))next.push({item_code:code});else{const keep=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key!==item.slot_key);keep.push({item_code:code});next.splice(0,next.length,...keep);}}await saveAvatarStyle(next,state.avatarAppearance);}
+async function saveCosmeticAppearance(){const a={...state.avatarAppearance,height:Number($('cosmetic-height').value),legLength:Number($('cosmetic-leg').value),build:$('cosmetic-build').value,bodyWidth:Number($('cosmetic-body-width').value),headShape:$('cosmetic-head').value,headWidth:Number($('cosmetic-head-width').value),headHeight:Number($('cosmetic-head-height').value),skin:$('cosmetic-skin').value};return saveAvatarStyle(state.avatarEquippedItems,a);}
+function bindCosmeticWorkspace(){
+ $('cosmetic-workspace-close').addEventListener('click',closeCosmeticWorkspace);$('cosmetic-search').addEventListener('input',e=>{state.cosmeticSearchText=e.target.value.toLowerCase();renderCosmeticItems();});$('cosmetic-sort').addEventListener('change',renderCosmeticItems);
+ $('cosmetic-item-grid').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='buy')await buyCosmetic(b.dataset.code);else await toggleCosmeticWear(b.dataset.code);});
+ $('cosmetic-equipped-list').addEventListener('click',async e=>{const b=e.target.closest('[data-off]');if(b)await toggleCosmeticWear(b.dataset.off);});
+ $('cosmetic-preview-reset').addEventListener('click',()=>state.cosmeticPreviewOrbit?.reset?.());
+ const live=(saveNow=false)=>{
+  state.avatarAppearance={...state.avatarAppearance,height:Number($('cosmetic-height').value),legLength:Number($('cosmetic-leg').value),build:$('cosmetic-build').value,bodyWidth:Number($('cosmetic-body-width').value),headShape:$('cosmetic-head').value,headWidth:Number($('cosmetic-head-width').value),headHeight:Number($('cosmetic-head-height').value),skin:$('cosmetic-skin').value};
+  $('cosmetic-height-value').textContent=Math.round(state.avatarAppearance.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(state.avatarAppearance.legLength*100)+'%';$('cosmetic-body-width-value').textContent=Math.round(state.avatarAppearance.bodyWidth*100)+'%';$('cosmetic-head-width-value').textContent=Math.round(state.avatarAppearance.headWidth*100)+'%';$('cosmetic-head-height-value').textContent=Math.round(state.avatarAppearance.headHeight*100)+'%';
+  if(state.playerAvatar)applyAvatarCosmetics(state.playerAvatar,state.avatarEquippedItems,state.avatarAppearance);syncAvatarCameraHeight();
+  if(state.cosmeticPreviewRoot){applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);state.cosmeticPreviewOrbit?.fit?.();}
+  scheduleAvatarStyleSave(saveNow);
+ };
+ ['cosmetic-height','cosmetic-leg','cosmetic-build','cosmetic-body-width','cosmetic-head','cosmetic-head-width','cosmetic-head-height','cosmetic-skin'].forEach(id=>{$(id).addEventListener('input',()=>live(false));$(id).addEventListener('change',()=>live(true));});
+}
+function bindUI(){
+  $('terminal-search-choice').addEventListener('click',()=>openTerminalWebsite('search'));$('terminal-video-choice').addEventListener('click',()=>openTerminalWebsite('video'));$('terminal-local-video-choice').addEventListener('click',chooseLocalTerminalVideo);$('terminal-local-video-file').addEventListener('change',e=>playLocalTerminalVideo(e.target.files?.[0]));$('terminal-pc-home').addEventListener('click',showTerminalPcChooser);$('terminal-pc-close').addEventListener('click',closeTerminalPc);$('terminal-pc-modal').addEventListener('click',e=>{if(e.target===$('terminal-pc-modal'))closeTerminalPc();});
+  $('details-button').addEventListener('click',()=>{const m=$('profile-menu');m.classList.toggle('show');$('details-button').setAttribute('aria-expanded',m.classList.contains('show')?'true':'false');});
+  $('menu-chat').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('details-button').setAttribute('aria-expanded','false');document.dispatchEvent(new Event('classroom:open-chat'));});
+  $('menu-signout').addEventListener('click',async()=>{exitBuildMode();exitWorldPointerLock();await state.supabase.auth.signOut();location.reload();});
+  $('auth-submit').addEventListener('click',submitAuth);$('auth-switch').addEventListener('click',switchAuthMode);$('auth-email').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth();});
+  $('menu-return-terminal').addEventListener('click',returnToTerminalStart);$('menu-profile').addEventListener('click',()=>{$('profile-menu').classList.remove('show');openProfileModal(false);});$('menu-shop').addEventListener('click',()=>openCosmeticWorkspace('shop'));$('profile-open-wardrobe').addEventListener('click',()=>openCosmeticWorkspace('wardrobe'));bindCosmeticWorkspace();$('menu-build-mode').addEventListener('click',()=>enterBuildMode());$('build-exit').addEventListener('click',exitBuildMode);$('build-select-tool').addEventListener('click',()=>{state.buildAction='select';updateBuildPanel();});$('build-delete-tool').addEventListener('click',()=>{state.buildAction=state.buildAction==='delete'?'place':'delete';state.selectedBuildable=null;updateBuildPanel();});$('build-grow-tool').addEventListener('click',()=>transformSelectedBuildable('grow'));$('build-shrink-tool').addEventListener('click',()=>transformSelectedBuildable('shrink'));$('build-rotation-range').addEventListener('input',e=>setSelectedRotation(Number(e.target.value),false));$('build-rotation-range').addEventListener('change',e=>setSelectedRotation(Number(e.target.value),true));$('build-rotation-number').addEventListener('change',e=>{const v=Math.max(0,Math.min(359.999,Number(e.target.value)||0));setSelectedRotation(v,true);});document.querySelectorAll('[data-build-type]').forEach(b=>b.addEventListener('click',()=>{state.buildTool=b.dataset.buildType;state.buildAction='place';state.selectedBuildable=null;updateBuildPanel();}));
+  $('menu-settings').addEventListener('click',()=>{$('profile-menu').classList.remove('show');exitWorldPointerLock();$('settings-account-email').value=state.user?.email||'';$('settings-modal').classList.add('show');});
+  $('settings-profile').addEventListener('click',()=>{$('settings-modal').classList.remove('show');openProfileModal(false);});$('settings-close').addEventListener('click',()=>$('settings-modal').classList.remove('show'));
+  $('menu-rules').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('notice-modal').classList.add('show');});$('close-notice').addEventListener('
+===== function saveAvatarStyle @ 304761 =====
+dy.style.overflow='';stopCosmeticPreview();clearKeys();}
+async function buyCosmetic(code){const item=catItem(code);if(!item||state.cosmeticOwned.has(code))return;if(!confirm(item.item_name+' を '+item.price_g.toLocaleString('ja-JP')+' G で購入しますか？'))return;try{const {data,error}=await state.supabase.rpc('classroom_cosmetic_purchase',{p_item_code:code});if(error)throw error;state.walletBalanceG=Number(rpcRow(data)?.balance_g)||0;state.cosmeticOwned.add(code);updateGDisplay();renderCosmeticItems();toast('購入しました。着用はプロフィールから選択してください。');}catch(e){toast(e.message||'購入できませんでした。');}}
+function applyAvatarStyleLocally(items,appearance){
+ state.avatarEquippedItems=Array.isArray(items)?items:[];
+ state.avatarAppearance={height:1,legLength:1,build:'standard',bodyWidth:1,headShape:'round',headWidth:1,headHeight:1,skin:'tone_3',...(appearance||{})};
+ if(state.playerAvatar)applyAvatarCosmetics(state.playerAvatar,state.avatarEquippedItems,state.avatarAppearance);
+ syncAvatarCameraHeight();
+ if(state.cosmeticPreviewRoot){applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);state.cosmeticPreviewOrbit?.fit?.();}
+ renderEquipped();renderCosmeticItems();
+}
+async function saveAvatarStyle(items,appearance){
+ const copiedItems=(Array.isArray(items)?items:[]).map(v=>typeof v==='string'?v:{item_code:v?.item_code}).filter(v=>typeof v==='string'||v?.item_code);
+ const snapshotAppearance={height:1,legLength:1,build:'standard',bodyWidth:1,headShape:'round',headWidth:1,headHeight:1,skin:'tone_3',...(appearance||{})};
+ applyAvatarStyleLocally(copiedItems,snapshotAppearance);
+ const revision=(state.avatarSaveRevision||0)+1;state.avatarSaveRevision=revision;
+ const previous=state.avatarSaveChain||Promise.resolve(true);
+ const next=previous.catch(()=>false).then(async()=>{
+  if(revision!==state.avatarSaveRevision)return true;
+  setWardrobeStatus('Supabaseへ保存中…');
+  const {data,error}=await state.supabase.rpc('classroom_avatar_save',{p_equipped_items:copiedItems,p_appearance:snapshotAppearance});
+  if(error)throw error;
+  const row=rpcRow(data);
+  if(revision===state.avatarSaveRevision){
+   state.avatarEquippedItems=Array.isArray(row?.equipped_items)?row.equipped_items:copiedItems;
+   state.avatarAppearance={...snapshotAppearance,...(row?.appearance||{})};
+   if(state.playerAvatar)applyAvatarCosmetics(state.playerAvatar,state.avatarEquippedItems,state.avatarAppearance);
+   syncAvatarCameraHeight();
+   if(state.cosmeticPreviewRoot){applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);state.cosmeticPreviewOrbit?.fit?.();}
+   renderEquipped();renderCosmeticItems();setWardrobeStatus('着用・外見設定をSupabaseへ保存しました。');
+   if(state.worldChannel)await trackPresence(true);
+  }
+  return true;
+ }).catch(e=>{if(revision===state.avatarSaveRevision){setWardrobeStatus(e.message||'保存できませんでした。',true);toast(e.message||'保存できませんでした。');}return false;});
+ state.avatarSaveChain=next;return next;
+}
+function scheduleAvatarStyleSave(immediate=false){
+ if(state.avatarSaveTimer)clearTimeout(state.avatarSaveTimer);
+ state.avatarSaveTimer=0;
+ if(immediate)return saveAvatarStyle(state.avatarEquippedItems,state.avatarAppearance);
+ setWardrobeStatus('変更を保存しています…');
+ state.avatarSaveTimer=setTimeout(()=>{state.avatarSaveTimer=0;saveAvatarStyle(state.avatarEquippedItems,state.avatarAppearance);},220);
+ return Promise.resolve(true);
+}
+async function toggleCosmeticWear(code){const item=catItem(code);if(!item||!state.cosmeticOwned.has(code))return;const next=[...(state.avatarEquippedItems||[])],idx=next.findIndex(v=>(typeof v==='string'?v:v.item_code)===code);if(idx>=0)next.splice(idx,1);else{const same=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key===item.slot_key);if(item.slot_key==='outerwear'&&item.is_layerable&&same.length<2&&same.every(v=>catItem(typeof v==='string'?v:v.item_code)?.is_layerable))next.push({item_code:code});else{const keep=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key!==item.slot_key);keep.push({item_code:code});next.splice(0,next.length,...keep);}}await saveAvatarStyle(next,state.avatarAppearance);}
+async function saveCosmeticAppearance(){const a={...state.avatarAppearance,height:Number($('cosmetic-height').value),legLength:Number($('cosmetic-leg').value),build:$('cosmetic-build').value,bodyWidth:Number($('cosmetic-body-width').value),headShape:$('cosmetic-head').value,headWidth:Number($('cosmetic-head-width').value),headHeight:Number($('cosmetic-head-height').value),skin:$('cosmetic-skin').value};return saveAvatarStyle(state.avatarEquippedItems,a);}
+function bindCosmeticWorkspace(){
+ $('cosmetic-workspace-close').addEventListener('click',closeCosmeticWorkspace);$('cosmetic-search').addEventListener('input',e=>{state.cosmeticSearchText=e.target.value.toLowerCase();renderCosmeticItems();});$('cosmetic-sort').addEventListener('change',renderCosmeticItems);
+ $('cosmetic-item-grid').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='buy')await buyCosmetic(b.dataset.code);else await toggleCosmeticWear(b.dataset.code);});
+ $('cosmetic-equipped-list').addEventListener('click',async e=>{const b=e.target.closest('[data-off]');if(b)await toggleCosmeticWear(b.dataset.off);});
+ $('cosmetic-preview-reset').addEventListener('click',()=>state.cosmeticPreviewOrbit?.reset?.());
+ const live=(saveNow=false)=>{
+  state.avatarAppearance={...state.avatarAppearance,height:Number($('cosmetic-height').value),legLength:Number($('cosmetic-leg').value),build:$('cosmetic-build').value,bodyWidth:Number($('cosmetic-body-width').value),headShape:$('cosmetic-head').value,headWidth:Number($('cosmetic-head-width').value),headHeight:Number($('cosmetic-head-height').value),skin:$('cosmetic-skin').value};
+  $('cosmetic-height-value').textContent=Math.round(state.avatarAppearance.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(state.avatarAppearance.legLength*100)+'%';$('cosmetic-body-width-value').textContent=Math.round(state.avatarAppearance.bodyWidth*100)+'%';$('cosmetic-head-width-value').textContent=Math.round(state.avatarAppearance.headWidth*100)+'%';$('cosmetic-head-height-value').textContent=Math.round(state.avatarAppearance.headHeight*100)+'%';
+  if(state.playerAvatar)applyAvatarCosmetics(state.playerAvatar,state.avatarEquippedItems,state.avatarAppearance);syncAvatarCameraHeight();
+  if(state.cosmeticPreviewRoot){applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);state.cosmeticPreviewOrbit?.fit?.();}
+  scheduleAvatarStyleSave(saveNow);
+ };
+ ['cosmetic-height','cosmetic-leg','cosmetic-build','cosmetic-body-width','cosmetic-head','cosmetic-head-width','cosmetic-head-height','cosmetic-skin'].forEach(id=>{$(id).addEventListener('input',()=>live(false));$(id).addEventListener('change',()=>live(true));});
+}
+function bindUI(){
+  $('terminal-search-choice').addEventListener('click',()=>openTerminalWebsite('search'));$('terminal-video-choice').addEventListener('click',()=>openTerminalWebsite('video'));$('terminal-local-video-choice').addEventListener('click',chooseLocalTerminalVideo);$('terminal-local-video-file').addEventListener('change',e=>playLocalTerminalVideo(e.target.files?.[0]));$('terminal-pc-home').addEventListener('click',showTerminalPcChooser);$('terminal-pc-close').addEventListener('click',closeTerminalPc);$('terminal-pc-modal').addEventListener('click',e=>{if(e.target===$('terminal-pc-modal'))closeTerminalPc();});
+  $('details-button').addEventListener('click',()=>{const m=$('profile-menu');m.classList.toggle('show');$('details-button').setAttribute('aria-expanded',m.classList.contains('show')?'true':'false');});
+  $('menu-chat').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('details-button').setAttribute('aria-expanded','false');document.dispatchEvent(new Event('classroom:open-chat'));});
+  $('menu-signout').addEventListener('click',async()=>{exitBuildMode();exitWorldPointerLock();await state.supabase.auth.signOut();location.reload();});
+  $('auth-submit').addEventListener('click',submitAuth);$('auth-switch').addEventListener('click',switchAuthMode);$('aut
+===== function loadAvatarWardrobeData @ 284517 =====
+clamp(build*avatarAppearanceWidthScale(a),.82,1.24);}
+function getAvatarViewHeight(){return (state.crouched?1.08:1.68)*avatarAppearanceHeight();}
+function getAvatarCollisionHeight(){return (state.crouched?1.22:1.78)*avatarAppearanceHeight();}
+function getAvatarCollisionRadius(){return THREE.MathUtils.clamp(.34*avatarAppearanceBodyWidth(),.29,.43);}
+function syncAvatarCameraHeight(){if(!state.camera||state.seatedAt)return;state.camera.position.y=(Number(state.cinemaGroundY)||0)+getAvatarViewHeight()+Math.max(0,Number(state.jumpHeight)||0);}
+
+function rpcRow(d){return Array.isArray(d)?d[0]||null:d||null;}
+function escCos(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function catItem(code){return state.cosmeticCatalog.find(v=>v.item_code===code)||null;}
+function setWardrobeStatus(s,bad=false){const e=$('cosmetic-save-status');if(e){e.textContent=s;e.style.color=bad?'#b42332':'#66758a';}}
+function updateGDisplay(){const s='G '+(Number(state.walletBalanceG)||0).toLocaleString('ja-JP');if($('cosmetic-g-balance'))$('cosmetic-g-balance').textContent=s;if($('menu-shop-balance'))$('menu-shop-balance').textContent=s;}
+async function loadAvatarWardrobeData(){
+ if(!state.supabase||!state.user)return;
+ try{const r=await Promise.all([state.supabase.rpc('classroom_arcade_get_wallet'),state.supabase.from('classroom_cosmetic_catalog').select('*').order('price_g',{ascending:false}),state.supabase.from('classroom_cosmetic_inventory').select('item_code'),state.supabase.rpc('classroom_avatar_get')]);
+  for(const x of r)if(x.error)throw x.error;state.walletBalanceG=Number(rpcRow(r[0].data)?.balance_g)||0;state.cosmeticCatalog=r[1].data||[];state.cosmeticOwned=new Set((r[2].data||[]).map(v=>v.item_code));
+  const saved=rpcRow(r[3].data);state.avatarEquippedItems=Array.isArray(saved?.equipped_items)?saved.equipped_items:[];state.avatarAppearance={height:1,legLength:1,build:'standard',bodyWidth:1,headShape:'round',headWidth:1,headHeight:1,skin:'tone_3',...(saved?.appearance||{})};updateGDisplay();syncAvatarCameraHeight();
+  if(typeof applyLocalProfileToAvatar==='function')applyLocalProfileToAvatar();if(state.worldChannel)trackPresence(true);
+ }catch(e){console.warn('wardrobe load',e);toast('ショップ情報を読み込めませんでした。通信を確認してください。');}
+}
+function buildFiveFingerHand(baseSkin){
+  const group=new THREE.Group();
+  const skin=baseSkin.clone();
+  skin.roughness=.72;
+  skin.metalness=0;
+  const nailMaterial=new THREE.MeshStandardMaterial({color:0xe6c8bb,roughness:.52,metalness:0});
+  const creaseMaterial=new THREE.MeshStandardMaterial({color:0x8a6658,roughness:.95,transparent:true,opacity:.18,depthWrite:false});
+  const addMesh=(geometry,material,parent=group,position=null,scale=null)=>{
+    const mesh=new THREE.Mesh(geometry,material);
+    if(position)mesh.position.set(position[0],position[1],position[2]);
+    if(scale)mesh.scale.set(scale[0],scale[1],scale[2]);
+    mesh.castShadow=true;
+    mesh.receiveShadow=true;
+    parent.add(mesh);
+    return mesh;
+  };
+  const palm=addMesh(new THREE.SphereGeometry(1,32,24),skin,group,[-.001,.019,0],[.068,.078,.026]);
+  palm.name='palm';
+  const thenar=addMesh(new THREE.SphereGeometry(1,24,18),skin,group,[-.039,-.004,.011],[.029,.044,.023]);
+  thenar.name='thenar';
+  const wrist=addMesh(new THREE.CylinderGeometry(.027,.034,.058,20,2),skin,group,[0,-.061,0],[1,1,.84]);
+  wrist.name='wrist';
+  const fingers=[];
+  const makeDigit=(name,x,y,lengths,radius,splay=0,flex=[.055,.085],thumb=false)=>{
+    const root=new THREE.Group();
+    root.name=name+'_mcp';
+    root.position.set(x,y,.004);
+    root.rotation.z=splay;
+    group.add(root);
+    const joints=[root];
+    let pivot=root;
+    lengths.forEach((length,index)=>{
+      const r=radius*(1-index*.17);
+      addMesh(new THREE.SphereGeometry(1,18,14),skin,pivot,[0,0,0],[r*1.02,r*1.02,r*.9]).name=name+'_joint_'+index;
+      const phalanx=addMesh(new THREE.SphereGeometry(1,20,16),skin,pivot,[0,length*.47,0],[r*.88,length*.57,r*.78]);
+      phalanx.name=name+'_phalanx_'+index;
+      if(index<2){
+        const crease=addMesh(new THREE.TorusGeometry(r*.76,.00155,5,16),creaseMaterial,pivot,[0,length*.91,r*.72]);
+        crease.rotation.x=Math.PI/2;
+        crease.name=name+'_crease_'+index;
+      }
+      const nail=addMesh(new THREE.SphereGeometry(1,16,12),nailMaterial,pivot,[0,length*.68,r*.76],[r*.48,length*.19,.0018]);
+      nail.name=name+'_nail_'+index;
+      if(index<lengths.length-1){
+        const next=new THREE.Group();
+        next.name=name+(index===0?'_pip':'_dip');
+        next.position.y=length;
+        next.rotation.x=flex[index]||0;
+        if(thumb)next.rotation.z=index===0?-.13:-.04;
+        pivot.add(next);
+        pivot=next;
+        joints.push(next);
+      }
+    });
+    fingers.push({name,joints,thumb});
+    return root;
+  };
+  // Four individually jointed fingers: metacarpal knuckles, PIP and DIP pivots.
+  makeDigit('index',-.044,.071,[.041,.031,.024],.011,.105,[.055,.085]);
+  makeDigit('middle',-.015,.078,[.047,.035,.027],.0118,.035,[.05,.08]);
+  makeDigit('ring',.016,.074,[.044,.033,.025],.0112,-.045,[.06,.09]);
+  makeDigit('little',.043,.064,[.035,.026,.020],.0095,-.145,[.07,.10]);
+  // The opposable thumb has its own CMC/MCP/IP chain and a diagonal palm attachment.
+  makeDigit('thumb',-.050,.018,[.035,.028,.022],.012,.91,[.09,.12],true);
+  group.userData.skinMaterial=skin;
+  group.userData.nailMaterial=nailMaterial;
+  group.userData.creaseMaterial=creaseMaterial;
+  group.userData.fingerJoints=fingers;
+  group.userData.handQuality='articulated-five-digit-v2';
+  return group;
+}
+function disposeWardrobeGroup(g){if(!g)return;g.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);ms.forEach(m=>m.dispose());});}
+function applyAvatarCosmetics(root,equipped,appearance){
+ if(!root?.userData?.parts)return;const p=root.userData.parts,codes=(Array.isArray(equipped)?equipped:[]).map(v=>typeof v==='string'?v:v?.item_code).filter(Boolean);
+ const a={height:1,legLength:1,build:'standard',bodyWidth:1,headShape:'round',headWidth:1,headHeight:1,skin:'tone_3',...(appearance||{})},sig=JSON.stringify([codes,a,state.cosmeticCatalog.length]);if(root.userData.cosmeticSignature===sig)return;root.userData.cosmeticSignature=sig;
+ if(root.userData.cosmeticGroup){root.remove(root.userData.cosmeticGroup);disposeWardrobeGroup(root.userData.cosmeticGroup);}const group=new THREE.Group();root.add(group);root.userData.cosmeticGroup=group;
+ const b=p.base;p.shirtMaterial.color.setHex(b.shirt);p.pantsMaterial.color.setHex(b.pants);p.skinMaterial.color.setHex(b.skin);p.shoeMaterial.color.setHex(b.shoe);p.hairMaterial.color.setHex(b.hair);
+ const sk=AVATAR_SKIN_COLORS[a.skin]||AVATAR_SKIN_COLORS.tone_3;p.skinMaterial.color.setHex(sk);p.leftHand.userData.skinMaterial.color.setHex(sk);p.rightHand.userData.skinMaterial.color.setHex(sk);
+ const bodyScale=avatarAppearanceWidthScale(a),w=(a.build==='compact'?.94:a.build==='broad'?1.08:1)*bodyScale;p.torso.scale.set(w,1,1);p.shoulders.scale.set(w,.52,.78);p.hips.scale.set(w,.55,.8);
+ const leg=Math.max(.85,Math.min(1.15,Number(a.legLength)||1));p.leftLeg.scale.y=leg;p.rightLeg.scale.y=leg;p.leftLeg.position.y=.43+(leg-1)*.19;p.rightLeg.position.y=.43+(leg-1)*.19;p.leftFoot.position.y=.06+(leg-1)*.22;p.rightFoot.position.y=.06+(leg-1)*.22;
+ const hs=a.headShape==='oval'?[.94,1.12,1]:a.headShape==='angular'?[1.08,.96,1.05]:[1,1,1],headWidth=THREE.MathUtils.clamp(Number(a.headWidth)||1,.9,1.12),headHeight=THREE.MathUtils.clamp(Number(a.headHeight)||1,.9,1.12);p.head.scale.set(hs[0]*headWidth,hs[1]*headHeight,hs[2]);p.hairCap.scale.set(hs[0]*headWidth,hs[1]*headHeight,hs[2]);root.userData.appearance=a;root.scale.set(1,avatarAppearanceHeight(a),1);
+ const selected=codes.map(catItem).filter(Boolean),col=i=>new THREE.Color(i.color_hex||'#52647b'),matFor=i=>new THREE.MeshStandardMaterial({color:col(i),roughness:.56,metalness:.12});
+ const add=(geo,i,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{const mesh=new THREE.Mesh(geo,matFor(i));mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.set(rx,ry,rz);mesh.castShadow=true;group.add(mesh);};
+ for(
+===== function bindUI @ 310447 =====
+$('cosmetic-head-width').value),headHeight:Number($('cosmetic-head-height').value),skin:$('cosmetic-skin').value};
+  $('cosmetic-height-value').textContent=Math.round(state.avatarAppearance.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(state.avatarAppearance.legLength*100)+'%';$('cosmetic-body-width-value').textContent=Math.round(state.avatarAppearance.bodyWidth*100)+'%';$('cosmetic-head-width-value').textContent=Math.round(state.avatarAppearance.headWidth*100)+'%';$('cosmetic-head-height-value').textContent=Math.round(state.avatarAppearance.headHeight*100)+'%';
+  if(state.playerAvatar)applyAvatarCosmetics(state.playerAvatar,state.avatarEquippedItems,state.avatarAppearance);syncAvatarCameraHeight();
+  if(state.cosmeticPreviewRoot){applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);state.cosmeticPreviewOrbit?.fit?.();}
+  scheduleAvatarStyleSave(saveNow);
+ };
+ ['cosmetic-height','cosmetic-leg','cosmetic-build','cosmetic-body-width','cosmetic-head','cosmetic-head-width','cosmetic-head-height','cosmetic-skin'].forEach(id=>{$(id).addEventListener('input',()=>live(false));$(id).addEventListener('change',()=>live(true));});
+}
+function bindUI(){
+  $('terminal-search-choice').addEventListener('click',()=>openTerminalWebsite('search'));$('terminal-video-choice').addEventListener('click',()=>openTerminalWebsite('video'));$('terminal-local-video-choice').addEventListener('click',chooseLocalTerminalVideo);$('terminal-local-video-file').addEventListener('change',e=>playLocalTerminalVideo(e.target.files?.[0]));$('terminal-pc-home').addEventListener('click',showTerminalPcChooser);$('terminal-pc-close').addEventListener('click',closeTerminalPc);$('terminal-pc-modal').addEventListener('click',e=>{if(e.target===$('terminal-pc-modal'))closeTerminalPc();});
+  $('details-button').addEventListener('click',()=>{const m=$('profile-menu');m.classList.toggle('show');$('details-button').setAttribute('aria-expanded',m.classList.contains('show')?'true':'false');});
+  $('menu-chat').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('details-button').setAttribute('aria-expanded','false');document.dispatchEvent(new Event('classroom:open-chat'));});
+  $('menu-signout').addEventListener('click',async()=>{exitBuildMode();exitWorldPointerLock();await state.supabase.auth.signOut();location.reload();});
+  $('auth-submit').addEventListener('click',submitAuth);$('auth-switch').addEventListener('click',switchAuthMode);$('auth-email').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth();});
+  $('menu-return-terminal').addEventListener('click',returnToTerminalStart);$('menu-profile').addEventListener('click',()=>{$('profile-menu').classList.remove('show');openProfileModal(false);});$('menu-shop').addEventListener('click',()=>openCosmeticWorkspace('shop'));$('profile-open-wardrobe').addEventListener('click',()=>openCosmeticWorkspace('wardrobe'));bindCosmeticWorkspace();$('menu-build-mode').addEventListener('click',()=>enterBuildMode());$('build-exit').addEventListener('click',exitBuildMode);$('build-select-tool').addEventListener('click',()=>{state.buildAction='select';updateBuildPanel();});$('build-delete-tool').addEventListener('click',()=>{state.buildAction=state.buildAction==='delete'?'place':'delete';state.selectedBuildable=null;updateBuildPanel();});$('build-grow-tool').addEventListener('click',()=>transformSelectedBuildable('grow'));$('build-shrink-tool').addEventListener('click',()=>transformSelectedBuildable('shrink'));$('build-rotation-range').addEventListener('input',e=>setSelectedRotation(Number(e.target.value),false));$('build-rotation-range').addEventListener('change',e=>setSelectedRotation(Number(e.target.value),true));$('build-rotation-number').addEventListener('change',e=>{const v=Math.max(0,Math.min(359.999,Number(e.target.value)||0));setSelectedRotation(v,true);});document.querySelectorAll('[data-build-type]').forEach(b=>b.addEventListener('click',()=>{state.buildTool=b.dataset.buildType;state.buildAction='place';state.selectedBuildable=null;updateBuildPanel();}));
+  $('menu-settings').addEventListener('click',()=>{$('profile-menu').classList.remove('show');exitWorldPointerLock();$('settings-account-email').value=state.user?.email||'';$('settings-modal').classList.add('show');});
+  $('settings-profile').addEventListener('click',()=>{$('settings-modal').classList.remove('show');openProfileModal(false);});$('settings-close').addEventListener('click',()=>$('settings-modal').classList.remove('show'));
+  $('menu-rules').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('notice-modal').classList.add('show');});$('close-notice').addEventListener('click',()=>$('notice-modal').classList.remove('show'));
+  $('menu-emergency').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('settings-modal').classList.add('show');renderEscapeImagePreview();});
+  $('escape-image-upload-button').addEventListener('click',()=>$('escape-image-file').click());$('escape-image-file').addEventListener('change',e=>uploadEscapeImage(e.target.files?.[0]));$('escape-image-remove').addEventListener('click',removeEscapeImage);$('emergency-exit').addEventListener('click',toggleEmergencyOverlay);
+  $('menu-notify').addEventListener('click',async()=>{state.notifyEnabled=!state.notifyEnabled;$('menu-notify').textContent=state.notifyEnabled?'🔔 通知設定':'🔕 通知を停止中';if(state.profile){const {error}=await state.supabase.from('whitespace_profiles').update({notify_enabled:state.notifyEnabled}).eq('user_id',state.user.id);if(error)toast('通知設定を保存できませんでした。');else state.profile.notify_enabled=state.notifyEnabled;}toast(state.notifyEnabled?'通知を有効にしました。':'通知を停止しました。');$('profile-menu').classList.remove('show');});
+  $('profile-cancel').addEventListener('click',()=>$('profile-modal').classList.remove('show'));$('save-profile').addEventListener('click',saveProfile);$('profile-escape-file').addEventListener('change',e=>{const f=e.target.files?.[0];if(f&&f.size<=10*1024*1024&&['image/jpeg','image/png','image/webp','image/gif'].includes(f.type)){state.pendingEscapeFile=f;$('profile-error').textContent='緊急回避画像を選択しました。プロフィール保存時にサーバーへ保存します。';}else if(f){state.pendingEscapeFile=null;$('profile-error').textContent='JPEG・PNG・WebP・GIFの10MB以内の画像を選択してください。';}});
+  $('default-skin').addEventListener('click',()=>{state.pendingSkin='';$('skin-audit').textContent='標準の人型アバターを使用します。';showSkinPreview();});$('upload-skin').addEventListener('click',()=>$('skin-file').click());
+  $('skin-file').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>MAX_SKIN_CHARS){$('profile-error').textContent='HTMLスキンは40KB以内にしてください。';return;}try{const raw=await f.text();const findings=auditSkinHTML(raw);state.pendingSkin=sanitizeSkinHTML(raw);showSkinPreview();$('skin-audit').textContent=findings.length?'検査結果：'+findings.join(' / ')+'。危険要素を除去し、隔離プレビューで再確認してください。':'検査結果：危険な要素・外部参照は見つかりませんでした。スクリプト無効・外部通信禁止の隔離プレビューです。';$('profile-error').textContent='スキンを検査して隔離プレビューに読み込みました。';}catch(_){$('profile-error').textContent='HTMLを読み込めませんでした。';}});
+  $('developer-exit').addEventListener('click',disableDeveloperMode);$('cinema-choose-file').addEventListener('click',()=>$('cinema-file').click());
+$('cinema-file').addEventListener('change',e=>{const f=e.target.files?.[0];$('cinema-file-name').textContent=f?f.name:'ファイル未選択';renderCinemaQueue();});
+$('cinema-share').addEventListener('click',()=>uploadCinemaFile($('cinema-file').files?.[0]));
+$('cinema-embed-url').addEventListener('input',renderCinemaQueue);
+$('cinema-embed-submit').addEventListener('click',queueCinemaYoutubeUrl);
+$('cinema-audio-unlock').addEventListener('click',unlockCinemaAudio);
+$('cinema-video').addEventListener('ended',finishCinemaPlayback);
+$('cinema-video').addEventListener('loadedmetadata',fitCinemaScreenToVideoAspect);$('cinema-video').addEventListener('playing',()=>{state.cinemaPlaybackStatus='playing';renderCinemaQueue();});$('cinema-video').addEventListener('waiting',()=>{if(state.cinemaDesiredPlaying){state.cinemaPlaybackStatus='loading';renderCinemaQueue();}});$('cinema-video').addEventListener('error',()=>{state.cinemaPlaybac
+===== menu-shop @ 27424 =====
+ic-preview-stage{height:320px;min-height:300px}#cosmetic-appearance-controls{display:grid;grid-template-columns:1fr 1fr}#cosmetic-g-balance{font-size:12px}}
+
+</style>
+<div id="classroom-aim-dot" aria-hidden="true"></div>
+<div id="topbar">
+  <div id="identity-card" class="glass">
+    <div id="identity-title"><span class="dot"></span><span>２年B組（2026年度）</span></div>
+    <div id="identity-sub">ONLINE CAMPUS · SHARED WORLD</div>
+    <div id="status-pill"><i></i><span id="connection-status">接続準備中</span></div>
+  </div>
+  <div id="top-actions" class="glass">
+    <button id="developer-exit" class="ui-btn" type="button">開発者モード解除</button><button id="details-button" class="ui-btn" aria-haspopup="true" aria-expanded="false">詳細 ▾</button>
+  </div>
+</div>
+<div id="profile-menu" class="glass">
+  <div class="menu-status" style="padding:8px 10px 9px;border-bottom:1px solid var(--line);margin-bottom:5px"><strong>２年B組（2026年度）</strong><small id="account-email-label" style="display:none!important"></small></div>
+  <button id="menu-return-terminal" type="button">↩ 帰還</button><button id="menu-settings" style="display:none!important">⚙️ 設定</button>
+  <button id="menu-profile">👤 プロフィール</button><button id="menu-shop">🛍️ ショップ <span id="menu-shop-balance" style="float:right">G --</span></button>
+  <button id="menu-chat">💬 チャット</button>
+  <button id="menu-build-mode" style="display:none">🏗️ 建築モード</button>
+  <button id="menu-notify" style="display:none!important">🔔 通知設定</button>
+  <button id="menu-emergency">🖼️ 緊急回避画像</button>
+  <button id="menu-rules" style="display:none!important">🛡️ 安全・プライバシー</button>
+  <button id="menu-signout" style="display:none!important">↪ サインアウト</button>
+</div>
+<div id="settings-modal">
+  <div class="modal glass">
+    <h2>緊急回避画像の設定</h2>
+    <p>緊急回避画面に表示する画像を設定・変更できます。</p><div class="field" style="display:none!important"><label>登録メールアドレス</label><input id="settings-account-email" type="email" readonly value=""></div>
+    <div class="field"><label>緊急回避画像（ESCで表示）</label><img id="escape-image-preview" alt="緊急回避画像プレビュー"><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="escape-image-upload-button" class="ui-btn soft">画像を設定・変更</button><button id="escape-image-remove" class="ui-btn">画像を削除</button><input id="escape-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div><div class="modal-help">画像は非公開のSupabaseストレージに保存されます。10MBまで。</div></div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button id="settings-profile" class="ui-btn soft">👤 プロフィール・スキン</button>
+      <button id="settings-close" class="ui-btn">閉じる</button>
+    </div>
+  </div>
+</div>
+<div id="mobile-controls"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+<div id="chat-toast"></div>
+
+<!-- Chat dock: Operator is first; Community is second; player DMs follow. -->
+<aside id="chat-dock" class="glass" aria-label="全員共通チャット">
+  <div id="chat-head"><div><strong>WORLD CHAT</strong><small id="chat-status">運営への報告・共同チャット・プレイヤー</small></div><div id="chat-tools"><button id="mute-chat" title="この宛先の通知を切り替え">🔔</button><button id="collapse-chat" title="折りたたむ">－</button></div></div>
+  <nav id="destinations"><button class="dest active" data-dest="operator">運営</button><button class="dest" data-dest="community">共同</button><button class="dest" data-dest="players">プレイヤーを検索</button></nav>
+  <input id="player-search" placeholder="プレイヤー名・IDを検索…" autocomplete="off" />
+  <div id="chat-list"></div>
+  <div id="chat-context"><span id="current-destination">運営への報告</span><input id="message-search" placeholder="メッセージ検索" /></div>
+  <div id="messages" aria-live="polite"><div class="modal-help">Supabaseへ接続するとメッセージが表示されます。</div></div>
+  <div id="chat-compose"><div id="compose-row"><button id="attach-button" title="画像・動画・ファイルを添付">＋</button><textarea id="message-input" rows="1" maxlength="2000" placeholder="メッセージを書く…"></textarea><button id="send-button">送信</button></div><input id="chat-file" type="file" hidden accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,application/pdf,text/plain"/><div id="compose-note">添付：画像・動画・PDF・テキスト（15MBまで）。HTML・実行ファイルは送信できません。</div></div>
+</aside>
+
+<div id="terminal-pc-modal" aria-label="ターミナルパソコン">
+  <div id="terminal-pc-window">
+    <div id="terminal-pc-head"><strong id="terminal-pc-title">２年B組 PC</strong><div style="display:flex;gap:8px"><a id="terminal-pc-open-tab" class="ui-btn" href="https://www.onlineproxy.eu/" target="_blank" rel="noopener noreferrer">別タブで開く</a><button id="terminal-pc-home" class="ui-btn">メニュー</button><button id="terminal-pc-close" class="ui-btn">閉じる ×</button></div></div>
+    <div id="terminal-pc-choices">
+      <button id="terminal-search-choice" class="ui-btn soft">🔎 検索</button>
+      <button id="terminal-video-choice" class="ui-btn soft">▶ 動画</button>
+      <button id="terminal-local-video-choice" class="ui-btn">この端末の動画ファイル</button>
+    </div>
+    <iframe id="terminal-pc-frame" title="ターミナルPC画面" allow="fullscreen; clipboard-read; clipboard-write"  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <video id="terminal-local-video" controls playsinline style="display:none"></video>
+    <input id="terminal-local-video-file" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden>
+  </div>
+</div>
+<!-- Email-only passwordless authentication. The verified session persists on this browser/device. -->
+<div id="auth-modal" autocomplete="off">
+  <div class="modal glass">
+    <h2 id="auth-title">Classroom アカウント</h2>
+    <p id="auth-description">メールアドレスだけで登録できます。パスワード入力はありません。</p>
+    <div class="field"><label for="auth-email">メールアドレス</label><input id="auth-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@example.com" required /></div>
+    <div id="auth-note">確認リンクをメールで送ります。リンクをこの端末で開くと、そのままワールドに入れます。次回からはこのブラウザで自動的に再開します。</div>
+    <div id="auth-error" role="status" aria-live="polite"></div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
+      <button id="auth-switch" class="ui-btn soft">ログインはこちら</button>
+      <button id="auth-submit" class="ui-btn primary">確認メールを送信</button>
+    </div>
+  </div>
+</div>
+<!-- First-time profile and settings -->
+<div id="profile-modal">
+  <div class="modal glass">
+    <h2 id="profile-title">プレイヤープロフィール</h2>
+    <p id="profile-intro">オンラインワールドで使う名前とアカウント名を設定してください。住所・電話番号などの個人情報は入力しないでください。</p>
+    <div class="field"><label for="display-name">表示名（他のプレイヤーに見えます）</label><input id="display-name" maxlength="20" placeholder="例：BlueFox"/></div>
+    <div class="field"><label for="account-handle">アカウント名（英数字・_、3〜16文字）</label><input id="account-handle" maxlength="16" placeholder="例：blue_fox" autocapitalize="off"/></div>
+    <div class="field"><label>スキン</label><div class="skin-preview" id="skin-preview"><span class="modal-help">標準の人型アバター</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="default-skin" class="ui-btn soft">標準の人型を使う</button><button id="upload-skin" class="ui-btn">HTMLスキンを読み込む</button><input id="skin-file" type="file" accept=".html,.htm,text/html" hidden /></div><div id="skin-audit">読み込み時にHTML・CSSを検査し、スクリプト・外部読込・危険な要素は実行せず除去します（40KBまで）。</div></div>
+    <div class="field"><button id="profile-open-wardrobe" type="button" class="ui-btn soft">👤 体型・外見・着せ替えをカスタマイズ</button><div class="modal-help">身長・肌色・体型・脚の長さ・頭の形を3Dプレビューで調整できます。</div></div><div class="field"><label for="profile-escape-file">緊急回避画像（初回設定・必須）</label><input id="profile-escape-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="modal-help">ESCキーでいつでも表示する画像です。あとから詳細 → 設定で変更できます。10MBまで。</div></div>
+    <div class="notice">メールアドレスはSupabase Authに保存されます。確認メールを開いて登録を完了してください。表示名とアカウント名は他の参加者に表示されます。</div>
+    <div id="profile-error" class="modal-help" style="color:#b91c1c;margin-top:8px"></div>
+    <div class="modal-actions"><button id="profile-cancel" class="ui-btn">閉じる</button><button id="save-profile" class="ui-btn primary">プロフィールを保存</button></div>
+  </div>
+</div>
+
+
+<div id="cosmetic-workspace" role="dial
+===== details-button @ 26871 =====
+eight:360px;min-height:320px}}
+@media(max-width:620px){#cosmetic-workspace-head{height:54px;min-height:54px;padding:0 10px}#cosmetic-workspace-title{font-size:14px}#cosmetic-workspace-body{display:flex;flex-direction:column;gap:7px;padding:7px}#cosmetic-category-list{max-height:65px;flex-direction:row;flex:none;overflow:auto}.cosmetic-category-btn{white-space:nowrap;padding:7px 9px}#cosmetic-catalog-panel{flex:1;min-height:210px}#cosmetic-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#cosmetic-preview-panel{flex:none;display:flex}#cosmetic-preview-stage{height:320px;min-height:300px}#cosmetic-appearance-controls{display:grid;grid-template-columns:1fr 1fr}#cosmetic-g-balance{font-size:12px}}
+
+</style>
+<div id="classroom-aim-dot" aria-hidden="true"></div>
+<div id="topbar">
+  <div id="identity-card" class="glass">
+    <div id="identity-title"><span class="dot"></span><span>２年B組（2026年度）</span></div>
+    <div id="identity-sub">ONLINE CAMPUS · SHARED WORLD</div>
+    <div id="status-pill"><i></i><span id="connection-status">接続準備中</span></div>
+  </div>
+  <div id="top-actions" class="glass">
+    <button id="developer-exit" class="ui-btn" type="button">開発者モード解除</button><button id="details-button" class="ui-btn" aria-haspopup="true" aria-expanded="false">詳細 ▾</button>
+  </div>
+</div>
+<div id="profile-menu" class="glass">
+  <div class="menu-status" style="padding:8px 10px 9px;border-bottom:1px solid var(--line);margin-bottom:5px"><strong>２年B組（2026年度）</strong><small id="account-email-label" style="display:none!important"></small></div>
+  <button id="menu-return-terminal" type="button">↩ 帰還</button><button id="menu-settings" style="display:none!important">⚙️ 設定</button>
+  <button id="menu-profile">👤 プロフィール</button><button id="menu-shop">🛍️ ショップ <span id="menu-shop-balance" style="float:right">G --</span></button>
+  <button id="menu-chat">💬 チャット</button>
+  <button id="menu-build-mode" style="display:none">🏗️ 建築モード</button>
+  <button id="menu-notify" style="display:none!important">🔔 通知設定</button>
+  <button id="menu-emergency">🖼️ 緊急回避画像</button>
+  <button id="menu-rules" style="display:none!important">🛡️ 安全・プライバシー</button>
+  <button id="menu-signout" style="display:none!important">↪ サインアウト</button>
+</div>
+<div id="settings-modal">
+  <div class="modal glass">
+    <h2>緊急回避画像の設定</h2>
+    <p>緊急回避画面に表示する画像を設定・変更できます。</p><div class="field" style="display:none!important"><label>登録メールアドレス</label><input id="settings-account-email" type="email" readonly value=""></div>
+    <div class="field"><label>緊急回避画像（ESCで表示）</label><img id="escape-image-preview" alt="緊急回避画像プレビュー"><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="escape-image-upload-button" class="ui-btn soft">画像を設定・変更</button><button id="escape-image-remove" class="ui-btn">画像を削除</button><input id="escape-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div><div class="modal-help">画像は非公開のSupabaseストレージに保存されます。10MBまで。</div></div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button id="settings-profile" class="ui-btn soft">👤 プロフィール・スキン</button>
+      <button id="settings-close" class="ui-btn">閉じる</button>
+    </div>
+  </div>
+</div>
+<div id="mobile-controls"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+<div id="chat-toast"></div>
+
+<!-- Chat dock: Operator is first; Community is second; player DMs follow. -->
+<aside id="chat-dock" class="glass" aria-label="全員共通チャット">
+  <div id="chat-head"><div><strong>WORLD CHAT</strong><small id="chat-status">運営への報告・共同チャット・プレイヤー</small></div><div id="chat-tools"><button id="mute-chat" title="この宛先の通知を切り替え">🔔</button><button id="collapse-chat" title="折りたたむ">－</button></div></div>
+  <nav id="destinations"><button class="dest active" data-dest="operator">運営</button><button class="dest" data-dest="community">共同</button><button class="dest" data-dest="players">プレイヤーを検索</button></nav>
+  <input id="player-search" placeholder="プレイヤー名・IDを検索…" autocomplete="off" />
+  <div id="chat-list"></div>
+  <div id="chat-context"><span id="current-destination">運営への報告</span><input id="message-search" placeholder="メッセージ検索" /></div>
+  <div id="messages" aria-live="polite"><div class="modal-help">Supabaseへ接続するとメッセージが表示されます。</div></div>
+  <div id="chat-compose"><div id="compose-row"><button id="attach-button" title="画像・動画・ファイルを添付">＋</button><textarea id="message-input" rows="1" maxlength="2000" placeholder="メッセージを書く…"></textarea><button id="send-button">送信</button></div><input id="chat-file" type="file" hidden accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,application/pdf,text/plain"/><div id="compose-note">添付：画像・動画・PDF・テキスト（15MBまで）。HTML・実行ファイルは送信できません。</div></div>
+</aside>
+
+<div id="terminal-pc-modal" aria-label="ターミナルパソコン">
+  <div id="terminal-pc-window">
+    <div id="terminal-pc-head"><strong id="terminal-pc-title">２年B組 PC</strong><div style="display:flex;gap:8px"><a id="terminal-pc-open-tab" class="ui-btn" href="https://www.onlineproxy.eu/" target="_blank" rel="noopener noreferrer">別タブで開く</a><button id="terminal-pc-home" class="ui-btn">メニュー</button><button id="terminal-pc-close" class="ui-btn">閉じる ×</button></div></div>
+    <div id="terminal-pc-choices">
+      <button id="terminal-search-choice" class="ui-btn soft">🔎 検索</button>
+      <button id="terminal-video-choice" class="ui-btn soft">▶ 動画</button>
+      <button id="terminal-local-video-choice" class="ui-btn">この端末の動画ファイル</button>
+    </div>
+    <iframe id="terminal-pc-frame" title="ターミナルPC画面" allow="fullscreen; clipboard-read; clipboard-write"  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <video id="terminal-local-video" controls playsinline style="display:none"></video>
+    <input id="terminal-local-video-file" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden>
+  </div>
+</div>
+<!-- Email-only passwordless authentication. The verified session persists on this browser/device. -->
+<div id="auth-modal" autocomplete="off">
+  <div class="modal glass">
+    <h2 id="auth-title">Classroom アカウント</h2>
+    <p id="auth-description">メールアドレスだけで登録できます。パスワード入力はありません。</p>
+    <div class="field"><label for="auth-email">メールアドレス</label><input id="auth-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@example.com" required /></div>
+    <div id="auth-note">確認リンクをメールで送ります。リンクをこの端末で開くと、そのままワールドに入れます。次回からはこのブラウザで自動的に再開します。</div>
+    <div id="auth-error" role="status" aria-live="polite"></div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
+      <button id="auth-switch" class="ui-btn soft">ログインはこちら</button>
+      <button id="auth-submit" class="ui-btn primary">確認メールを送信</button>
+    </div>
+  </div>
+</div>
+<!-- First-time profile and settings -->
+<div id="profile-modal">
+  <div class="modal glass">
+    <h2 id="profile-title">プレイヤープロフィール</h2>
+    <p id="profile-intro">オンラインワールドで使う名前とアカウント名を設定してください。住所・電話番号などの個人情報は入力しないでください。</p>
+    <div class="field"><label for="display-name">表示名（他のプレイヤーに見えます）</label><input id="display-name" maxlength="20" placeholder="例：BlueFox"/></div>
+    <div class="field"><label for="account-handle">アカウント名（英数字・_、3〜16文字）</label><input id="account-handle" maxlength="16" placeholder="例：blue_fox" autocapitalize="off"/></div>
+    <div class="field"><label>スキン</label><div class="skin-preview" id="skin-preview"><span class="modal-help">標準の人型アバター</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="default-skin" class="ui-btn soft">標準の人型を使う</button><button id="upload-skin" class="ui-btn">HTMLスキンを読み込む</button><input id="skin-file" type="file" accept=".html,.htm,text/html" hidden /></div><div id="skin-audit">読み込み時にHTML・CSSを検査し、スクリプト・外部読込・危険な要素は実行せず除去します（40KBまで）。</div></div>
+    <div class="field"><button id="profile-open-wardrobe" type="button" class="ui-btn soft">👤 体型・外見・着せ替えをカスタマイズ</button><div class="modal-help">身長・肌色・体型・脚の長さ・頭の形を3Dプレビューで調整できます。</div></div><div class="field"><label for="profile-escape-file">緊急回避画像（初回設定・必須）</label><input id="profile-escape-file" type=
+===== profile-menu @ 8861 =====
+px;resize:vertical}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.modal-help{font-size:10px;color:#718096}.skin-preview{height:130px;border:1px dashed #b9c5d5;border-radius:12px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden}.skin-preview iframe{width:100px;height:120px;border:0;pointer-events:none}.notice{padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:11px;line-height:1.5}
+#pc-app-modal{z-index:70;background:rgba(15,23,42,.58)}#pc-window{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;display:flex;flex-direction:column;border-radius:0;overflow:hidden;background:#e9e3d9;box-shadow:none}#pc-window-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #d7e0eb;font-size:12px;font-weight:800}#pc-frame{flex:1;min-height:0;width:100%;height:100%;border:0;background:#fff}#pc-fallback{padding:7px 12px;background:#fff;border-top:1px solid #e5eaf1;font-size:11px}#pc-spectator-note{font-size:11px;line-height:1.5;flex:0 0 auto}#pc-fallback a{color:#1d4ed8}
+#profile-menu{position:fixed;right:14px;top:66px;z-index:50;display:none;min-width:190px;padding:7px;border-radius:14px}#profile-menu.show{display:block}#profile-menu button{width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:9px;font-size:12px;font-weight:700;color:#334155}#profile-menu button:hover{background:#eff6ff}
+#interaction-chip{display:none!important}
+#mobile-controls{position:fixed;left:14px;bottom:18px;z-index:12;display:none;gap:7px}#mobile-controls button{height:42px;min-width:42px;border:1px solid #cbd5e1;background:rgba(255,255,255,.9);border-radius:12px;font-weight:900;color:#334155;touch-action:none}
+#boot-blocker{position:fixed;inset:0;z-index:100;background:#f8fafc;display:flex;align-items:center;justify-content:center;padding:22px}#boot-card{width:min(520px,100%);border-radius:22px;padding:24px;text-align:left}#boot-card h1{font-size:23px;margin:0 0 8px;letter-spacing:.1em}#boot-card p{font-size:12px;color:#64748b;line-height:1.7}#boot-error{font-size:12px;color:#b91c1c;white-space:pre-wrap;margin-top:12px}
+.avatar-html{position:fixed;z-index:8;display:none;width:64px;height:84px;border:0;pointer-events:none;transform:translate(-50%,-100%);overflow:hidden;transform-origin:bottom center}.avatar-label{position:fixed;z-index:9;display:none;transform:translate(-50%,-100%);padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid #d6deea;box-shadow:0 3px 12px rgba(15,23,42,.11);font-size:10px;font-weight:900;color:#26344b;white-space:nowrap;pointer-events:none}
+#developer-exit{display:none!important}#developer-exit.show{display:inline-flex!important;position:fixed;top:84px;left:14px;z-index:40;background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+#emergency-overlay{position:fixed;inset:0;z-index:200;background:#05070c;display:none;align-items:stretch;justify-content:stretch;padding:0;margin:0;overflow:hidden}#emergency-overlay.show{display:flex}#emergency-overlay img{position:absolute;inset:0;display:block;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;object-fit:cover;object-position:center;transform:scale(1.4);transform-origin:center;border:0;margin:0;padding:0}#emergency-overlay .emergency-empty{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;text-align:center;font-weight:800;line-height:1.8;text-shadow:0 2px 12px #000}#emergency-image{z-index:0}#emergency-exit{position:absolute;z-index:2;top:14px;right:14px}
+#cinema-hud{position:fixed;z-index:38;left:16px;right:auto;bottom:16px;transform:none;display:none;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(420px,calc(100vw - 24px));padding:10px;border-radius:16px}#cinema-hud.show{display:flex}#cinema-hud input{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:11px}#cinema-video{position:fixed;left:-10px;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0}#cinema-video.show{display:block}
+#escape-image-preview{width:100%;max-height:150px;object-fit:contain;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;display:none}#skin-audit{padding:8px 10px;border-radius:9px;background:#f8fafc;border:1px solid #dbe3ee;font-size:10px;color:#475569;line-height:1.5}
+@media(max-width:700px){#cinema-hud{left:8px;top:118px;bottom:auto;width:min(250px,calc(100vw - 16px));justify-content:flex-start}#identity-card{min-width:0;padding:9px 11px}#identity-sub{display:none}#top-actions{gap:4px;padding:7px}#top-actions .ui-btn{padding:8px 9px;font-size:10px}#hint{display:none!important}#chat-dock{right:8px;bottom:8px;width:min(340px,calc(100vw - 16px));height:min(440px,52dvh)}#chat-dock.collapsed{height:46px}#chat-dock.collapsed #destinations,#chat-dock.collapsed #player-search,#chat-dock.collapsed #chat-list,#chat-dock.collapsed #chat-context,#chat-dock.collapsed #messages,#chat-dock.collapsed #chat-compose{display:none}#chat-toast{bottom:460px;right:10px}#mobile-controls{display:flex}#interaction-chip{display:none!important}#hint{display:none!important}}
+
+#auth-modal{position:fixed;inset:0;z-index:160;background:rgba(25,42,43,.62);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px}#auth-modal.show{display:flex}#auth-modal .modal{width:min(460px,100%)}#auth-error{white-space:pre-wrap;color:#b42318;font-size:11px;min-height:18px;margin-top:8px}#auth-note{font-size:11px;color:#65706f;line-height:1.6}
+#terminal-pc-modal{position:fixed;inset:0;z-index:90;display:none;background:#15232c}#terminal-pc-modal.show{display:block}#terminal-pc-window{position:absolute;inset:0;display:flex;flex-direction:column;width:100vw;height:100dvh;background:#e9e3d9}#terminal-pc-head{height:44px;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#e4d7c4;border-bottom:1px solid #b7a58d;color:#243b43;font-size:12px}#terminal-pc-choices{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;position:absolute;inset:44px 0 0;background:linear-gradient(135deg,#294f58,#3c7777 55%,#bc7855);z-index:2}#terminal-pc-choices button{min-width:180px;min-height:76px;font-size:18px;border-radius:18px;box-shadow:0 12px 35px #15232c55}#terminal-pc-frame{display:none;flex:1;width:100%;height:100%;min-height:0;border:0;background:white}#terminal-local-video{display:none;flex:1;min-height:0;width:100%;height:100%;background:#101820;object-fit:contain}#terminal-pc-modal a{color:#245d61}
+#cinema-hud{left:14px;bottom:14px;width:min(420px,calc(100vw - 28px));background:rgba(31,54,58,.94);color:#fff;border-color:#64837b;justify-content:flex-start}#cinema-hud .ui-btn{background:#e5dfd2;color:#233b3e;border-color:#a5b5ac}#cinema-video{display:block}
+#top-actions{background:rgba(245,239,228,.96);border-color:#bfb19c}#identity-card{background:rgba(245,239,228,.96);border-color:#bfb19c}#identity-title .dot{background:#368b5a;box-shadow:0 0 0 4px #dcead9}
+#world{cursor:none}body.world-pointer-locked #world{cursor:none}
+
+
+#build-mode-panel{position:fixed;z-index:75;left:14px;top:82px;width:min(280px,calc(100vw - 28px));padding:12px;border-radius:16px;display:none;background:rgba(247,244,235,.97);border-color:#aa9b83;color:#263d42}
+#build-mode-panel.show{display:block}.build-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:12px}.build-head span{font:700 9px 'JetBrains Mono',monospace;color:#54746b}.build-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.build-grid button{padding:9px 6px}.build-grid button.active{background:#2e6b70;color:white;border-color:#2e6b70}.build-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.build-rotation{display:grid;grid-template-columns:1fr 76px 18px;gap:7px;align-items:center;margin-top:9px;padding:8px;border:1px solid #d8cbb8;border-radius:11px;background:rgba(255,255,255,.72)}.bu
+===== shop-catalog NOT FOUND =====
+===== function bindCosmeticWorkspace @ 308166 =====
+ync function toggleCosmeticWear(code){const item=catItem(code);if(!item||!state.cosmeticOwned.has(code))return;const next=[...(state.avatarEquippedItems||[])],idx=next.findIndex(v=>(typeof v==='string'?v:v.item_code)===code);if(idx>=0)next.splice(idx,1);else{const same=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key===item.slot_key);if(item.slot_key==='outerwear'&&item.is_layerable&&same.length<2&&same.every(v=>catItem(typeof v==='string'?v:v.item_code)?.is_layerable))next.push({item_code:code});else{const keep=next.filter(v=>catItem(typeof v==='string'?v:v.item_code)?.slot_key!==item.slot_key);keep.push({item_code:code});next.splice(0,next.length,...keep);}}await saveAvatarStyle(next,state.avatarAppearance);}
+async function saveCosmeticAppearance(){const a={...state.avatarAppearance,height:Number($('cosmetic-height').value),legLength:Number($('cosmetic-leg').value),build:$('cosmetic-build').value,bodyWidth:Number($('cosmetic-body-width').value),headShape:$('cosmetic-head').value,headWidth:Number($('cosmetic-head-width').value),headHeight:Number($('cosmetic-head-height').value),skin:$('cosmetic-skin').value};return saveAvatarStyle(state.avatarEquippedItems,a);}
+function bindCosmeticWorkspace(){
+ $('cosmetic-workspace-close').addEventListener('click',closeCosmeticWorkspace);$('cosmetic-search').addEventListener('input',e=>{state.cosmeticSearchText=e.target.value.toLowerCase();renderCosmeticItems();});$('cosmetic-sort').addEventListener('change',renderCosmeticItems);
+ $('cosmetic-item-grid').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='buy')await buyCosmetic(b.dataset.code);else await toggleCosmeticWear(b.dataset.code);});
+ $('cosmetic-equipped-list').addEventListener('click',async e=>{const b=e.target.closest('[data-off]');if(b)await toggleCosmeticWear(b.dataset.off);});
+ $('cosmetic-preview-reset').addEventListener('click',()=>state.cosmeticPreviewOrbit?.reset?.());
+ const live=(saveNow=false)=>{
+  state.avatarAppearance={...state.avatarAppearance,height:Number($('cosmetic-height').value),legLength:Number($('cosmetic-leg').value),build:$('cosmetic-build').value,bodyWidth:Number($('cosmetic-body-width').value),headShape:$('cosmetic-head').value,headWidth:Number($('cosmetic-head-width').value),headHeight:Number($('cosmetic-head-height').value),skin:$('cosmetic-skin').value};
+  $('cosmetic-height-value').textContent=Math.round(state.avatarAppearance.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(state.avatarAppearance.legLength*100)+'%';$('cosmetic-body-width-value').textContent=Math.round(state.avatarAppearance.bodyWidth*100)+'%';$('cosmetic-head-width-value').textContent=Math.round(state.avatarAppearance.headWidth*100)+'%';$('cosmetic-head-height-value').textContent=Math.round(state.avatarAppearance.headHeight*100)+'%';
+  if(state.playerAvatar)applyAvatarCosmetics(state.playerAvatar,state.avatarEquippedItems,state.avatarAppearance);syncAvatarCameraHeight();
+  if(state.cosmeticPreviewRoot){applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);state.cosmeticPreviewOrbit?.fit?.();}
+  scheduleAvatarStyleSave(saveNow);
+ };
+ ['cosmetic-height','cosmetic-leg','cosmetic-build','cosmetic-body-width','cosmetic-head','cosmetic-head-width','cosmetic-head-height','cosmetic-skin'].forEach(id=>{$(id).addEventListener('input',()=>live(false));$(id).addEventListener('change',()=>live(true));});
+}
+function bindUI(){
+  $('terminal-search-choice').addEventListener('click',()=>openTerminalWebsite('search'));$('terminal-video-choice').addEventListener('click',()=>openTerminalWebsite('video'));$('terminal-local-video-choice').addEventListener('click',chooseLocalTerminalVideo);$('terminal-local-video-file').addEventListener('change',e=>playLocalTerminalVideo(e.target.files?.[0]));$('terminal-pc-home').addEventListener('click',showTerminalPcChooser);$('terminal-pc-close').addEventListener('click',closeTerminalPc);$('terminal-pc-modal').addEventListener('click',e=>{if(e.target===$('terminal-pc-modal'))closeTerminalPc();});
+  $('details-button').addEventListener('click',()=>{const m=$('profile-menu');m.classList.toggle('show');$('details-button').setAttribute('aria-expanded',m.classList.contains('show')?'true':'false');});
+  $('menu-chat').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('details-button').setAttribute('aria-expanded','false');document.dispatchEvent(new Event('classroom:open-chat'));});
+  $('menu-signout').addEventListener('click',async()=>{exitBuildMode();exitWorldPointerLock();await state.supabase.auth.signOut();location.reload();});
+  $('auth-submit').addEventListener('click',submitAuth);$('auth-switch').addEventListener('click',switchAuthMode);$('auth-email').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth();});
+  $('menu-return-terminal').addEventListener('click',returnToTerminalStart);$('menu-profile').addEventListener('click',()=>{$('profile-menu').classList.remove('show');openProfileModal(false);});$('menu-shop').addEventListener('click',()=>openCosmeticWorkspace('shop'));$('profile-open-wardrobe').addEventListener('click',()=>openCosmeticWorkspace('wardrobe'));bindCosmeticWorkspace();$('menu-build-mode').addEventListener('click',()=>enterBuildMode());$('build-exit').addEventListener('click',exitBuildMode);$('build-select-tool').addEventListener('click',()=>{state.buildAction='select';updateBuildPanel();});$('build-delete-tool').addEventListener('click',()=>{state.buildAction=state.buildAction==='delete'?'place':'delete';state.selectedBuildable=null;updateBuildPanel();});$('build-grow-tool').addEventListener('click',()=>transformSelectedBuildable('grow'));$('build-shrink-tool').addEventListener('click',()=>transformSelectedBuildable('shrink'));$('build-rotation-range').addEventListener('input',e=>setSelectedRotation(Number(e.target.value),false));$('build-rotation-range').addEventListener('change',e=>setSelectedRotation(Number(e.target.value),true));$('build-rotation-number').addEventListener('change',e=>{const v=Math.max(0,Math.min(359.999,Number(e.target.value)||0));setSelectedRotation(v,true);});document.querySelectorAll('[data-build-type]').forEach(b=>b.addEventListener('click',()=>{state.buildTool=b.dataset.buildType;state.buildAction='place';state.selectedBuildable=null;updateBuildPanel();}));
+  $('menu-settings').addEventListener('click',()=>{$('profile-menu').classList.remove('show');exitWorldPointerLock();$('settings-account-email').value=state.user?.email||'';$('settings-modal').classList.add('show');});
+  $('settings-profile').addEventListener('click',()=>{$('settings-modal').classList.remove('show');openProfileModal(false);});$('settings-close').addEventListener('click',()=>$('settings-modal').classList.remove('show'));
+  $('menu-rules').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('notice-modal').classList.add('show');});$('close-notice').addEventListener('click',()=>$('notice-modal').classList.remove('show'));
+  $('menu-emergency').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('settings-modal').classList.add('show');renderEscapeImagePreview();});
+  $('escape-image-upload-button').addEventListener('click',()=>$('escape-image-file').click());$('escape-image-file').addEventListener('change',e=>uploadEscapeImage(e.target.files?.[0]));$('escape-image-remove').addEventListener('click',removeEscapeImage);$('emergency-exit').addEventListener('click',toggleEmergencyOverlay);
+  $('menu-notify').addEventListener('click',async()=>{state.notifyEnabled=!state.notifyEnabled;$('menu-notify').textContent=state.notifyEnabled?'🔔 通知設定':'🔕 通知を停止中';if(state.profile){const {error}=await state.supabase.from('whitespace_profiles').update({notify_enabled:state.notifyEnabled}).eq('user_id',state.user.id);if(error)toast('通知設定を保存できませんでした。');else state.profile.notify_enabled=state.notifyEnabled;}toast(state.notifyEnabled?'通知を有効にしました。':'通知を停止しました。');$('profile-menu').classList.remove('show');});
+  $('profile-cancel').addEventListener('click',()=>$('profile-modal').classList.remove('show'));$('save-profile').addEventListener('cli
+===== function updateControls @ 296846 =====
+rkspaceMode==='shop'?(owned?'購入済み':'購入する'):(wear?'着用中 · 外す':'着用する'),disabled=state.cosmeticWorkspaceMode==='shop'&&owned;return '<article class="cosmetic-item-card"><div class="cosmetic-item-swatch" style="--item-color:'+escCos(i.color_hex)+'"><i></i>'+(i.is_developer_signature?'<span class="cosmetic-item-tag">DEVELOPER</span>':'')+(i.is_layerable?'<span class="cosmetic-item-tag layer">◎</span>':'')+'</div><div class="cosmetic-item-info"><div class="cosmetic-item-name">'+escCos(i.item_name)+'</div><div class="cosmetic-item-price">'+Number(i.price_g).toLocaleString('ja-JP')+' G</div><button class="cosmetic-item-action" data-act="'+(state.cosmeticWorkspaceMode==='shop'?'buy':'wear')+'" data-code="'+escCos(i.item_code)+'" '+(disabled?'disabled':'')+'>'+label+'</button></div></article>';}).join('');
+}
+function renderEquipped(){const box=$('cosmetic-equipped-list'),items=[...currentEquipped()].map(catItem).filter(Boolean);box.innerHTML=items.length?items.map(i=>'<span class="cosmetic-equipped-chip">'+escCos(i.item_name)+(state.cosmeticWorkspaceMode==='wardrobe'?'<button data-off="'+i.item_code+'">×</button>':'')+'</span>').join(''):'<span class="cosmetic-equipped-chip">標準スタイル</span>';}
+function updateControls(){const a=state.avatarAppearance;$('cosmetic-height').value=a.height;$('cosmetic-leg').value=a.legLength;$('cosmetic-build').value=a.build;$('cosmetic-body-width').value=a.bodyWidth??1;$('cosmetic-head').value=a.headShape;$('cosmetic-head-width').value=a.headWidth??1;$('cosmetic-head-height').value=a.headHeight??1;$('cosmetic-skin').value=a.skin;$('cosmetic-height-value').textContent=Math.round(a.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(a.legLength*100)+'%';$('cosmetic-body-width-value').textContent=Math.round((a.bodyWidth??1)*100)+'%';$('cosmetic-head-width-value').textContent=Math.round((a.headWidth??1)*100)+'%';$('cosmetic-head-height-value').textContent=Math.round((a.headHeight??1)*100)+'%';$('cosmetic-appearance-controls').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'flex':'none';$('cosmetic-equipped').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'block':'none';$('cosmetic-mode-note').textContent=state.cosmeticWorkspaceMode==='shop'?'購入しただけでは着用されません。プロフィールの着せ替えで選んでください。':'◎は同じ部位の商品を2点まで重ね着できます。外見設定は変更すると保存されます。';}
+function renderCosmeticWorkspace(){$('cosmetic-workspace-title').textContent=state.cosmeticWorkspaceMode==='shop'?'CLASSROOM · SHOP':'AVATAR · WARDROBE';$('cosmetic-workspace-sub').textContent=state.cosmeticWorkspaceMode==='shop'?'500 ITEMS · 20 CATEGORIES':'3D FITTING ROOM · ALL ROOMS';updateGDisplay();renderCatNav();renderCosmeticItems();renderEquipped();updateControls();if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);}
+function initCosmeticPreview(){
+ const canvas=$('cosmetic-preview-canvas');if(!canvas||state.cosmeticPreviewRenderer)return;
+ try{
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef6);
+  const camera=new THREE.PerspectiveCamera(32,1,.1,100);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8898ad,1.9));
+  const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(-3,7,5);scene.add(light);
+  const fill=new THREE.DirectionalLight(0xdce9ff,.55);fill.position.set(4,3,-5);scene.add(fill);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(2,48),new THREE.MeshStandardMaterial({color:0xd3dce8,roughness:.86}));
+  floor.rotation.x=-Math.PI/2;scene.add(floor);
+  const root=buildPerson(scene,0x496f99);applyAvatarCosmetics(root,state.avatarEquippedItems,state.avatarAppearance);
+  const orbit={
+   theta:0,phi:1.38,radius:5.1,target:new THREE.Vector3(0,1.08,0),
+   update(){const s=Math.sin(this.phi);camera.position.set(this.target.x+this.radius*s*Math.sin(this.theta),this.target.y+this.radius*Math.cos(this.phi),this.target.z+this.radius*s*Math.cos(this.theta));camera.lookAt(this.target);},
+   fit(){const h=avatarAppearanceHeight(state.avatarAppearance);this.target.set(0,1.08*h,0);this.radius=THREE.MathUtils.clamp(5.05+Math.max(0,h-1)*1.1,4.75,5.65);this.update();},
+   reset(){this.theta=0;this.phi=1.38;this.fit();}
+  };
+  orbit.reset();state.cosmeticPreviewOrbit=orbit;
+  state.cosmeticPreviewRenderer=renderer;state.cosmeticPreviewRoot=root;state.cosmeticPreviewCamera=camera;
+  const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();orbit.update();};
+  state.cosmeticPreviewResize=resize;resize();addEventListener('resize',resize);
+  let pointerId=null,lastX=0,lastY=0;
+  const pointerDown=e=>{if(e.button!==undefined&&e.button!==0)return;pointerId=e.pointerId;lastX=e.clientX;lastY=e.clientY;canvas.classList.add('is-dragging');canvas.setPointerCapture(e.pointerId);e.preventDefault();};
+  const pointerMove=e=>{if(pointerId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;orbit.theta-=dx*.008;orbit.phi=THREE.MathUtils.clamp(orbit.phi+dy*.008,.18,1.74);orbit.update();};
+  const pointerEnd=e=>{if(pointerId!==e.pointerId)return;pointerId=null;canvas.classList.remove('is-dragging');if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);};
+  const wheel=e=>{e.preventDefault();orbit.radius=THREE.MathUtils.clamp(orbit.radius*(e.deltaY>0?1.08:.92),3.5,7.5);orbit.update();};
+  canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerEnd);canvas.addEventListener('pointercancel',pointerEnd);canvas.addEventListener('wheel',wheel,{passive:false});
+  state.cosmeticPreviewCleanup=()=>{canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerup',pointerEnd);canvas.removeEventListener('pointercancel',pointerEnd);canvas.removeEventListener('wheel',wheel);canvas.classList.remove('is-dragging');};
+  const loop=()=>{if(!state.cosmeticPreviewRenderer)return;state.cosmeticPreviewFrame=requestAnimationFrame(loop);renderer.render(scene,camera);};loop();
+ }catch(e){console.warn(e);$('cosmetic-preview-hint').textContent='3Dプレビューを起動できませんでした。';}
+}
+function stopCosmeticPreview(){if(state.cosmeticPreviewFrame)cancelAnimationFrame(state.cosmeticPreviewFrame);if(state.cosmeticPreviewResize)removeEventListener('resize',state.cosmeticPreviewResize);state.cosmeticPreviewCleanup?.();state.cosmeticPreviewFrame=0;state.cosmeticPreviewResize=null;state.cosmeticPreviewCleanup=null;if(state.cosmeticPreviewRenderer)state.cosmeticPreviewRenderer.dispose();state.cosmeticPreviewRenderer=null;state.cosmeticPreviewRoot=null;state.cosmeticPreviewCamera=null;state.cosmeticPreviewOrbit=null;}
+async function openCosmeticWorkspace(mode){if(!state.supabase||!state.user){toast('ログインしてください。');return;}exitWorldPointerLock();clearKeys();state.cosmeticWorkspaceMode=mode==='wardrobe'?'wardrobe':'shop';state.cosmeticWorkspaceCategory='all';state.cosmeticSearchText='';$('profile-modal')?.classList.remove('show');$('profile-menu')?.classList.remove('show');$('cosmetic-search').value='';$('cosmetic-sort').value='price_desc';$('cosmetic-workspace').classList.add('show');document.body.style.overflow='hidden';state.cosmeticWorkspaceOpen=true;await loadAvatarWardrobeData();renderCosmeticWorkspace();initCosmeticPreview();}
+function closeCosmeticWorkspace(){if(!state.cosmeticWorkspaceOpen)return;if(state.avatarSaveTimer){clearTimeout(state.avatarSaveTimer);state.avatarSaveTimer=0;saveAvatarStyle(state.avatarEquippedItems,state.avatarAppearance);}state.cosmeticWorkspaceOpen=false;$('cosmetic-workspace').classList.remove('show');document.body.style.overflow='';stopCosmeticPreview();clearKeys();}
+async function buyCosmetic(code){const item=catItem(code);if(!item||state.cosmeticOwned.has(code))return;if(!confirm(item.item_name+' を '+item.price_g.toLocaleString('ja-JP')+' G で購入しますか？'))return;try{const {data,error}=await st
+===== cosmeticSearchText @ 282235 =====
+if(!state.isAdmin||!state.devMode||message.kind!=='operator'||message.sender_id===state.user.id||message.is_resolved)return;const {error:upErr}=await state.supabase.from('whitespace_chat_messages').update({is_resolved:true,resolved_at:new Date().toISOString(),resolved_by:state.user.id}).eq('id',message.id).eq('is_resolved',false);if(upErr){toast('修正状態を保存できません：'+upErr.message);return;}const {error:msgErr}=await state.supabase.from('whitespace_chat_messages').insert({sender_id:state.user.id,kind:'operator',recipient_id:message.sender_id,body:'修正しました。ご報告ありがとうございます。'});if(msgErr){await state.supabase.from('whitespace_chat_messages').update({is_resolved:false,resolved_at:null,resolved_by:null}).eq('id',message.id);toast('返信を送れませんでした：'+msgErr.message);return;}await loadMessages(true);toast('報告者へ「修正しました」を送信しました。');}
+
+// ---- UI BINDINGS ----
+
+state.cosmeticCatalog=[];state.cosmeticOwned=new Set();state.avatarEquippedItems=[];state.avatarAppearance={height:1,legLength:1,build:'standard',bodyWidth:1,headShape:'round',headWidth:1,headHeight:1,skin:'tone_3'};state.walletBalanceG=0;state.cosmeticWorkspaceOpen=false;state.cosmeticWorkspaceMode='shop';state.cosmeticWorkspaceCategory='all';state.cosmeticSearchText='';state.cosmeticPreviewRenderer=null;state.cosmeticPreviewFrame=0;state.cosmeticPreviewRoot=null;state.cosmeticPreviewResize=null;
+const COSMETIC_CATEGORIES=[['all','すべて'],['tops','シャツ・トップス'],['bottoms','ズボン・ボトムス'],['outerwear','アウター・カーディガン'],['headwear','帽子'],['hair','髪型'],['eyes','目'],['nose','鼻'],['mouth','口'],['ears','耳'],['shoes','靴'],['socks','靴下'],['gloves','手袋'],['scarves','マフラー'],['face_accessories','顔アクセサリー'],['eyewear','メガネ'],['bags','バッグ'],['neckwear','首まわり'],['wristwear','手首アクセサリー'],['legwear','レッグウェア'],['special','スペシャル']];
+const AVATAR_SKIN_COLORS={tone_1:0xffe0c9,tone_2:0xf3c9a4,tone_3:0xd9a47d,tone_4:0xb87955,tone_5:0x8a543d,tone_6:0x593a30};
+function avatarAppearanceHeight(a=state.avatarAppearance){return THREE.MathUtils.clamp(Number(a?.height)||1,.85,1.15);}
+function avatarAppearanceWidthScale(a=state.avatarAppearance){return THREE.MathUtils.clamp(Number(a?.bodyWidth)||1,.88,1.14);}
+function avatarAppearanceBodyWidth(a=state.avatarAppearance){const build=a?.build==='compact'?.94:a?.build==='broad'?1.08:1;return THREE.MathUtils.clamp(build*avatarAppearanceWidthScale(a),.82,1.24);}
+function getAvatarViewHeight(){return (state.crouched?1.08:1.68)*avatarAppearanceHeight();}
+function getAvatarCollisionHeight(){return (state.crouched?1.22:1.78)*avatarAppearanceHeight();}
+function getAvatarCollisionRadius(){return THREE.MathUtils.clamp(.34*avatarAppearanceBodyWidth(),.29,.43);}
+function syncAvatarCameraHeight(){if(!state.camera||state.seatedAt)return;state.camera.position.y=(Number(state.cinemaGroundY)||0)+getAvatarViewHeight()+Math.max(0,Number(state.jumpHeight)||0);}
+
+function rpcRow(d){return Array.isArray(d)?d[0]||null:d||null;}
+function escCos(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function catItem(code){return state.cosmeticCatalog.find(v=>v.item_code===code)||null;}
+function setWardrobeStatus(s,bad=false){const e=$('cosmetic-save-status');if(e){e.textContent=s;e.style.color=bad?'#b42332':'#66758a';}}
+function updateGDisplay(){const s='G '+(Number(state.walletBalanceG)||0).toLocaleString('ja-JP');if($('cosmetic-g-balance'))$('cosmetic-g-balance').textContent=s;if($('menu-shop-balance'))$('menu-shop-balance').textContent=s;}
+async function loadAvatarWardrobeData(){
+ if(!state.supabase||!state.user)return;
+ try{const r=await Promise.all([state.supabase.rpc('classroom_arcade_get_wallet'),state.supabase.from('classroom_cosmetic_catalog').select('*').order('price_g',{ascending:false}),state.supabase.from('classroom_cosmetic_inventory').select('item_code'),state.supabase.rpc('classroom_avatar_get')]);
+  for(const x of r)if(x.error)throw x.error;state.walletBalanceG=Number(rpcRow(r[0].data)?.balance_g)||0;state.cosmeticCatalog=r[1].data||[];state.cosmeticOwned=new Set((r[2].data||[]).map(v=>v.item_code));
+  const saved=rpcRow(r[3].data);state.avatarEquippedItems=Array.isArray(saved?.equipped_items)?saved.equipped_items:[];state.avatarAppearance={height:1,legLength:1,build:'standard',bodyWidth:1,headShape:'round',headWidth:1,headHeight:1,skin:'tone_3',...(saved?.appearance||{})};updateGDisplay();syncAvatarCameraHeight();
+  if(typeof applyLocalProfileToAvatar==='function')applyLocalProfileToAvatar();if(state.worldChannel)trackPresence(true);
+ }catch(e){console.warn('wardrobe load',e);toast('ショップ情報を読み込めませんでした。通信を確認してください。');}
+}
+function buildFiveFingerHand(baseSkin){
+  const group=new THREE.Group();
+  const skin=baseSkin.clone();
+  skin.roughness=.72;
+  skin.metalness=0;
+  const nailMaterial=new THREE.MeshStandardMaterial({color:0xe6c8bb,roughness:.52,metalness:0});
+  const creaseMaterial=new THREE.MeshStandardMaterial({color:0x8a6658,roughness:.95,transparent:true,opacity:.18,depthWrite:false});
+  const addMesh=(geometry,material,parent=group,position=null,scale=null)=>{
+    const mesh=new THREE.Mesh(geometry,material);
+    if(position)mesh.position.set(position[0],position[1],position[2]);
+    if(scale)mesh.scale.set(scale[0],scale[1],scale[2]);
+    mesh.castShadow=true;
+    mesh.receiveShadow=true;
+    parent.add(mesh);
+    return mesh;
+  };
+  const palm=addMesh(new THREE.SphereGeometry(1,32,24),skin,group,[-.001,.019,0],[.068,.078,.026]);
+  palm.name='palm';
+  const thenar=addMesh(new THREE.SphereGeometry(1,24,18),skin,group,[-.039,-.004,.011],[.029,.044,.023]);
+  thenar.name='thenar';
+  const wrist=addMesh(new THREE.CylinderGeometry(.027,.034,.058,20,2),skin,group,[0,-.061,0],[1,1,.84]);
+  wrist.name='wrist';
+  const fingers=[];
+  const makeDigit=(name,x,y,lengths,radius,splay=0,flex=[.055,.085],thumb=false)=>{
+    const root=new THREE.Group();
+    root.name=name+'_mcp';
+    root.position.set(x,y,.004);
+    root.rotation.z=splay;
+    group.add(root);
+    const joints=[root];
+    let pivot=root;
+    lengths.forEach((length,index)=>{
+      const r=radius*(1-index*.17);
+      addMesh(new THREE.SphereGeometry(1,18,14),skin,pivot,[0,0,0],[r*1.02,r*1.02,r*.9]).name=name+'_joint_'+index;
+      const phalanx=addMesh(new THREE.SphereGeometry(1,20,16),skin,pivot,[0,length*.47,0],[r*.88,length*.57,r*.78]);
+      phalanx.name=name+'_phalanx_'+index;
+      if(index<2){
+        const crease=addMesh(new THREE.TorusGeometry(r*.76,.00155,5,16),creaseMaterial,pivot,[0,length*.91,r*.72]);
+        crease.rotation.x=Math.PI/2;
+        crease.name=name+'_crease_'+index;
+      }
+      const nail=addMesh(new THREE.SphereGeometry(1,16,12),nailMaterial,pivot,[0,length*.68,r*.76],[r*.48,length*.19,.0018]);
+      nail.name=name+'_nail_'+index;
+      if(index<lengths.length-1){
+        const next=new THREE.Group();
+        next.name=name+(index===0?'_pip':'_dip');
+        next.position.y=length;
+        next.rotation.x=flex[index]||0;
+        if(thumb)next.rotation.z=index===0?-.13:-.04;
+        pivot.add(next);
+        pivot=next;
+        joints.push(next);
+      }
+    });
+    fingers.push({name,joints,thumb});
+    return root;
+  };
+  // Four individually jointed fingers: metacarpal knuckles, PIP and DIP pivots.
+  makeDigit('index',-.044,.071,[.041,.031,.024],.011,.105,[.055,.085]);
+  makeDigit('middle',-.015,.078,[.047,.035,.027],.0118,.035,[.05,.08]);
+  makeDigit('ring',.016,.074,[.044,.033,.025],.0112,-.045,[.06,.09]);
+  makeDigit('little',.043,.064,[.035,.026,.020],.0095,-.145,[.07,.10]);
+  // The opposable thumb has its own CMC/MCP/IP chain and a diagonal palm attachment.
+  makeDigit('thumb',-.050,.018,[.035,.028,.022],.012,.91,[.09,.12],true);
+  group.userData.skinMaterial=skin;
+  group.userData.nailMaterial=nailMaterial;
+  group.userData.creaseMaterial=creaseMaterial;
+  group.userData.fingerJoints=fingers;
+  group.userData.handQuality='articulated-five-digit-v2';
+  return group;
+}
+function disposeWardrobeGroup(g){if(!g)return;g.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);ms.forEach(m=>m.dispose());});}
+function applyAvatarCosmetics(root,equipped,appearance){
+ if(!root?.userData?.parts)return;const p=root
+===== model_variant @ 291577 =====
+p.shoulders.scale.set(w,.52,.78);p.hips.scale.set(w,.55,.8);
+ const leg=Math.max(.85,Math.min(1.15,Number(a.legLength)||1));p.leftLeg.scale.y=leg;p.rightLeg.scale.y=leg;p.leftLeg.position.y=.43+(leg-1)*.19;p.rightLeg.position.y=.43+(leg-1)*.19;p.leftFoot.position.y=.06+(leg-1)*.22;p.rightFoot.position.y=.06+(leg-1)*.22;
+ const hs=a.headShape==='oval'?[.94,1.12,1]:a.headShape==='angular'?[1.08,.96,1.05]:[1,1,1],headWidth=THREE.MathUtils.clamp(Number(a.headWidth)||1,.9,1.12),headHeight=THREE.MathUtils.clamp(Number(a.headHeight)||1,.9,1.12);p.head.scale.set(hs[0]*headWidth,hs[1]*headHeight,hs[2]);p.hairCap.scale.set(hs[0]*headWidth,hs[1]*headHeight,hs[2]);root.userData.appearance=a;root.scale.set(1,avatarAppearanceHeight(a),1);
+ const selected=codes.map(catItem).filter(Boolean),col=i=>new THREE.Color(i.color_hex||'#52647b'),matFor=i=>new THREE.MeshStandardMaterial({color:col(i),roughness:.56,metalness:.12});
+ const add=(geo,i,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{const mesh=new THREE.Mesh(geo,matFor(i));mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.set(rx,ry,rz);mesh.castShadow=true;group.add(mesh);};
+ for(const i of selected){const c=col(i),s=i.slot_key,v=Number(i.model_variant)||1;
+  if(s==='top'){p.shirtMaterial.color.copy(c);add(new THREE.BoxGeometry(.24,.045,.012),i,0,1.35,-.322);}
+  else if(s==='bottom'){p.pantsMaterial.color.copy(c);add(new THREE.BoxGeometry(.018,.36,.012),i,-.07,.83,-.245);add(new THREE.BoxGeometry(.018,.36,.012),i,.07,.83,-.245);}
+  else if(s==='outerwear'){if(!codes.some(code=>catItem(code)?.slot_key==='top'))p.shirtMaterial.color.copy(c);add(new THREE.BoxGeometry(.105,.68,.16),i,-.245,1.28,-.012,1,1,1,0,0,-.08);add(new THREE.BoxGeometry(.105,.68,.16),i,.245,1.28,-.012,1,1,1,0,0,.08);add(new THREE.BoxGeometry(.018,.38,.018),i,-.02,1.27,-.112);}
+  else if(s==='headwear'){add(new THREE.CylinderGeometry(.18,.22,.12,18),i,0,2.24,0);add(new THREE.CylinderGeometry(.27,.27,.025,20),i,0,2.18,0);}
+  else if(s==='hair'){p.hairMaterial.color.copy(c);if(v%3===0)add(new THREE.SphereGeometry(.19,14,10),i,0,1.91,.105,.9,1.45,.75);}
+  else if(s==='eyes'){for(const x of [-.082,.082]){add(new THREE.SphereGeometry(.043,12,10),i,x,2,-.204,1,1,.44);add(new THREE.SphereGeometry(.019,10,8),i,x,2,-.224,.8,.8,.35);}}
+  else if(s==='nose')add(new THREE.SphereGeometry(.035,10,8),i,0,1.94,-.226,.7,1,.68);
+  else if(s==='mouth')add(new THREE.BoxGeometry(.085,.018,.012),i,0,1.87,-.218);
+  else if(s==='ears'){for(const x of [-.235,.235])add(new THREE.SphereGeometry(.055,10,8),i,x,1.98,0,.75,1,.55);}
+  else if(s==='shoes')p.shoeMaterial.color.copy(c);
+  else if(s==='socks'){for(const x of [-.16,.16])add(new THREE.CylinderGeometry(.105,.105,.18,12),i,x,.27,0);}
+  else if(s==='gloves'){p.leftHand.userData.skinMaterial.color.copy(c);p.rightHand.userData.skinMaterial.color.copy(c);}
+  else if(s==='scarf'){add(new THREE.TorusGeometry(.115,.035,8,24),i,0,1.76,0,1,1,.8,Math.PI/2);add(new THREE.BoxGeometry(.07,.28,.04),i,.1,1.61,-.09,1,1,1,0,0,-.12);}
+  else if(s==='face_accessory')add(new THREE.BoxGeometry(.22,.075,.025),i,0,1.91,-.214);
+  else if(s==='eyewear'){for(const x of [-.082,.082])add(new THREE.TorusGeometry(.061,.009,6,18),i,x,2,-.222);add(new THREE.BoxGeometry(.045,.012,.012),i,0,2,-.224);}
+  else if(s==='bag'){add(new THREE.BoxGeometry(.28,.38,.14),i,0,1.08,.285);add(new THREE.BoxGeometry(.12,.05,.03),i,0,1.27,.205);}
+  else if(s==='neckwear')add(new THREE.TorusGeometry(.105,.018,8,22),i,0,1.77,0,1,1,.85,Math.PI/2);
+  else if(s==='wrist'){for(const x of [-.43,.43])add(new THREE.TorusGeometry(.057,.012,6,14),i,x,1.08,0,1,1,.7,Math.PI/2);}
+  else if(s==='legwear'){for(const x of [-.16,.16])add(new THREE.TorusGeometry(.105,.012,6,16),i,x,.49,0,1,1,.72,Math.PI/2);}
+  else if(s==='special')add(new THREE.OctahedronGeometry(.09),i,.23,1.57,-.12);
+ }
+}
+function currentEquipped(){return new Set((state.avatarEquippedItems||[]).map(v=>typeof v==='string'?v:v?.item_code).filter(Boolean));}
+function renderCatNav(){const nav=$('cosmetic-category-list');nav.innerHTML=COSMETIC_CATEGORIES.map(c=>'<button class="cosmetic-category-btn '+(state.cosmeticWorkspaceCategory===c[0]?'active':'')+'" data-cat="'+c[0]+'">'+c[1]+'</button>').join('');nav.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{state.cosmeticWorkspaceCategory=b.dataset.cat;renderCatNav();renderCosmeticItems();}));}
+function renderCosmeticItems(){
+ const g=$('cosmetic-item-grid');let a=(state.cosmeticCatalog||[]).filter(i=>(state.cosmeticWorkspaceMode!=='wardrobe'||state.cosmeticOwned.has(i.item_code))&&(state.cosmeticWorkspaceCategory==='all'||i.category_key===state.cosmeticWorkspaceCategory));
+ const q=state.cosmeticSearchText.toLowerCase();if(q)a=a.filter(i=>(i.item_name+' '+i.category_label+' '+i.item_code).toLowerCase().includes(q));
+ const sort=$('cosmetic-sort').value;a.sort((x,y)=>sort==='price_asc'?x.price_g-y.price_g:sort==='name_asc'?x.item_name.localeCompare(y.item_name,'ja'):y.price_g-x.price_g);
+ $('cosmetic-count').textContent=a.length+' ITEMS';if(!a.length){g.innerHTML='<div class="cosmetic-empty">商品がありません。</div>';return;}
+ const worn=currentEquipped();g.innerHTML=a.map(i=>{const owned=state.cosmeticOwned.has(i.item_code),wear=worn.has(i.item_code),label=state.cosmeticWorkspaceMode==='shop'?(owned?'購入済み':'購入する'):(wear?'着用中 · 外す':'着用する'),disabled=state.cosmeticWorkspaceMode==='shop'&&owned;return '<article class="cosmetic-item-card"><div class="cosmetic-item-swatch" style="--item-color:'+escCos(i.color_hex)+'"><i></i>'+(i.is_developer_signature?'<span class="cosmetic-item-tag">DEVELOPER</span>':'')+(i.is_layerable?'<span class="cosmetic-item-tag layer">◎</span>':'')+'</div><div class="cosmetic-item-info"><div class="cosmetic-item-name">'+escCos(i.item_name)+'</div><div class="cosmetic-item-price">'+Number(i.price_g).toLocaleString('ja-JP')+' G</div><button class="cosmetic-item-action" data-act="'+(state.cosmeticWorkspaceMode==='shop'?'buy':'wear')+'" data-code="'+escCos(i.item_code)+'" '+(disabled?'disabled':'')+'>'+label+'</button></div></article>';}).join('');
+}
+function renderEquipped(){const box=$('cosmetic-equipped-list'),items=[...currentEquipped()].map(catItem).filter(Boolean);box.innerHTML=items.length?items.map(i=>'<span class="cosmetic-equipped-chip">'+escCos(i.item_name)+(state.cosmeticWorkspaceMode==='wardrobe'?'<button data-off="'+i.item_code+'">×</button>':'')+'</span>').join(''):'<span class="cosmetic-equipped-chip">標準スタイル</span>';}
+function updateControls(){const a=state.avatarAppearance;$('cosmetic-height').value=a.height;$('cosmetic-leg').value=a.legLength;$('cosmetic-build').value=a.build;$('cosmetic-body-width').value=a.bodyWidth??1;$('cosmetic-head').value=a.headShape;$('cosmetic-head-width').value=a.headWidth??1;$('cosmetic-head-height').value=a.headHeight??1;$('cosmetic-skin').value=a.skin;$('cosmetic-height-value').textContent=Math.round(a.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(a.legLength*100)+'%';$('cosmetic-body-width-value').textContent=Math.round((a.bodyWidth??1)*100)+'%';$('cosmetic-head-width-value').textContent=Math.round((a.headWidth??1)*100)+'%';$('cosmetic-head-height-value').textContent=Math.round((a.headHeight??1)*100)+'%';$('cosmetic-appearance-controls').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'flex':'none';$('cosmetic-equipped').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'block':'none';$('cosmetic-mode-note').textContent=state.cosmeticWorkspaceMode==='shop'?'購入しただけでは着用されません。プロフィールの着せ替えで選んでください。':'◎は同じ部位の商品を2点まで重ね着できます。外見設定は変更すると保存されます。';}
+function renderCosmeticWorkspace(){$('cosmetic-workspace-title').textContent=state.cosmeticWorkspaceMode==='shop'?'CLASSROOM · SHOP':'AVATAR · WARDROBE';$('cosmetic-workspace-sub').textContent=state.cosmeticWorkspaceMode==='shop'?'500 ITEMS · 20 CATEGORIES':'3D FITTING ROOM · ALL ROOMS';updateGDisplay();renderCatNav();renderCosmeticItems();renderEquipped();updateControls();if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);}
+function initCosmeticPreview(){
+ const canvas=$('cosmetic-preview-canvas');if(!canvas||state.cosmeticPreviewRenderer)return;
+
+===== is_layerable @ 295983 =====
+tems(){
+ const g=$('cosmetic-item-grid');let a=(state.cosmeticCatalog||[]).filter(i=>(state.cosmeticWorkspaceMode!=='wardrobe'||state.cosmeticOwned.has(i.item_code))&&(state.cosmeticWorkspaceCategory==='all'||i.category_key===state.cosmeticWorkspaceCategory));
+ const q=state.cosmeticSearchText.toLowerCase();if(q)a=a.filter(i=>(i.item_name+' '+i.category_label+' '+i.item_code).toLowerCase().includes(q));
+ const sort=$('cosmetic-sort').value;a.sort((x,y)=>sort==='price_asc'?x.price_g-y.price_g:sort==='name_asc'?x.item_name.localeCompare(y.item_name,'ja'):y.price_g-x.price_g);
+ $('cosmetic-count').textContent=a.length+' ITEMS';if(!a.length){g.innerHTML='<div class="cosmetic-empty">商品がありません。</div>';return;}
+ const worn=currentEquipped();g.innerHTML=a.map(i=>{const owned=state.cosmeticOwned.has(i.item_code),wear=worn.has(i.item_code),label=state.cosmeticWorkspaceMode==='shop'?(owned?'購入済み':'購入する'):(wear?'着用中 · 外す':'着用する'),disabled=state.cosmeticWorkspaceMode==='shop'&&owned;return '<article class="cosmetic-item-card"><div class="cosmetic-item-swatch" style="--item-color:'+escCos(i.color_hex)+'"><i></i>'+(i.is_developer_signature?'<span class="cosmetic-item-tag">DEVELOPER</span>':'')+(i.is_layerable?'<span class="cosmetic-item-tag layer">◎</span>':'')+'</div><div class="cosmetic-item-info"><div class="cosmetic-item-name">'+escCos(i.item_name)+'</div><div class="cosmetic-item-price">'+Number(i.price_g).toLocaleString('ja-JP')+' G</div><button class="cosmetic-item-action" data-act="'+(state.cosmeticWorkspaceMode==='shop'?'buy':'wear')+'" data-code="'+escCos(i.item_code)+'" '+(disabled?'disabled':'')+'>'+label+'</button></div></article>';}).join('');
+}
+function renderEquipped(){const box=$('cosmetic-equipped-list'),items=[...currentEquipped()].map(catItem).filter(Boolean);box.innerHTML=items.length?items.map(i=>'<span class="cosmetic-equipped-chip">'+escCos(i.item_name)+(state.cosmeticWorkspaceMode==='wardrobe'?'<button data-off="'+i.item_code+'">×</button>':'')+'</span>').join(''):'<span class="cosmetic-equipped-chip">標準スタイル</span>';}
+function updateControls(){const a=state.avatarAppearance;$('cosmetic-height').value=a.height;$('cosmetic-leg').value=a.legLength;$('cosmetic-build').value=a.build;$('cosmetic-body-width').value=a.bodyWidth??1;$('cosmetic-head').value=a.headShape;$('cosmetic-head-width').value=a.headWidth??1;$('cosmetic-head-height').value=a.headHeight??1;$('cosmetic-skin').value=a.skin;$('cosmetic-height-value').textContent=Math.round(a.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(a.legLength*100)+'%';$('cosmetic-body-width-value').textContent=Math.round((a.bodyWidth??1)*100)+'%';$('cosmetic-head-width-value').textContent=Math.round((a.headWidth??1)*100)+'%';$('cosmetic-head-height-value').textContent=Math.round((a.headHeight??1)*100)+'%';$('cosmetic-appearance-controls').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'flex':'none';$('cosmetic-equipped').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'block':'none';$('cosmetic-mode-note').textContent=state.cosmeticWorkspaceMode==='shop'?'購入しただけでは着用されません。プロフィールの着せ替えで選んでください。':'◎は同じ部位の商品を2点まで重ね着できます。外見設定は変更すると保存されます。';}
+function renderCosmeticWorkspace(){$('cosmetic-workspace-title').textContent=state.cosmeticWorkspaceMode==='shop'?'CLASSROOM · SHOP':'AVATAR · WARDROBE';$('cosmetic-workspace-sub').textContent=state.cosmeticWorkspaceMode==='shop'?'500 ITEMS · 20 CATEGORIES':'3D FITTING ROOM · ALL ROOMS';updateGDisplay();renderCatNav();renderCosmeticItems();renderEquipped();updateControls();if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);}
+function initCosmeticPreview(){
+ const canvas=$('cosmetic-preview-canvas');if(!canvas||state.cosmeticPreviewRenderer)return;
+ try{
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef6);
+  const camera=new THREE.PerspectiveCamera(32,1,.1,100);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8898ad,1.9));
+  const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(-3,7,5);scene.add(light);
+  const fill=new THREE.DirectionalLight(0xdce9ff,.55);fill.position.set(4,3,-5);scene.add(fill);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(2,48),new THREE.MeshStandardMaterial({color:0xd3dce8,roughness:.86}));
+  floor.rotation.x=-Math.PI/2;scene.add(floor);
+  const root=buildPerson(scene,0x496f99);applyAvatarCosmetics(root,state.avatarEquippedItems,state.avatarAppearance);
+  const orbit={
+   theta:0,phi:1.38,radius:5.1,target:new THREE.Vector3(0,1.08,0),
+   update(){const s=Math.sin(this.phi);camera.position.set(this.target.x+this.radius*s*Math.sin(this.theta),this.target.y+this.radius*Math.cos(this.phi),this.target.z+this.radius*s*Math.cos(this.theta));camera.lookAt(this.target);},
+   fit(){const h=avatarAppearanceHeight(state.avatarAppearance);this.target.set(0,1.08*h,0);this.radius=THREE.MathUtils.clamp(5.05+Math.max(0,h-1)*1.1,4.75,5.65);this.update();},
+   reset(){this.theta=0;this.phi=1.38;this.fit();}
+  };
+  orbit.reset();state.cosmeticPreviewOrbit=orbit;
+  state.cosmeticPreviewRenderer=renderer;state.cosmeticPreviewRoot=root;state.cosmeticPreviewCamera=camera;
+  const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();orbit.update();};
+  state.cosmeticPreviewResize=resize;resize();addEventListener('resize',resize);
+  let pointerId=null,lastX=0,lastY=0;
+  const pointerDown=e=>{if(e.button!==undefined&&e.button!==0)return;pointerId=e.pointerId;lastX=e.clientX;lastY=e.clientY;canvas.classList.add('is-dragging');canvas.setPointerCapture(e.pointerId);e.preventDefault();};
+  const pointerMove=e=>{if(pointerId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;orbit.theta-=dx*.008;orbit.phi=THREE.MathUtils.clamp(orbit.phi+dy*.008,.18,1.74);orbit.update();};
+  const pointerEnd=e=>{if(pointerId!==e.pointerId)return;pointerId=null;canvas.classList.remove('is-dragging');if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);};
+  const wheel=e=>{e.preventDefault();orbit.radius=THREE.MathUtils.clamp(orbit.radius*(e.deltaY>0?1.08:.92),3.5,7.5);orbit.update();};
+  canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerEnd);canvas.addEventListener('pointercancel',pointerEnd);canvas.addEventListener('wheel',wheel,{passive:false});
+  state.cosmeticPreviewCleanup=()=>{canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerup',pointerEnd);canvas.removeEventListener('pointercancel',pointerEnd);canvas.removeEventListener('wheel',wheel);canvas.classList.remove('is-dragging');};
+  const loop=()=>{if(!state.cosmeticPreviewRenderer)return;state.cosmeticPreviewFrame=requestAnimationFrame(loop);renderer.render(scene,camera);};loop();
+ }catch(e){console.warn(e);$('cosmetic-preview-hint').textContent='3Dプレビューを起動できませんでした。';}
+}
+function stopCosmeticPreview(){if(state.cosmeticPreviewFrame)cancelAnimationFrame(state.cosmeticPreviewFrame);if(state.cosmeticPreviewResize)removeEventListener('resize',state.cosmeticPreviewResize);state.cosmeticPreviewCleanup?.();state.cosmeticPreviewFrame=0;state.cosmeticPreviewResize=null;state.cosmeticPreviewCleanup=null;if(state.cosmeticPreviewRenderer)state.cosmeticPreviewRenderer.dispose();state.cosmeticPreviewRenderer=null;state.cosmeticPreviewRoot=null;state.cosmeticPreviewCamera=null;state.cosmeticPreviewOrbit=null;}
+async function openCosmeticWorkspace(mode){if(!state.supabase||!state.user){toast('ログインしてください。');return;}exitWorldPointerLock();clearKeys();state.cosmeticWorkspaceMode=mode==='wardrobe'?'wardrobe':'shop';state.cosmeticWorkspaceCategory='all';state.cosmeticSearchText='';$('profile-modal')?.classList.remove('show');$('profile-menu')?.classList.remove('show');$('cosme
+===== is_developer_signature @ 295902 =====
+b.dataset.cat;renderCatNav();renderCosmeticItems();}));}
+function renderCosmeticItems(){
+ const g=$('cosmetic-item-grid');let a=(state.cosmeticCatalog||[]).filter(i=>(state.cosmeticWorkspaceMode!=='wardrobe'||state.cosmeticOwned.has(i.item_code))&&(state.cosmeticWorkspaceCategory==='all'||i.category_key===state.cosmeticWorkspaceCategory));
+ const q=state.cosmeticSearchText.toLowerCase();if(q)a=a.filter(i=>(i.item_name+' '+i.category_label+' '+i.item_code).toLowerCase().includes(q));
+ const sort=$('cosmetic-sort').value;a.sort((x,y)=>sort==='price_asc'?x.price_g-y.price_g:sort==='name_asc'?x.item_name.localeCompare(y.item_name,'ja'):y.price_g-x.price_g);
+ $('cosmetic-count').textContent=a.length+' ITEMS';if(!a.length){g.innerHTML='<div class="cosmetic-empty">商品がありません。</div>';return;}
+ const worn=currentEquipped();g.innerHTML=a.map(i=>{const owned=state.cosmeticOwned.has(i.item_code),wear=worn.has(i.item_code),label=state.cosmeticWorkspaceMode==='shop'?(owned?'購入済み':'購入する'):(wear?'着用中 · 外す':'着用する'),disabled=state.cosmeticWorkspaceMode==='shop'&&owned;return '<article class="cosmetic-item-card"><div class="cosmetic-item-swatch" style="--item-color:'+escCos(i.color_hex)+'"><i></i>'+(i.is_developer_signature?'<span class="cosmetic-item-tag">DEVELOPER</span>':'')+(i.is_layerable?'<span class="cosmetic-item-tag layer">◎</span>':'')+'</div><div class="cosmetic-item-info"><div class="cosmetic-item-name">'+escCos(i.item_name)+'</div><div class="cosmetic-item-price">'+Number(i.price_g).toLocaleString('ja-JP')+' G</div><button class="cosmetic-item-action" data-act="'+(state.cosmeticWorkspaceMode==='shop'?'buy':'wear')+'" data-code="'+escCos(i.item_code)+'" '+(disabled?'disabled':'')+'>'+label+'</button></div></article>';}).join('');
+}
+function renderEquipped(){const box=$('cosmetic-equipped-list'),items=[...currentEquipped()].map(catItem).filter(Boolean);box.innerHTML=items.length?items.map(i=>'<span class="cosmetic-equipped-chip">'+escCos(i.item_name)+(state.cosmeticWorkspaceMode==='wardrobe'?'<button data-off="'+i.item_code+'">×</button>':'')+'</span>').join(''):'<span class="cosmetic-equipped-chip">標準スタイル</span>';}
+function updateControls(){const a=state.avatarAppearance;$('cosmetic-height').value=a.height;$('cosmetic-leg').value=a.legLength;$('cosmetic-build').value=a.build;$('cosmetic-body-width').value=a.bodyWidth??1;$('cosmetic-head').value=a.headShape;$('cosmetic-head-width').value=a.headWidth??1;$('cosmetic-head-height').value=a.headHeight??1;$('cosmetic-skin').value=a.skin;$('cosmetic-height-value').textContent=Math.round(a.height*100)+'%';$('cosmetic-leg-value').textContent=Math.round(a.legLength*100)+'%';$('cosmetic-body-width-value').textContent=Math.round((a.bodyWidth??1)*100)+'%';$('cosmetic-head-width-value').textContent=Math.round((a.headWidth??1)*100)+'%';$('cosmetic-head-height-value').textContent=Math.round((a.headHeight??1)*100)+'%';$('cosmetic-appearance-controls').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'flex':'none';$('cosmetic-equipped').style.display=state.cosmeticWorkspaceMode==='wardrobe'?'block':'none';$('cosmetic-mode-note').textContent=state.cosmeticWorkspaceMode==='shop'?'購入しただけでは着用されません。プロフィールの着せ替えで選んでください。':'◎は同じ部位の商品を2点まで重ね着できます。外見設定は変更すると保存されます。';}
+function renderCosmeticWorkspace(){$('cosmetic-workspace-title').textContent=state.cosmeticWorkspaceMode==='shop'?'CLASSROOM · SHOP':'AVATAR · WARDROBE';$('cosmetic-workspace-sub').textContent=state.cosmeticWorkspaceMode==='shop'?'500 ITEMS · 20 CATEGORIES':'3D FITTING ROOM · ALL ROOMS';updateGDisplay();renderCatNav();renderCosmeticItems();renderEquipped();updateControls();if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);}
+function initCosmeticPreview(){
+ const canvas=$('cosmetic-preview-canvas');if(!canvas||state.cosmeticPreviewRenderer)return;
+ try{
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef6);
+  const camera=new THREE.PerspectiveCamera(32,1,.1,100);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8898ad,1.9));
+  const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(-3,7,5);scene.add(light);
+  const fill=new THREE.DirectionalLight(0xdce9ff,.55);fill.position.set(4,3,-5);scene.add(fill);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(2,48),new THREE.MeshStandardMaterial({color:0xd3dce8,roughness:.86}));
+  floor.rotation.x=-Math.PI/2;scene.add(floor);
+  const root=buildPerson(scene,0x496f99);applyAvatarCosmetics(root,state.avatarEquippedItems,state.avatarAppearance);
+  const orbit={
+   theta:0,phi:1.38,radius:5.1,target:new THREE.Vector3(0,1.08,0),
+   update(){const s=Math.sin(this.phi);camera.position.set(this.target.x+this.radius*s*Math.sin(this.theta),this.target.y+this.radius*Math.cos(this.phi),this.target.z+this.radius*s*Math.cos(this.theta));camera.lookAt(this.target);},
+   fit(){const h=avatarAppearanceHeight(state.avatarAppearance);this.target.set(0,1.08*h,0);this.radius=THREE.MathUtils.clamp(5.05+Math.max(0,h-1)*1.1,4.75,5.65);this.update();},
+   reset(){this.theta=0;this.phi=1.38;this.fit();}
+  };
+  orbit.reset();state.cosmeticPreviewOrbit=orbit;
+  state.cosmeticPreviewRenderer=renderer;state.cosmeticPreviewRoot=root;state.cosmeticPreviewCamera=camera;
+  const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();orbit.update();};
+  state.cosmeticPreviewResize=resize;resize();addEventListener('resize',resize);
+  let pointerId=null,lastX=0,lastY=0;
+  const pointerDown=e=>{if(e.button!==undefined&&e.button!==0)return;pointerId=e.pointerId;lastX=e.clientX;lastY=e.clientY;canvas.classList.add('is-dragging');canvas.setPointerCapture(e.pointerId);e.preventDefault();};
+  const pointerMove=e=>{if(pointerId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;orbit.theta-=dx*.008;orbit.phi=THREE.MathUtils.clamp(orbit.phi+dy*.008,.18,1.74);orbit.update();};
+  const pointerEnd=e=>{if(pointerId!==e.pointerId)return;pointerId=null;canvas.classList.remove('is-dragging');if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);};
+  const wheel=e=>{e.preventDefault();orbit.radius=THREE.MathUtils.clamp(orbit.radius*(e.deltaY>0?1.08:.92),3.5,7.5);orbit.update();};
+  canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerEnd);canvas.addEventListener('pointercancel',pointerEnd);canvas.addEventListener('wheel',wheel,{passive:false});
+  state.cosmeticPreviewCleanup=()=>{canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerup',pointerEnd);canvas.removeEventListener('pointercancel',pointerEnd);canvas.removeEventListener('wheel',wheel);canvas.classList.remove('is-dragging');};
+  const loop=()=>{if(!state.cosmeticPreviewRenderer)return;state.cosmeticPreviewFrame=requestAnimationFrame(loop);renderer.render(scene,camera);};loop();
+ }catch(e){console.warn(e);$('cosmetic-preview-hint').textContent='3Dプレビューを起動できませんでした。';}
+}
+function stopCosmeticPreview(){if(state.cosmeticPreviewFrame)cancelAnimationFrame(state.cosmeticPreviewFrame);if(state.cosmeticPreviewResize)removeEventListener('resize',state.cosmeticPreviewResize);state.cosmeticPreviewCleanup?.();state.cosmeticPreviewFrame=0;state.cosmeticPreviewResize=null;state.cosmeticPreviewCleanup=null;if(state.cosmeticPreviewRenderer)state.cosmeticPreviewRenderer.dispose();state.cosmeticPreviewRenderer=null;state.cosmeticPreviewRoot=null;state.cosmeticPreviewCamera=null;state.cosmeticPreviewOrbit=null;}
+async function openCosmeticWorkspace(mode){if(!state.supabase||!state.user){toast('ログインしてください。');return;}exitWorldPointerLock();clearKeys();state.cosmeticWorkspaceMode=mode==='wardrobe'?'wardrobe':'shop';state.cosmeticWorkspaceCategory='all';state.cosmeticSearchText='';$('profile-modal
+===== DOM IDS =====
+details-button,profile-menu,menu-shop,cosmetic-workspace,cosmetic-workspace-head,cosmetic-workspace-title,cosmetic-workspace-sub,cosmetic-workspace-actions,cosmetic-g-balance,cosmetic-workspace-close,cosmetic-workspace-body,cosmetic-category-list,cosmetic-catalog-panel,cosmetic-catalog-tools,cosmetic-search,cosmetic-sort,cosmetic-count,cosmetic-item-grid,cosmetic-preview-panel,cosmetic-preview-title,cosmetic-preview-reset,cosmetic-preview-stage,cosmetic-preview-canvas,cosmetic-preview-hint,cosmetic-appearance-controls,cosmetic-height,cosmetic-height-value,cosmetic-leg,cosmetic-leg-value,cosmetic-build,cosmetic-body-width,cosmetic-body-width-value,cosmetic-head,cosmetic-head-width,cosmetic-head-width-value,cosmetic-head-height,cosmetic-head-height-value,cosmetic-skin,cosmetic-equipped,cosmetic-equipped-title,cosmetic-equipped-list,cosmetic-save-status,cosmetic-mode-note
