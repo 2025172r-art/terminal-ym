@@ -43,8 +43,14 @@ jobs:
           source=source.replace(rightHandOld,rightHandNew);
           if((source.match(/function\s+buildFiveFingerHand\s*\(/g)||[]).length!==2)throw new Error('Hand builder declarations changed unexpectedly');
           for(const token of ['articulated-five-digit-v2','makeDigit(\'index\'','makeDigit(\'middle\'','makeDigit(\'ring\'','makeDigit(\'little\'','makeDigit(\'thumb\'','new THREE.TorusGeometry','rightHand.scale.x=-1'])if(!source.includes(token))throw new Error('Missing hand-model feature: '+token);
-          fs.writeFileSync('/tmp/classroom-app.js',source);
-          cp.execFileSync('node',['--check','/tmp/classroom-app.js'],{stdio:'inherit'});
+          const scripts=[...source.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
+          if(!scripts.length)throw new Error('No inline JavaScript blocks found for syntax validation');
+          for(let i=0;i<scripts.length;i++){
+            const path='/tmp/classroom-inline-'+i+'.js';
+            fs.writeFileSync(path,scripts[i]);
+            cp.execFileSync('node',['--check',path],{stdio:'inherit'});
+          }
+          console.log('INLINE_SCRIPTS_SYNTAX_OK',scripts.length);
           const packed=zlib.gzipSync(Buffer.from(source,'utf8'),{level:9,mtime:0}).toString('base64');
           html=html.replace(/atob\(['"][A-Za-z0-9+/=]+['"]\)/, "atob('"+packed+"')");
           if(!html.includes(packed))throw new Error('Repacked payload was not written');
