@@ -45,7 +45,7 @@ jobs:
             'function saveAvatarCustomization','function openProfile','function showProfile','function renderCosmetic',
             'classroom_avatar_customizations','equipped_items','cosmetic-height','cosmetic-leg','cosmetic-build',
             'cosmetic-head','cosmetic-skin','remoteAvatars','buildPerson(scene','applyAvatarPose(',
-            'from(\\'classroom_avatar_customizations\\')','from("classroom_avatar_customizations")',
+            'from("classroom_avatar_customizations")',
             'classroom_avatar_customizations','function syncPresence','function trackPresence',
             'function renderPresence','function finishAuthenticatedBoot'
           ])matches(t,t,8);
