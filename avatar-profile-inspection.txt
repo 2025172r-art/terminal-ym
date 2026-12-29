@@ -1,0 +1,957 @@
+SOURCE_LENGTH=316393\n\n===== function buildPerson @ 79912 =====\n.rotation.x=flex[index]||0;
+        if(thumb)next.rotation.z=index===0?-.13:-.04;
+        pivot.add(next);
+        pivot=next;
+        joints.push(next);
+      }
+    });
+    fingers.push({name,joints,thumb});
+    return root;
+  };
+  // Four individually jointed fingers: metacarpal knuckles, PIP and DIP pivots.
+  makeDigit('index',-.044,.071,[.041,.031,.024],.011,.105,[.055,.085]);
+  makeDigit('middle',-.015,.078,[.047,.035,.027],.0118,.035,[.05,.08]);
+  makeDigit('ring',.016,.074,[.044,.033,.025],.0112,-.045,[.06,.09]);
+  makeDigit('little',.043,.064,[.035,.026,.020],.0095,-.145,[.07,.10]);
+  // The opposable thumb has its own CMC/MCP/IP chain and a diagonal palm attachment.
+  makeDigit('thumb',-.050,.018,[.035,.028,.022],.012,.91,[.09,.12],true);
+  group.userData.skinMaterial=skin;
+  group.userData.nailMaterial=nailMaterial;
+  group.userData.creaseMaterial=creaseMaterial;
+  group.userData.fingerJoints=fingers;
+  group.userData.handQuality='articulated-five-digit-v2';
+  return group;
+}function buildPerson(parent,color=0x3b82f6){
+  const root=new THREE.Group();parent.add(root);
+  const shirt=mat(color,.72),pants=mat(0x475569,.86),skin=mat(0xf1c7a5,.9),shoe=mat(0x1e293b,.7),hair=mat(0x334155,.8);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.31,.38,.78,18),shirt);torso.position.y=1.24;torso.castShadow=true;root.add(torso);
+  const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.33,16,12),shirt);shoulders.scale.set(1,.52,.78);shoulders.position.y=1.58;root.add(shoulders);
+  const hips=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),pants);hips.scale.set(1,.55,.8);hips.position.y=.84;root.add(hips);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.16,12),skin);neck.position.y=1.72;root.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.235,20,16),skin);head.position.y=1.98;head.castShadow=true;root.add(head);
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.245,16,10,0,Math.PI*2,0,Math.PI*.52),hair);hairCap.position.y=2.08;root.add(hairCap);
+  const leftLeg=addRoundedLimb(root,.125,.54,pants,-.16,.43,0),rightLeg=addRoundedLimb(root,.125,.54,pants,.16,.43,0);
+  const leftFoot=addBox(root,.22,.12,.38,-.16,.12,.09,shoe,true,true),rightFoot=addBox(root,.22,.12,.38,.16,.12,.09,shoe,true,true);
+  const leftArm=addRoundedLimb(root,.095,.54,skin,-.405,1.25,0,.1),rightArm=addRoundedLimb(root,.095,.54,skin,.405,1.25,0,-.1);
+  const leftHand=buildFiveFingerHand(skin);leftHand.position.set(-.47,.96,0);root.add(leftHand);
+  const rightHand=buildFiveFingerHand(skin);rightHand.scale.x=-1;rightHand.position.set(.47,.96,0);root.add(rightHand);
+  root.userData.head=head;root.userData.parts={torso,shoulders,hips,neck,head,hairCap,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand,shirtMaterial:shirt,pantsMaterial:pants,skinMaterial:skin,shoeMaterial:shoe,hairMaterial:hair,base:{shirt:shirt.color.getHex(),pants:pants.color.getHex(),skin:skin.color.getHex(),shoe:shoe.color.getHex(),hair:hair.color.getHex()}};root.userData.rig={torso,hips,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand};root.userData.pose='stand';root.userData.walkState={phase:0,amount:0};leftFoot.position.y=.06;rightFoot.pos\n\n===== buildPerson( @ 79921 =====\n.x=flex[index]||0;
+        if(thumb)next.rotation.z=index===0?-.13:-.04;
+        pivot.add(next);
+        pivot=next;
+        joints.push(next);
+      }
+    });
+    fingers.push({name,joints,thumb});
+    return root;
+  };
+  // Four individually jointed fingers: metacarpal knuckles, PIP and DIP pivots.
+  makeDigit('index',-.044,.071,[.041,.031,.024],.011,.105,[.055,.085]);
+  makeDigit('middle',-.015,.078,[.047,.035,.027],.0118,.035,[.05,.08]);
+  makeDigit('ring',.016,.074,[.044,.033,.025],.0112,-.045,[.06,.09]);
+  makeDigit('little',.043,.064,[.035,.026,.020],.0095,-.145,[.07,.10]);
+  // The opposable thumb has its own CMC/MCP/IP chain and a diagonal palm attachment.
+  makeDigit('thumb',-.050,.018,[.035,.028,.022],.012,.91,[.09,.12],true);
+  group.userData.skinMaterial=skin;
+  group.userData.nailMaterial=nailMaterial;
+  group.userData.creaseMaterial=creaseMaterial;
+  group.userData.fingerJoints=fingers;
+  group.userData.handQuality='articulated-five-digit-v2';
+  return group;
+}function buildPerson(parent,color=0x3b82f6){
+  const root=new THREE.Group();parent.add(root);
+  const shirt=mat(color,.72),pants=mat(0x475569,.86),skin=mat(0xf1c7a5,.9),shoe=mat(0x1e293b,.7),hair=mat(0x334155,.8);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.31,.38,.78,18),shirt);torso.position.y=1.24;torso.castShadow=true;root.add(torso);
+  const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.33,16,12),shirt);shoulders.scale.set(1,.52,.78);shoulders.position.y=1.58;root.add(shoulders);
+  const hips=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),pants);hips.scale.set(1,.55,.8);hips.position.y=.84;root.add(hips);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.16,12),skin);neck.position.y=1.72;root.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.235,20,16),skin);head.position.y=1.98;head.castShadow=true;root.add(head);
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.245,16,10,0,Math.PI*2,0,Math.PI*.52),hair);hairCap.position.y=2.08;root.add(hairCap);
+  const leftLeg=addRoundedLimb(root,.125,.54,pants,-.16,.43,0),rightLeg=addRoundedLimb(root,.125,.54,pants,.16,.43,0);
+  const leftFoot=addBox(root,.22,.12,.38,-.16,.12,.09,shoe,true,true),rightFoot=addBox(root,.22,.12,.38,.16,.12,.09,shoe,true,true);
+  const leftArm=addRoundedLimb(root,.095,.54,skin,-.405,1.25,0,.1),rightArm=addRoundedLimb(root,.095,.54,skin,.405,1.25,0,-.1);
+  const leftHand=buildFiveFingerHand(skin);leftHand.position.set(-.47,.96,0);root.add(leftHand);
+  const rightHand=buildFiveFingerHand(skin);rightHand.scale.x=-1;rightHand.position.set(.47,.96,0);root.add(rightHand);
+  root.userData.head=head;root.userData.parts={torso,shoulders,hips,neck,head,hairCap,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand,shirtMaterial:shirt,pantsMaterial:pants,skinMaterial:skin,shoeMaterial:shoe,hairMaterial:hair,base:{shirt:shirt.color.getHex(),pants:pants.color.getHex(),skin:skin.color.getHex(),shoe:shoe.color.getHex(),hair:hair.color.getHex()}};root.userData.rig={torso,hips,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand};root.userData.pose='stand';root.userData.walkState={phase:0,amount:0};leftFoot.position.y=.06;rightFoot.posi\n\n===== buildPerson( @ 147209 =====\nrtals=[];
+registerRoomWarpPortal(world,1,-18,-17.65,{x:-10018,y:0,z:9980.5,yaw:Math.PI,room:'game1'},'ROOM 01',0x52b7ff);
+registerRoomWarpPortal(world,'ROOM1_RETURN',-10018,9985.72,{x:-18,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 01',0x52b7ff);
+registerRoomWarpPortal(world,2,-14,-17.65,{x:9957,y:0,z:10031.5,yaw:Math.PI,room:'game2'},'GAME CENTER',0x35d5c2);
+registerRoomWarpPortal(world,'ROOM2_RETURN',9957,10036.72,{x:-14,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 02',0x35d5c2);
+registerRoomWarpPortal(world,'CINEMA',0,17.65,{x:0,y:0,z:20019.5,yaw:0,room:'cinema'},'CINEMA',0x9e83ff);
+registerRoomWarpPortal(world,'CINEMA_RETURN',0,20014.28,{x:0,y:0,z:12.5,yaw:Math.PI,room:'terminal'},'TERMINAL CINEMA',0x9e83ff);
+world.updateMatrixWorld(true);for(const group of new Set((state.seats||[]).map(s=>s.group).filter(Boolean)))refreshBuildableSeats(group);ensureBuildableSeatRegistrations();enrichAllClassroomPCs();softenRegisteredSeatCushions();buildWorldColliders(world);
+  state.playerAvatar=buildPerson(scene,0x3b82f6);state.playerLabel=makeNameSprite('PLAYER');state.playerAvatar.add(state.playerLabel);state.playerLabel.position.set(0,2.38,0);state.playerLabel.visible=false;state.playerAvatar.visible=false;
+  state.raycaster=new THREE.Raycaster();addEventListener('resize',onResize);
+}
+function buildWorldColliders(root){
+  state.colliders=[];root.updateMatrixWorld(true);
+  const effectivelyVisible=(obj)=>{for(let n=obj;n&&n!==root.parent;n=n.parent){if(!n.visible)return false;}return true;};
+  const box=new THREE.Box3();const size=new THREE.Vector3();
+  root.traverse(obj=>{
+    if(!obj.isMesh||!effectivelyVisible(obj)||obj.userData.nonCollidingDecoration||obj.userData.surface==='floor'||obj.userData.isDoor||obj.userData.doorInset) return;
+    const m=obj.material;const opacity=Array.isArray(m)?Math.max(...m.map(x=>x.opacity??1)):(m?.opacity??1);
+    if(opacity<=.02||obj.geometry?.type==='PlaneGeometry')return;
+    box.setFromObject(obj);box.getSize(size);
+    if(((box.max.y<.42||box.min.y>2.25)&&!obj.userData.forceCollider)||size.x<.075||size.z<.075)return;
+    const pad=.015;let ownerGroup=null;for(let n=obj.parent;n&&n!==root;n=n.parent){if(n.userData?.buildableKey){ownerGroup=n;break;}}state.colliders.push({minX:box.min.x-pad,maxX:box.max.x+pad,minZ:box.min.z-pad,maxZ:box.max.z+pad,minY:box.min.y,maxY:box.max.y,ownerGroup,object:obj});
+  });
+}
+function collidesAt(x,z,radius=.36){
+  // Use the candidate position's floor height, not the previous frame's cached height.
+  const feet=Math.max(0,Number(getCinemaGroundHeight(x,z))||0)+Math.max(0,Number(state.jumpHeight)||0);
+  const bodyHeight=state.crouched?1.22:1.78;
+  for(const b of state.colliders){
+    if(b.minY>=feet+bodyHeight || b.maxY<=feet+.02)continue;
+    const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(z,b.maxZ));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  // Cinema benches are registered with type "cinema", not "chair".
+  // Check full seat-bank groups so elevated back rows cannot be walked through.
+  const checkedSeatGroups=new Set();
+  for(const group of state.buildables?.values?.()||[]){
+    if(!group||group.userData?.buildType!=='chair'||!\n\n===== buildPerson( @ 212247 =====\nctedBuildable;if(!group){toast('変更する家具を選択してください。');return;}if(groupHasDependentObjects(group)){toast('机の上に物があるため、机のサイズは変更できません。先に上の物を移動してください。');return;}if(groupHasOtherOccupant(group)){toast('誰かが座っている家具は変更できません。');return;}
+  const oldScale=group.scale.x;if(kind==='grow')group.scale.multiplyScalar(1.1);else if(kind==='shrink')group.scale.multiplyScalar(.9);const v=Math.max(.35,Math.min(2.5,group.scale.x));group.scale.setScalar(v);const check=validateBuildPlacement(group);
+  if(!check.ok){group.scale.setScalar(oldScale);toast(check.reason);return;}
+  if(!await persistBuildable(group,false)){group.scale.setScalar(oldScale);buildWorldColliders(state.worldRoot);return;}updateBuildPanel();
+}
+
+// Human avatars and name labels are world-positioned. Each participant sees others immediately.
+function makeRemoteAvatar(userId,meta){
+  let obj=state.remoteAvatars.get(userId);if(obj)return obj;
+  const hue=Math.abs(hashCode(userId))%360;const color=new THREE.Color(`hsl(${hue},58%,55%)`);const root=buildPerson(state.scene,color.getHex());
+  const label=makeNameSprite(meta.display_name||meta.handle||'PLAYER');root.add(label);label.position.set(0,2.62,0);
+  root.position.set(Number(meta.x)||0,0,Number(meta.z)||0);root.rotation.y=Number(meta.yaw)||0;obj={root,label,meta:{...meta},skinFrame:null,targetPosition:new THREE.Vector3(root.position.x,0,root.position.z),targetYaw:root.rotation.y};state.remoteAvatars.set(userId,obj);return obj;
+}
+function hashCode(s){let h=0;for(let i=0;i<s.length;i++)h=((h<<5)-h)+s.charCodeAt(i)|0;return h;}
+function disposeAvatarRoot(root){root.traverse(node=>{if(node.geometry&&!node.geometry.userData?.classroomSharedBox)node.geometry.dispose();const mats=Array.isArray(node.material)?node.material:(node.material?[node.material]:[]);for(const material of mats){if(material.map)material.map.dispose();material.dispose();}});}
+function replaceNameSprite(avatar,name){
+  const old=avatar.label;if(old){avatar.root.remove(old);old.material?.map?.dispose?.();old.material?.dispose?.();}
+  avatar.label=makeNameSprite(name||'PLAYER');avatar.root.add(avatar.label);avatar.label.position.set(0,2.62,0);
+}
+function renderPresence(){
+  const present=state.worldChannel?.presenceState?.()||{};const active=new Set();state.remote.clear();
+  for(const [key,rows] of Object.entries(present)){
+    const meta=rows?.[0]||{};const id=meta.user_id||key;if(!id||id===state.user?.id)continue;
+    active.add(id);state.remote.set(id,meta);
+    const profile=state.profiles.get(id);const combined={...meta,...(profile||{})};const avatar=makeRemoteAvatar(id,combined);avatar.meta=combined;applyAvatarCosmetics(avatar.root,combined.avatar_equipped_items||[],combined.avatar_appearance||{});
+    const room=meta.room_id||'terminal';avatar.root.visible=room===state.room;
+    avatar.targetPosition.set(Number(meta.x)||0,Number(meta.avatar_y??meta.jump_y)||0,Number(meta.z)||0);avatar.targetYaw=Number(meta.yaw)||0;applyAvatarPose(avatar.root,meta.pose||'stand');
+    const name=combined.display_name||combined.handle||'PLAYER';if(avatar.label?.userData?.labelText!==name){replaceNameSprite(avatar,name);avatar.label.userData.labelText=name;}
+    if(combined.skin_html){if(!avatar.skinFrame)avatar.ski\n\n===== buildPerson( @ 296054 =====\nenderCosmeticItems();renderEquipped();updateControls();if(state.cosmeticPreviewRoot)applyAvatarCosmetics(state.cosmeticPreviewRoot,state.avatarEquippedItems,state.avatarAppearance);}
+function initCosmeticPreview(){
+ const canvas=$('cosmetic-preview-canvas');if(!canvas||state.cosmeticPreviewRenderer)return;
+ try{
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef6);const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,2.05,6.25);camera.lookAt(0,1.12,0);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8898ad,1.8));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(-3,7,5);scene.add(light);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(2,40),new THREE.MeshStandardMaterial({color:0xd3dce8}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+  const root=buildPerson(scene,0x496f99);applyAvatarCosmetics(root,state.avatarEquippedItems,state.avatarAppearance);
+  state.cosmeticPreviewRenderer=renderer;state.cosmeticPreviewRoot=root;state.cosmeticPreviewCamera=camera;
+  const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};state.cosmeticPreviewResize=resize;resize();addEventListener('resize',resize);
+  let drag=false,last=0;canvas.addEventListener('pointerdown',e=>{drag=true;last=e.clientX;canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(drag){root.rotation.y+=(e.clientX-last)*.012;last=e.clientX;}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+  const loop=()=>{if(!state.cosmeticPreviewRenderer)return;state.cosmeticPreviewFrame=requestAnimationFrame(loop);renderer.render(scene,camera);};loop();
+ }catch(e){console.warn(e);$('cosmetic-preview-hint').textContent='3Dプレビューを起動できませんでした。';}
+}
+function stopCosmeticPreview(){if(state.cosmeticPreviewFrame)cancelAnimationFrame(state.cosmeticPreviewFrame);if(state.cosmeticPreviewResize)removeEventListener('resize',state.cosmeticPreviewResize);state.cosmeticPreviewFrame=0;state.cosmeticPreviewResize=null;if(state.cosmeticPreviewRenderer)state.cosmeticPreviewRenderer.dispose();state.cosmeticPreviewRenderer=null;state.cosmeticPreviewRoot=null;state.cosmeticPreviewCamera=null;}
+async function openCosmeticWorkspace(mode){if(!state.supabase||!state.user){toast('ログインしてください。');return;}exitWorldPointerLock();clearKeys();state.cosmeticWorkspaceMode=mode==='wardrobe'?'wardrobe':'shop';state.cosmeticWorkspaceCategory='all';state.cosmeticSearchText='';$('profile-modal')?.classList.remove('show');$('profile-menu')?.classList.remove('show');$('cosmetic-search').value='';$('cosmetic-sort').value='price_desc';$('cosmetic-workspace').classList.add('show');document.body.style.overflow='hidden';state.cosmeticWorkspaceOpen=true;await loadAvatarWardrobeData();renderCosmeticWorkspace();initCosmeticPreview();}
+function closeCosmeticWorkspace(){if(!state.cosmeticWorkspaceOpen)return;state.cosmeticWork\n\n===== function applyAvatarCosmetics @ 286561 =====\nb});
+    return root;
+  };
+  // Four individually jointed fingers: metacarpal knuckles, PIP and DIP pivots.
+  makeDigit('index',-.044,.071,[.041,.031,.024],.011,.105,[.055,.085]);
+  makeDigit('middle',-.015,.078,[.047,.035,.027],.0118,.035,[.05,.08]);
+  makeDigit('ring',.016,.074,[.044,.033,.025],.0112,-.045,[.06,.09]);
+  makeDigit('little',.043,.064,[.035,.026,.020],.0095,-.145,[.07,.10]);
+  // The opposable thumb has its own CMC/MCP/IP chain and a diagonal palm attachment.
+  makeDigit('thumb',-.050,.018,[.035,.028,.022],.012,.91,[.09,.12],true);
+  group.userData.skinMaterial=skin;
+  group.userData.nailMaterial=nailMaterial;
+  group.userData.creaseMaterial=creaseMaterial;
+  group.userData.fingerJoints=fingers;
+  group.userData.handQuality='articulated-five-digit-v2';
+  return group;
+}
+function disposeWardrobeGroup(g){if(!g)return;g.traverse(n=>{if(n.geometry)n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);ms.forEach(m=>m.dispose());});}
+function applyAvatarCosmetics(root,equipped,appearance){
+ if(!root?.userData?.parts)return;const p=root.userData.parts,codes=(Array.isArray(equipped)?equipped:[]).map(v=>typeof v==='string'?v:v?.item_code).filter(Boolean);
+ const a={height:1,legLength:1,build:'standard',headShape:'round',skin:'tone_3',...(appearance||{})},sig=JSON.stringify([codes,a,state.cosmeticCatalog.length]);if(root.userData.cosmeticSignature===sig)return;root.userData.cosmeticSignature=sig;
+ if(root.userData.cosmeticGroup){root.remove(root.userData.cosmeticGroup);disposeWardrobeGroup(root.userData.cosmeticGroup);}const group=new THREE.Group();root.add(group);root.userData.cosmeticGroup=group;
+ const b=p.base;p.shirtMaterial.color.setHex(b.shirt);p.pantsMaterial.color.setHex(b.pants);p.skinMaterial.color.setHex(b.skin);p.shoeMaterial.color.setHex(b.shoe);p.hairMaterial.color.setHex(b.hair);
+ const sk=AVATAR_SKIN_COLORS[a.skin]||AVATAR_SKIN_COLORS.tone_3;p.skinMaterial.color.setHex(sk);p.leftHand.userData.skinMaterial.color.setHex(sk);p.rightHand.userData.skinMaterial.color.setHex(sk);
+ const w=a.build==='compact'?.94:a.build==='broad'?1.08:1;p.torso.scale.set(w,1,1);p.shoulders.scale.set(w,.52,.78);p.hips.scale.set(w,.55,.8);
+ const leg=Math.max(.85,Math.min(1.15,Number(a.legLength)||1));p.leftLeg.scale.y=leg;p.rightLeg.scale.y=leg;p.leftLeg.position.y=.43+(leg-1)*.19;p.rightLeg.position.y=.43+(leg-1)*.19;p.leftFoot.position.y=.06+(leg-1)*.22;p.rightFoot.position.y=.06+(leg-1)*.22;
+ const hs=a.headShape==='oval'?[.94,1.12,1]:a.headShape==='angular'?[1.08,.96,1.05]:[1,1,1];p.head.scale.set(...hs);p.hairCap.scale.set(...hs);root.userData.appearance=a;root.scale.set(1,Math.max(.85,Math.min(1.15,Number(a.height)||1)),1);
+ const selected=codes.map(catItem).filter(Boolean),col=i=>new THREE.Color(i.color_hex||'#52647b'),matFor=i=>new THREE.MeshStandardMaterial({color:col(i),roughness:.56,metalness:.12});
+ const add=(geo,i,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{const mesh=new THREE.Mesh(geo,matFor(i));mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.rotation.set(rx,ry,rz);mesh.castShadow=true;group.add(mesh);};
+ for(const i of selected){const c=col(i),s=i.slot_key,v=Number(i.model_variant)||1;
+  if(s==='top'){p.shirtMate\n\n===== applyAvatarPose @ 82171 =====\nshoe,true,true);
+  const leftArm=addRoundedLimb(root,.095,.54,skin,-.405,1.25,0,.1),rightArm=addRoundedLimb(root,.095,.54,skin,.405,1.25,0,-.1);
+  const leftHand=buildFiveFingerHand(skin);leftHand.position.set(-.47,.96,0);root.add(leftHand);
+  const rightHand=buildFiveFingerHand(skin);rightHand.scale.x=-1;rightHand.position.set(.47,.96,0);root.add(rightHand);
+  root.userData.head=head;root.userData.parts={torso,shoulders,hips,neck,head,hairCap,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand,shirtMaterial:shirt,pantsMaterial:pants,skinMaterial:skin,shoeMaterial:shoe,hairMaterial:hair,base:{shirt:shirt.color.getHex(),pants:pants.color.getHex(),skin:skin.color.getHex(),shoe:shoe.color.getHex(),hair:hair.color.getHex()}};root.userData.rig={torso,hips,leftLeg,rightLeg,leftArm,rightArm,leftFoot,rightFoot,leftHand,rightHand};root.userData.pose='stand';root.userData.walkState={phase:0,amount:0};leftFoot.position.y=.06;rightFoot.position.y=.06;
+  return root;
+}
+function applyAvatarPose(root,pose='stand'){
+  if(!root?.userData?.rig||root.userData.pose===pose)return;
+  const r=root.userData.rig;
+  for(const k of ['torso','hips','leftLeg','rightLeg','leftArm','rightArm'])r[k].rotation.set(0,0,0);
+  r.leftArm.rotation.z=.1;r.rightArm.rotation.z=-.1;
+  root.scale.set(1,Number(root.userData.appearance?.height)||1,1);
+  r.leftHand.position.set(-.47,.96,0);r.rightHand.position.set(.47,.96,0);
+  r.leftFoot.position.set(-.16,.06,.09);r.rightFoot.position.set(.16,.06,.09);
+  r.leftFoot.rotation.set(0,0,0);r.rightFoot.rotation.set(0,0,0);
+  if(root.userData.walkState)root.userData.walkState.amount=0;
+  if(pose==='sit_chair'||pose==='sit_sofa'||pose==='sit_cinema'){
+    r.leftLeg.rotation.x=-1.22;r.rightLeg.rotation.x=-1.22;
+    r.leftArm.rotation.x=-.78;r.rightArm.rotation.x=-.78;
+    r.leftHand.position.set(-.42,.87,-.26);r.rightHand.position.set(.42,.87,-.26);
+    r.torso.rotation.x=.04;
+  }else if(pose==='crouch'){
+    root.scale.y=.72;
+    r.leftLeg.rotation.x=-.62;r.rightLeg.rotation.x=-.62;
+    r.torso.rotation.x=-.12;
+    r.leftArm.rotation.x=-.22;r.rightArm.rotation.x=-.22;
+    r.leftHand.position.set(-.47,.78,-.12);r.rightHand.position.set(.47,.78,-.12);
+  }else if(pose==='jump'){
+    r.leftArm.rotation.z=.72;r.rightArm.rotation.z=-.72;
+  }
+  root.userData.pose=pose;
+}
+function updateAvatarLocomotion(root,dt,speed=0){
+    const rig=root?.userData?.rig;if(!rig)return;
+    const gait=root.userData.walkState||(root.userData.walkState={phase:0,amount:0});
+    const canWalk=root.userData.pose==='stand';
+    const target=canWalk&&speed>.09?THREE.MathUtils.clamp(speed/2.15,.12,1):0;
+    gait.amount+=(target-gait.amount)*Math.min(1,dt*(target>gait.amount?14:9));
+    if(canWalk){
+      rig.torso.rotation.x=0;
+      rig.leftArm.rotation.z=.1;rig.rightArm.rotation.z=-.1;
+    }
+    if(gait.amount>.002&&canWalk){
+      gait.phase+=dt*(6.25+Math.min(3.8,speed)*1.35);
+      const swing=Math.sin(gait.phase),liftL=Math.max(0,swing),liftR=Math.max(0,-swing),a=gait.amount;
+      rig.leftLeg.rotation.x=swing*.52*a;
+      rig.rightLeg.rotation.x=-swing*.52*a;
+      rig.leftArm.rotation.x=-swing*.31*a;
+      rig.rightArm.rotation.x=swing*.31*a;
+      rig.leftFoot.pos\n\n===== applyAvatarPose @ 160762 =====\nomZ-d.z)*si,lz0=(fromX-d.x)*si+(fromZ-d.z)*c;
+  const lx1=(nx-d.x)*c-(nz-d.z)*si,lz1=(nx-d.x)*si+(nz-d.z)*c;
+  const crosses=(lz0<0&&lz1>=0)||(lz0>0&&lz1<=0);if(crosses&&Math.abs((lx0+lx1)*.5)<1.28&&!d.open)return false;}
+ const distance=Math.hypot(nx-fromX,nz-fromZ),samples=Math.max(1,Math.ceil(distance/.12));let previousHeight=getCinemaGroundHeight(fromX,fromZ);
+ for(let i=1;i<=samples;i++){const t=i/samples,x=fromX+(nx-fromX)*t,z=fromZ+(nz-fromZ)*t;if(!allowed(x,z))return false;const h=getCinemaGroundHeight(x,z);if(Math.abs(h-previousHeight)>.18)return false;if(collidesAt(x,z,.34))return false;previousHeight=h;}
+ return true;
+}
+async function releaseSeat(){
+  if(!state.seatedAt)return true;
+  const old=state.seatedAt;
+  if(state.supabase&&state.user){const {error}=await state.supabase.rpc('release_whitespace_seat',{p_seat_id:old.id});if(error){toast('席を解放できませんでした。通信を確認してください。');console.warn('release seat',error);return false;}}
+  state.seatedAt=null;state.playerAvatar.visible=false;applyAvatarPose(state.playerAvatar,state.crouched?'crouch':'stand');state.seatClaims.delete(old.id);return true;
+}
+function warpThroughRoomPortal(portal){
+  const target=portal.destination,oldRoom=state.room,ground=Number(target.y)||0;
+  state.camera.position.set(target.x,ground+1.68,target.z);state.yaw=Number(target.yaw)||0;state.pitch=0;
+  state.camera.rotation.order='YXZ';state.camera.rotation.set(0,state.yaw,0);
+  state.cinemaGroundY=ground;state.jumpHeight=0;state.crouched=false;state.keys?.clear();
+  if(state.playerAvatar){state.playerAvatar.position.set(target.x,ground,target.z);state.playerAvatar.rotation.y=state.yaw;applyAvatarPose(state.playerAvatar,'stand');}
+  if(state.seatedAt)releaseSeat();
+  state.room=target.room;
+  if(oldRoom!==target.room){if(state.buildMode)exitBuildMode();$('cinema-hud').classList.toggle('show',target.room==='cinema');if(target.room==='cinema')loadCinemaState();renderPresence();}
+  saveLastPosition();trackPresence(true);
+  toast('ワープしました：'+portal.label);
+}
+function updateRoomState(){const p=state.camera.position;
+ for(const portal of state.roomPortals||[]){if(!portal.door.open)continue;const dx=p.x-portal.gateX,dz=p.z-portal.gateZ,y=portal.gateYaw||0,c=Math.cos(y),si=Math.sin(y);const lx=dx*c-dz*si,lz=dx*si+dz*c;if(Math.abs(lx)<.9&&Math.abs(lz)<.42){warpThroughRoomPortal(portal);return;}}
+ const next=isInsideRoom1(p.x,p.z)?'game1':isInsideRoom2(p.x,p.z)?'game2':isInsideCinema(p.x,p.z)?'cinema':'terminal';
+ if(next!==state.room){if(state.buildMode)exitBuildMode();state.room=next;if(state.seatedAt)releaseSeat();$('cinema-hud').classList.toggle('show',next==='cinema');if(next==='cinema')loadCinemaState();renderPresence();trackPresence(true);}
+}
+function clearKeys(){const wasCrouched=state.crouched;state.keys.clear();state.crouched=false;if(wasCrouched&&!state.seatedAt){state.camera.position.y=(state.cinemaGroundY||0)+1.68+state.jumpHeight;applyAvatarPose(state.playerAvatar,'stand');trackPresence(true);}}
+function movementAllowed(){return !state.seatedAt&&!$('profile-modal').classList.contains('show')&&!$('pc-app-modal').classList.contains('show')&&!$('terminal-pc-modal').classList.contains('show')&&!state.emergencyVisible;}
+function updateMove\n\n===== applyAvatarPose @ 161395 =====\nue;
+}
+async function releaseSeat(){
+  if(!state.seatedAt)return true;
+  const old=state.seatedAt;
+  if(state.supabase&&state.user){const {error}=await state.supabase.rpc('release_whitespace_seat',{p_seat_id:old.id});if(error){toast('席を解放できませんでした。通信を確認してください。');console.warn('release seat',error);return false;}}
+  state.seatedAt=null;state.playerAvatar.visible=false;applyAvatarPose(state.playerAvatar,state.crouched?'crouch':'stand');state.seatClaims.delete(old.id);return true;
+}
+function warpThroughRoomPortal(portal){
+  const target=portal.destination,oldRoom=state.room,ground=Number(target.y)||0;
+  state.camera.position.set(target.x,ground+1.68,target.z);state.yaw=Number(target.yaw)||0;state.pitch=0;
+  state.camera.rotation.order='YXZ';state.camera.rotation.set(0,state.yaw,0);
+  state.cinemaGroundY=ground;state.jumpHeight=0;state.crouched=false;state.keys?.clear();
+  if(state.playerAvatar){state.playerAvatar.position.set(target.x,ground,target.z);state.playerAvatar.rotation.y=state.yaw;applyAvatarPose(state.playerAvatar,'stand');}
+  if(state.seatedAt)releaseSeat();
+  state.room=target.room;
+  if(oldRoom!==target.room){if(state.buildMode)exitBuildMode();$('cinema-hud').classList.toggle('show',target.room==='cinema');if(target.room==='cinema')loadCinemaState();renderPresence();}
+  saveLastPosition();trackPresence(true);
+  toast('ワープしました：'+portal.label);
+}
+function updateRoomState(){const p=state.camera.position;
+ for(const portal of state.roomPortals||[]){if(!portal.door.open)continue;const dx=p.x-portal.gateX,dz=p.z-portal.gateZ,y=portal.gateYaw||0,c=Math.cos(y),si=Math.sin(y);const lx=dx*c-dz*si,lz=dx*si+dz*c;if(Math.abs(lx)<.9&&Math.abs(lz)<.42){warpThroughRoomPortal(portal);return;}}
+ const next=isInsideRoom1(p.x,p.z)?'game1':isInsideRoom2(p.x,p.z)?'game2':isInsideCinema(p.x,p.z)?'cinema':'terminal';
+ if(next!==state.room){if(state.buildMode)exitBuildMode();state.room=next;if(state.seatedAt)releaseSeat();$('cinema-hud').classList.toggle('show',next==='cinema');if(next==='cinema')loadCinemaState();renderPresence();trackPresence(true);}
+}
+function clearKeys(){const wasCrouched=state.crouched;state.keys.clear();state.crouched=false;if(wasCrouched&&!state.seatedAt){state.camera.position.y=(state.cinemaGroundY||0)+1.68+state.jumpHeight;applyAvatarPose(state.playerAvatar,'stand');trackPresence(true);}}
+function movementAllowed(){return !state.seatedAt&&!$('profile-modal').classList.contains('show')&&!$('pc-app-modal').classList.contains('show')&&!$('terminal-pc-modal').classList.contains('show')&&!state.emergencyVisible;}
+function updateMovement(dt){
+  if(!movementAllowed())return;
+  updateRoomState();
+  let f=(state.keys.has('w')||state.keys.has('arrowup')?1:0)-(state.keys.has('s')||state.keys.has('arrowdown')?1:0);
+  let r=(state.keys.has('d')||state.keys.has('arrowright')?1:0)-(state.keys.has('a')||state.keys.has('arrowleft')?1:0);
+  if(!f&&!r)return;
+  const len=Math.hypot(f,r)||1;f/=len;r/=len;
+  const speed=4.3,dx=(-Math.sin(state.yaw)*f+Math.cos(state.yaw)*r)*speed*dt,dz=(-Math.cos(state.yaw)*f-Math.sin(state.yaw)*r)*speed*dt;
+  const x=state.camera.position.x,z=state.camera.position.z;let moved=false;
+  if(canMoveTo(x+dx,z,x,z)){state.camera.position.x=x\n\n===== applyAvatarPose @ 162667 =====\nate();renderPresence();}
+  saveLastPosition();trackPresence(true);
+  toast('ワープしました：'+portal.label);
+}
+function updateRoomState(){const p=state.camera.position;
+ for(const portal of state.roomPortals||[]){if(!portal.door.open)continue;const dx=p.x-portal.gateX,dz=p.z-portal.gateZ,y=portal.gateYaw||0,c=Math.cos(y),si=Math.sin(y);const lx=dx*c-dz*si,lz=dx*si+dz*c;if(Math.abs(lx)<.9&&Math.abs(lz)<.42){warpThroughRoomPortal(portal);return;}}
+ const next=isInsideRoom1(p.x,p.z)?'game1':isInsideRoom2(p.x,p.z)?'game2':isInsideCinema(p.x,p.z)?'cinema':'terminal';
+ if(next!==state.room){if(state.buildMode)exitBuildMode();state.room=next;if(state.seatedAt)releaseSeat();$('cinema-hud').classList.toggle('show',next==='cinema');if(next==='cinema')loadCinemaState();renderPresence();trackPresence(true);}
+}
+function clearKeys(){const wasCrouched=state.crouched;state.keys.clear();state.crouched=false;if(wasCrouched&&!state.seatedAt){state.camera.position.y=(state.cinemaGroundY||0)+1.68+state.jumpHeight;applyAvatarPose(state.playerAvatar,'stand');trackPresence(true);}}
+function movementAllowed(){return !state.seatedAt&&!$('profile-modal').classList.contains('show')&&!$('pc-app-modal').classList.contains('show')&&!$('terminal-pc-modal').classList.contains('show')&&!state.emergencyVisible;}
+function updateMovement(dt){
+  if(!movementAllowed())return;
+  updateRoomState();
+  let f=(state.keys.has('w')||state.keys.has('arrowup')?1:0)-(state.keys.has('s')||state.keys.has('arrowdown')?1:0);
+  let r=(state.keys.has('d')||state.keys.has('arrowright')?1:0)-(state.keys.has('a')||state.keys.has('arrowleft')?1:0);
+  if(!f&&!r)return;
+  const len=Math.hypot(f,r)||1;f/=len;r/=len;
+  const speed=4.3,dx=(-Math.sin(state.yaw)*f+Math.cos(state.yaw)*r)*speed*dt,dz=(-Math.cos(state.yaw)*f-Math.sin(state.yaw)*r)*speed*dt;
+  const x=state.camera.position.x,z=state.camera.position.z;let moved=false;
+  if(canMoveTo(x+dx,z,x,z)){state.camera.position.x=x+dx;moved=true;}
+  const cx=state.camera.position.x,cz=state.camera.position.z;
+  if(canMoveTo(cx,cz+dz,cx,cz)){state.camera.position.z=cz+dz;moved=true;}
+  if(moved){
+    const nextGround=getCinemaGroundHeight(state.camera.position.x,state.camera.position.z);
+    const delta=nextGround-(Number(state.cinemaGroundY)||0);
+    if(Math.abs(delta)>.0001){state.cinemaGroundY=nextGround;state.camera.position.y+=delta;if(state.playerAvatar)state.playerAvatar.position.y+=delta;}
+    updateRoomState();
+  }
+}
+function updateJump(dt){
+  if(state.seatedAt)return;
+  const groundY=Math.max(0,Number(state.cinemaGroundY)||0);
+  const oldFeet=groundY+Math.max(0,Number(state.jumpHeight)||0);
+  const bodyHeight=state.crouched?1.22:1.78,radius=.34,x=state.camera.position.x,z=state.camera.position.z;
+  if(state.jumpHeight>0||state.jumpVelocity>0){
+    state.jumpVelocity-=13.5*dt;
+    let nextFeet=Math.max(groundY,oldFeet+state.jumpVelocity*dt),landing=null,ceiling=null;
+    for(const b of state.colliders){
+      const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(z,b.maxZ)),dx=x-px,dz=z-pz;
+      if(dx*dx+dz*dz>radius*radius)continue;
+      const width=b.maxX-b.minX,depth=b.maxZ-b.minZ;
+      if(width>=.28&&depth>=.28&&state.jumpVelocity<=0&&b.maxY>grou\n\n===== プロフィール @ 26849 =====\nd="classroom-aim-dot" aria-hidden="true"></div>
+<div id="topbar">
+  <div id="identity-card" class="glass">
+    <div id="identity-title"><span class="dot"></span><span>２年B組（2026年度）</span></div>
+    <div id="identity-sub">ONLINE CAMPUS · SHARED WORLD</div>
+    <div id="status-pill"><i></i><span id="connection-status">接続準備中</span></div>
+  </div>
+  <div id="top-actions" class="glass">
+    <button id="developer-exit" class="ui-btn" type="button">開発者モード解除</button><button id="details-button" class="ui-btn" aria-haspopup="true" aria-expanded="false">詳細 ▾</button>
+  </div>
+</div>
+<div id="profile-menu" class="glass">
+  <div class="menu-status" style="padding:8px 10px 9px;border-bottom:1px solid var(--line);margin-bottom:5px"><strong>２年B組（2026年度）</strong><small id="account-email-label" style="display:none!important"></small></div>
+  <button id="menu-return-terminal" type="button">↩ 帰還</button><button id="menu-settings" style="display:none!important">⚙️ 設定</button>
+  <button id="menu-profile">👤 プロフィール</button><button id="menu-shop">🛍️ ショップ <span id="menu-shop-balance" style="float:right">G --</span></button>
+  <button id="menu-chat">💬 チャット</button>
+  <button id="menu-build-mode" style="display:none">🏗️ 建築モード</button>
+  <button id="menu-notify" style="display:none!important">🔔 通知設定</button>
+  <button id="menu-emergency">🖼️ 緊急回避画像</button>
+  <button id="menu-rules" style="display:none!important">🛡️ 安全・プライバシー</button>
+  <button id="menu-signout" style="display:none!important">↪ サインアウト</button>
+</div>
+<div id="settings-modal">
+  <div class="modal glass">
+    <h2>緊急回避画像の設定</h2>
+    <p>緊急回避画面に表示する画像を設定・変更できます。</p><div class="field" style="display:none!important"><label>登録メールアドレス</label><input id="settings-account-email" type="email" readonly value=""></div>
+    <div class="field"><label>緊急回避画像（ESCで表示）</label><img id="escape-image-preview" alt="緊急回避画像プレビュー"><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="escape-image-upload-button" class="ui-btn soft">画像を設定・変更</button><button id="escape-image-remove" class="ui-btn">画像を削除</button><input id="escape-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div><div class="modal-help">画像は非公開のSupabaseストレージに保存されます。10MBまで。</div></div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button id="settings-profile" class="ui-btn soft">👤 プロフィール・スキン</button>
+      <button id="settings-close" class="ui-btn">閉じる</button>
+    </div>
+  </div>
+</div>
+<div id="mobile-controls"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+<div id="chat-toast"></div>
+
+<!-- Chat dock: Operator is first; Community is second; player DMs follow. -->
+<aside id="chat-dock" class="glass" aria-label="全員共通チャット">
+  <div id="chat-head"><div><strong>WORLD CHAT</strong><small id="chat-status">運営への報告・共同チャット・プレイヤー</small></div><div id="chat-tools"><button id="mute-chat" title="この宛先の通知を切り替え">🔔</button><button id="collapse-chat" title="折りたたむ">－</button></div></div>
+  <nav id="destinations"><button class="dest active" data-dest="operator">運営</button><button class="dest" data-dest="community">\n\n===== プロフィール @ 28223 =====\nrules" style="display:none!important">🛡️ 安全・プライバシー</button>
+  <button id="menu-signout" style="display:none!important">↪ サインアウト</button>
+</div>
+<div id="settings-modal">
+  <div class="modal glass">
+    <h2>緊急回避画像の設定</h2>
+    <p>緊急回避画面に表示する画像を設定・変更できます。</p><div class="field" style="display:none!important"><label>登録メールアドレス</label><input id="settings-account-email" type="email" readonly value=""></div>
+    <div class="field"><label>緊急回避画像（ESCで表示）</label><img id="escape-image-preview" alt="緊急回避画像プレビュー"><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="escape-image-upload-button" class="ui-btn soft">画像を設定・変更</button><button id="escape-image-remove" class="ui-btn">画像を削除</button><input id="escape-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div><div class="modal-help">画像は非公開のSupabaseストレージに保存されます。10MBまで。</div></div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button id="settings-profile" class="ui-btn soft">👤 プロフィール・スキン</button>
+      <button id="settings-close" class="ui-btn">閉じる</button>
+    </div>
+  </div>
+</div>
+<div id="mobile-controls"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+<div id="chat-toast"></div>
+
+<!-- Chat dock: Operator is first; Community is second; player DMs follow. -->
+<aside id="chat-dock" class="glass" aria-label="全員共通チャット">
+  <div id="chat-head"><div><strong>WORLD CHAT</strong><small id="chat-status">運営への報告・共同チャット・プレイヤー</small></div><div id="chat-tools"><button id="mute-chat" title="この宛先の通知を切り替え">🔔</button><button id="collapse-chat" title="折りたたむ">－</button></div></div>
+  <nav id="destinations"><button class="dest active" data-dest="operator">運営</button><button class="dest" data-dest="community">共同</button><button class="dest" data-dest="players">プレイヤーを検索</button></nav>
+  <input id="player-search" placeholder="プレイヤー名・IDを検索…" autocomplete="off" />
+  <div id="chat-list"></div>
+  <div id="chat-context"><span id="current-destination">運営への報告</span><input id="message-search" placeholder="メッセージ検索" /></div>
+  <div id="messages" aria-live="polite"><div class="modal-help">Supabaseへ接続するとメッセージが表示されます。</div></div>
+  <div id="chat-compose"><div id="compose-row"><button id="attach-button" title="画像・動画・ファイルを添付">＋</button><textarea id="message-input" rows="1" maxlength="2000" placeholder="メッセージを書く…"></textarea><button id="send-button">送信</button></div><input id="chat-file" type="file" hidden accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,application/pdf,text/plain"/><div id="compose-note">添付：画像・動画・PDF・テキスト（15MBまで）。HTML・実行ファイルは送信できません。</div></div>
+</aside>
+
+<div id="terminal-pc-modal" aria-label="ターミナルパソコン">
+  <div id="terminal-pc-window">
+    <div id="terminal-pc-head"><strong id="terminal-pc-title">２年B組 PC</strong><div style="display:flex;gap:8px"><a id="terminal-pc-open-tab" class="ui-btn" href="https://www.onlineproxy.eu/" target="_blank" rel="noopener noreferrer">別タブで開く</a><button id="terminal-pc-home" class="ui-btn">メニュー</button><button id="terminal-pc-close" class="ui-btn">閉じる ×</button></div></div>
+    <div id="terminal-pc-choice\n\n===== プロフィール @ 32128 =====\nion persists on this browser/device. -->
+<div id="auth-modal" autocomplete="off">
+  <div class="modal glass">
+    <h2 id="auth-title">Classroom アカウント</h2>
+    <p id="auth-description">メールアドレスだけで登録できます。パスワード入力はありません。</p>
+    <div class="field"><label for="auth-email">メールアドレス</label><input id="auth-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@example.com" required /></div>
+    <div id="auth-note">確認リンクをメールで送ります。リンクをこの端末で開くと、そのままワールドに入れます。次回からはこのブラウザで自動的に再開します。</div>
+    <div id="auth-error" role="status" aria-live="polite"></div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
+      <button id="auth-switch" class="ui-btn soft">ログインはこちら</button>
+      <button id="auth-submit" class="ui-btn primary">確認メールを送信</button>
+    </div>
+  </div>
+</div>
+<!-- First-time profile and settings -->
+<div id="profile-modal">
+  <div class="modal glass">
+    <h2 id="profile-title">プレイヤープロフィール</h2>
+    <p id="profile-intro">オンラインワールドで使う名前とアカウント名を設定してください。住所・電話番号などの個人情報は入力しないでください。</p>
+    <div class="field"><label for="display-name">表示名（他のプレイヤーに見えます）</label><input id="display-name" maxlength="20" placeholder="例：BlueFox"/></div>
+    <div class="field"><label for="account-handle">アカウント名（英数字・_、3〜16文字）</label><input id="account-handle" maxlength="16" placeholder="例：blue_fox" autocapitalize="off"/></div>
+    <div class="field"><label>スキン</label><div class="skin-preview" id="skin-preview"><span class="modal-help">標準の人型アバター</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="default-skin" class="ui-btn soft">標準の人型を使う</button><button id="upload-skin" class="ui-btn">HTMLスキンを読み込む</button><input id="skin-file" type="file" accept=".html,.htm,text/html" hidden /></div><div id="skin-audit">読み込み時にHTML・CSSを検査し、スクリプト・外部読込・危険な要素は実行せず除去します（40KBまで）。</div></div>
+    <div class="field"><button id="profile-open-wardrobe" type="button" class="ui-btn soft">👕 アバター着せ替え・外見設定</button><div class="modal-help">衣服・顔・髪・身長などを変更できます。</div></div><div class="field"><label for="profile-escape-file">緊急回避画像（初回設定・必須）</label><input id="profile-escape-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="modal-help">ESCキーでいつでも表示する画像です。あとから詳細 → 設定で変更できます。10MBまで。</div></div>
+    <div class="notice">メールアドレスはSupabase Authに保存されます。確認メールを開いて登録を完了してください。表示名とアカウント名は他の参加者に表示されます。</div>
+    <div id="profile-error" class="modal-help" style="color:#b91c1c;margin-top:8px"></div>
+    <div class="modal-actions"><button id="profile-cancel" class="ui-btn">閉じる</button><button id="save-profile" class="ui-btn primary">プロフィールを保存</button></div>
+  </div>
+</div>
+
+
+<div id="cosmetic-workspace" role="dialog" aria-modal="true" aria-label="ショップと着せ替え">
+<header id="cosmetic-workspace-head"><div><div id="cosmetic-workspace-title">CLASSROOM · SHOP</div><div id="cosmetic-workspace-sub">500 ITEMS · 20 CATEGORIES</div></div><div id="cosmetic-workspace-actions"><div id="cosmetic-g-balance">G --</div><button id="cosmetic-workspace-close" type="button" aria-label="閉じる">×</button></div></header>
+<div id="cosmetic-workspace-body"><nav id="cosmetic-category-list"></nav>
+<section id="cos\n\n===== プロフィール @ 33776 =====\n標準の人型を使う</button><button id="upload-skin" class="ui-btn">HTMLスキンを読み込む</button><input id="skin-file" type="file" accept=".html,.htm,text/html" hidden /></div><div id="skin-audit">読み込み時にHTML・CSSを検査し、スクリプト・外部読込・危険な要素は実行せず除去します（40KBまで）。</div></div>
+    <div class="field"><button id="profile-open-wardrobe" type="button" class="ui-btn soft">👕 アバター着せ替え・外見設定</button><div class="modal-help">衣服・顔・髪・身長などを変更できます。</div></div><div class="field"><label for="profile-escape-file">緊急回避画像（初回設定・必須）</label><input id="profile-escape-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="modal-help">ESCキーでいつでも表示する画像です。あとから詳細 → 設定で変更できます。10MBまで。</div></div>
+    <div class="notice">メールアドレスはSupabase Authに保存されます。確認メールを開いて登録を完了してください。表示名とアカウント名は他の参加者に表示されます。</div>
+    <div id="profile-error" class="modal-help" style="color:#b91c1c;margin-top:8px"></div>
+    <div class="modal-actions"><button id="profile-cancel" class="ui-btn">閉じる</button><button id="save-profile" class="ui-btn primary">プロフィールを保存</button></div>
+  </div>
+</div>
+
+
+<div id="cosmetic-workspace" role="dialog" aria-modal="true" aria-label="ショップと着せ替え">
+<header id="cosmetic-workspace-head"><div><div id="cosmetic-workspace-title">CLASSROOM · SHOP</div><div id="cosmetic-workspace-sub">500 ITEMS · 20 CATEGORIES</div></div><div id="cosmetic-workspace-actions"><div id="cosmetic-g-balance">G --</div><button id="cosmetic-workspace-close" type="button" aria-label="閉じる">×</button></div></header>
+<div id="cosmetic-workspace-body"><nav id="cosmetic-category-list"></nav>
+<section id="cosmetic-catalog-panel"><div id="cosmetic-catalog-tools"><input id="cosmetic-search" type="search" placeholder="商品名・カテゴリを検索"><select id="cosmetic-sort"><option value="price_desc">高価な順</option><option value="price_asc">安い順</option><option value="name_asc">名前順</option></select><span id="cosmetic-count">500 ITEMS</span></div><div id="cosmetic-item-grid"></div></section>
+<aside id="cosmetic-preview-panel"><div id="cosmetic-preview-title">3D AVATAR PREVIEW</div><div id="cosmetic-preview-stage"><canvas id="cosmetic-preview-canvas"></canvas><div id="cosmetic-preview-hint">ドラッグして360°回転</div></div>
+<div id="cosmetic-appearance-controls">
+<label class="cosmetic-control"><span>身長</span><input id="cosmetic-height" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-height-value">100%</output></label>
+<label class="cosmetic-control"><span>脚の比率</span><input id="cosmetic-leg" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-leg-value">100%</output></label>
+<label class="cosmetic-control"><span>体型表現</span><select id="cosmetic-build"><option value="compact">コンパクト</option><option value="standard">標準</option><option value="broad">ワイド</option></select><output></output></label>
+<label class="cosmetic-control"><span>頭の形</span><select id="cosmetic-head"><option value="round">ラウンド</option><option value="oval">オーバル</option><option value="angular">アングル</option></select><output></output></label>
+<label class="cosmetic-control"><span>肌色</span><select id="cosmetic-skin"><option value="tone_1">トーン 1</option><option value="tone_2">トーン 2</option><option value="tone_3">トーン 3</option><option value="tone\n\n===== アバター @ 32664 =====\nウザで自動的に再開します。</div>
+    <div id="auth-error" role="status" aria-live="polite"></div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
+      <button id="auth-switch" class="ui-btn soft">ログインはこちら</button>
+      <button id="auth-submit" class="ui-btn primary">確認メールを送信</button>
+    </div>
+  </div>
+</div>
+<!-- First-time profile and settings -->
+<div id="profile-modal">
+  <div class="modal glass">
+    <h2 id="profile-title">プレイヤープロフィール</h2>
+    <p id="profile-intro">オンラインワールドで使う名前とアカウント名を設定してください。住所・電話番号などの個人情報は入力しないでください。</p>
+    <div class="field"><label for="display-name">表示名（他のプレイヤーに見えます）</label><input id="display-name" maxlength="20" placeholder="例：BlueFox"/></div>
+    <div class="field"><label for="account-handle">アカウント名（英数字・_、3〜16文字）</label><input id="account-handle" maxlength="16" placeholder="例：blue_fox" autocapitalize="off"/></div>
+    <div class="field"><label>スキン</label><div class="skin-preview" id="skin-preview"><span class="modal-help">標準の人型アバター</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="default-skin" class="ui-btn soft">標準の人型を使う</button><button id="upload-skin" class="ui-btn">HTMLスキンを読み込む</button><input id="skin-file" type="file" accept=".html,.htm,text/html" hidden /></div><div id="skin-audit">読み込み時にHTML・CSSを検査し、スクリプト・外部読込・危険な要素は実行せず除去します（40KBまで）。</div></div>
+    <div class="field"><button id="profile-open-wardrobe" type="button" class="ui-btn soft">👕 アバター着せ替え・外見設定</button><div class="modal-help">衣服・顔・髪・身長などを変更できます。</div></div><div class="field"><label for="profile-escape-file">緊急回避画像（初回設定・必須）</label><input id="profile-escape-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="modal-help">ESCキーでいつでも表示する画像です。あとから詳細 → 設定で変更できます。10MBまで。</div></div>
+    <div class="notice">メールアドレスはSupabase Authに保存されます。確認メールを開いて登録を完了してください。表示名とアカウント名は他の参加者に表示されます。</div>
+    <div id="profile-error" class="modal-help" style="color:#b91c1c;margin-top:8px"></div>
+    <div class="modal-actions"><button id="profile-cancel" class="ui-btn">閉じる</button><button id="save-profile" class="ui-btn primary">プロフィールを保存</button></div>
+  </div>
+</div>
+
+
+<div id="cosmetic-workspace" role="dialog" aria-modal="true" aria-label="ショップと着せ替え">
+<header id="cosmetic-workspace-head"><div><div id="cosmetic-workspace-title">CLASSROOM · SHOP</div><div id="cosmetic-workspace-sub">500 ITEMS · 20 CATEGORIES</div></div><div id="cosmetic-workspace-actions"><div id="cosmetic-g-balance">G --</div><button id="cosmetic-workspace-close" type="button" aria-label="閉じる">×</button></div></header>
+<div id="cosmetic-workspace-body"><nav id="cosmetic-category-list"></nav>
+<section id="cosmetic-catalog-panel"><div id="cosmetic-catalog-tools"><input id="cosmetic-search" type="search" placeholder="商品名・カテゴリを検索"><select id="cosmetic-sort"><option value="price_desc">高価な順</option><option value="price_asc">安い順</option><option value="name_asc">名前順</option></select><span id="cosmetic-count">500 ITEMS</span></div><div id="cosmetic-item-grid"></div></section>
+<aside id="cosmetic-preview-panel"><div id="cosmetic-preview-title">3D AVATAR PREVIEW</div><div id="cosmetic-preview-stage"><canvas id="cosmetic-preview-canvas"></canv\n\n===== アバター @ 33116 =====\ntitle">プレイヤープロフィール</h2>
+    <p id="profile-intro">オンラインワールドで使う名前とアカウント名を設定してください。住所・電話番号などの個人情報は入力しないでください。</p>
+    <div class="field"><label for="display-name">表示名（他のプレイヤーに見えます）</label><input id="display-name" maxlength="20" placeholder="例：BlueFox"/></div>
+    <div class="field"><label for="account-handle">アカウント名（英数字・_、3〜16文字）</label><input id="account-handle" maxlength="16" placeholder="例：blue_fox" autocapitalize="off"/></div>
+    <div class="field"><label>スキン</label><div class="skin-preview" id="skin-preview"><span class="modal-help">標準の人型アバター</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="default-skin" class="ui-btn soft">標準の人型を使う</button><button id="upload-skin" class="ui-btn">HTMLスキンを読み込む</button><input id="skin-file" type="file" accept=".html,.htm,text/html" hidden /></div><div id="skin-audit">読み込み時にHTML・CSSを検査し、スクリプト・外部読込・危険な要素は実行せず除去します（40KBまで）。</div></div>
+    <div class="field"><button id="profile-open-wardrobe" type="button" class="ui-btn soft">👕 アバター着せ替え・外見設定</button><div class="modal-help">衣服・顔・髪・身長などを変更できます。</div></div><div class="field"><label for="profile-escape-file">緊急回避画像（初回設定・必須）</label><input id="profile-escape-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="modal-help">ESCキーでいつでも表示する画像です。あとから詳細 → 設定で変更できます。10MBまで。</div></div>
+    <div class="notice">メールアドレスはSupabase Authに保存されます。確認メールを開いて登録を完了してください。表示名とアカウント名は他の参加者に表示されます。</div>
+    <div id="profile-error" class="modal-help" style="color:#b91c1c;margin-top:8px"></div>
+    <div class="modal-actions"><button id="profile-cancel" class="ui-btn">閉じる</button><button id="save-profile" class="ui-btn primary">プロフィールを保存</button></div>
+  </div>
+</div>
+
+
+<div id="cosmetic-workspace" role="dialog" aria-modal="true" aria-label="ショップと着せ替え">
+<header id="cosmetic-workspace-head"><div><div id="cosmetic-workspace-title">CLASSROOM · SHOP</div><div id="cosmetic-workspace-sub">500 ITEMS · 20 CATEGORIES</div></div><div id="cosmetic-workspace-actions"><div id="cosmetic-g-balance">G --</div><button id="cosmetic-workspace-close" type="button" aria-label="閉じる">×</button></div></header>
+<div id="cosmetic-workspace-body"><nav id="cosmetic-category-list"></nav>
+<section id="cosmetic-catalog-panel"><div id="cosmetic-catalog-tools"><input id="cosmetic-search" type="search" placeholder="商品名・カテゴリを検索"><select id="cosmetic-sort"><option value="price_desc">高価な順</option><option value="price_asc">安い順</option><option value="name_asc">名前順</option></select><span id="cosmetic-count">500 ITEMS</span></div><div id="cosmetic-item-grid"></div></section>
+<aside id="cosmetic-preview-panel"><div id="cosmetic-preview-title">3D AVATAR PREVIEW</div><div id="cosmetic-preview-stage"><canvas id="cosmetic-preview-canvas"></canvas><div id="cosmetic-preview-hint">ドラッグして360°回転</div></div>
+<div id="cosmetic-appearance-controls">
+<label class="cosmetic-control"><span>身長</span><input id="cosmetic-height" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-height-value">100%</output></label>
+<label class="cosmetic-control"><span>脚の比率</span><input id="cosmetic-leg" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-leg-value">\n\n===== アバター @ 38010 =====\nlign-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#172c32;color:#fff"><button id="pc-share-start" class="ui-btn primary" type="button">画面配信を開始</button><button id="pc-share-stop" class="ui-btn" type="button" style="display:none">配信を停止</button><span id="pc-share-status" style="font-size:12px">配信はオフです。開始するとブラウザーの共有選択画面が開きます。</span></div>
+    <video id="pc-spectator-video" autoplay playsinline muted style="display:none;width:100%;height:min(72vh,760px);min-height:260px;object-fit:contain;background:#05090b"></video>
+    <iframe id="pc-frame" title="YMcfaft" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; gamepad; clipboard-read; clipboard-write" ></iframe>
+    <div id="pc-fallback">画面が表示されない場合：<a id="pc-open-new" href="https://ymcraft-26-3.onrender.com" target="_blank" rel="noopener noreferrer">別タブで開く</a>（外部サイトの埋め込み制限により表示できない場合があります）。</div>
+  </div>
+</div>
+<div id="notice-modal"><div class="modal glass"><h2>安全・プライバシー</h2><p>このワールドでは、表示名・アカウント名・現在の部屋・アバター・チャットをオンライン同期します。知らない人に本名、学校、住所、電話番号、SNSアカウント、顔写真などを共有しないでください。迷惑行為や不適切な投稿は「運営」へ報告できます。</p><p>チャットは公開範囲に注意してください。「共同」は参加者全員に表示されます。「運営」は投稿者と管理者のみが閲覧できます。プレイヤー宛ての会話は相手との個別チャットです。</p><div class="modal-actions"><button id="close-notice" class="ui-btn primary">閉じる</button></div></div></div>
+<div id="cinema-hud" class="glass" aria-label="映画館の予約・上映一覧">
+  <div class="cinema-queue-head"><div class="cinema-queue-heading"><strong>２年B組 映画館 · 共通上映</strong><span id="cinema-live-status">上映状態を確認中…</span></div><button id="cinema-hud-toggle" class="cinema-hud-toggle" type="button" aria-label="上映パネルを縮小" aria-expanded="true">−</button></div>
+  <div class="cinema-controls">
+    <input id="cinema-file" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden>
+    <button id="cinema-choose-file" class="ui-btn" type="button">動画を選択</button>
+    <span id="cinema-file-name" class="modal-help" style="color:#fff">ファイル未選択</span>
+    <button id="cinema-share" class="ui-btn primary" type="button" disabled>上映を予約</button>
+    <button id="cinema-audio-unlock" class="ui-btn" type="button">この端末の音声を有効化</button>
+  </div>
+  <div id="cinema-url-controls" class="cinema-url-controls">
+    <label for="cinema-embed-url">映画の埋め込みURL（YouTube）</label>
+    <div class="cinema-url-entry"><input id="cinema-embed-url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/embed/GOaHLXeZ_FI"><button id="cinema-embed-submit" class="ui-btn primary" type="button" disabled>完了</button></div>
+    <small>YouTubeの埋め込みURL・動画URL・Google画像検索の元動画リンクを貼り付けできます。</small>
+  </div>
+  <div id="cinema-queue-box">
+    <div class="cinema-queue-label"><strong>上映順</strong><span>1番が現在の上映です</span></div>
+    <ol id="cinema-queue-list"><li class="cinema-queue-empty">予約された動画はありません。</li></ol>
+  </div>
+</div>
+<div id="cinema-embed-stage" aria-label="プロジェクター上映画面" style="display:none;position:fixed;z-index:16;overflow:hidden;background:#000;pointer-events:auto">
+  <iframe id="cinema-embed-player" title="映画館プロジェクター" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;background:#000" loading="eager"></if\n\n===== アバター @ 50291 =====\n\s*:[^;]+;?/ig,'').replace(/position\s*:\s*(fixed|sticky)/ig,'position:relative').replace(/z-index\s*:\s*-?\d+/ig,'z-index:0').slice(0,10000);
+    st.textContent=css;
+  }
+  const styles=[...doc.head.querySelectorAll('style')].map(st=>st.outerHTML).join('');
+  return (styles+doc.body.innerHTML).slice(0,MAX_SKIN_CHARS);
+}
+function skinSrcDoc(html){
+  const csp="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;overflow:hidden;background:transparent">${html}</body></html>`;
+}
+function showSkinPreview(){
+  const root=$('skin-preview');root.replaceChildren();
+  if(!state.pendingSkin){const span=document.createElement('span');span.className='modal-help';span.textContent='標準の人型アバター';root.append(span);return;}
+  const frame=document.createElement('iframe');frame.setAttribute('sandbox','');frame.title='カスタムスキンのプレビュー';frame.srcdoc=skinSrcDoc(state.pendingSkin);root.append(frame);
+}
+
+// ---- 3D WORLD ----
+function mat(color,roughness=.8,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness});}
+
+let classroomRoomTextureCache=null;
+function getClassroomRoomTextures(){
+  if(classroomRoomTextureCache)return classroomRoomTextureCache;
+  const makeTexture=(width,height,draw,repeatX=1,repeatY=1,color=true)=>{
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext('2d');draw(ctx,width,height);
+    const texture=new THREE.CanvasTexture(canvas);
+    if(color)texture.colorSpace=THREE.SRGBColorSpace;
+    texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.RepeatWrapping;
+    texture.repeat.set(repeatX,repeatY);
+    texture.anisotropy=Math.min(4,state.renderer?.capabilities?.getMaxAnisotropy?.()||2);
+    texture.needsUpdate=true;return texture;
+  };
+  const floor=makeTexture(256,256,(ctx,w,h)=>{
+    ctx.fillStyle='#d5cbbb';ctx.fillRect(0,0,w,h);
+    const cell=64;
+    for(let y=0;y<h;y+=cell)for(let x=0;x<w;x+=cell){
+      const v=Math.abs(((x/cell*7+y/cell*11)%5));
+      ctx.fillStyle=['#ded7ca','#d3cabc','#e3dbce','#d0c7b8','#dad2c5'][v];
+      ctx.fillRect(x+1,y+1,cell-2,cell-2);
+      ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(x+7,y+cell*.28);ctx.bezierCurveTo(x+18,y+cell*.18,x+38,y+cell*.42,x+cell-7,y+cell*.31);ctx.stroke();
+      ctx.strokeStyle='rgba(115,101,80,.08)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(x+5,y+cell*.73);ctx.bezierCurveTo(x+25,y+cell*.62,x+39,y+cell*.82,x+cell-5,y+cell*.67);ctx.stroke();
+    }
+    ctx.strokeStyle='rgba(106,94,75,.16)';ctx.lineWidth=2;
+    for(let i=0;i<=w;i+=cell){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,h);ctx.stroke();}
+    for(let i=0;i<=h;i+=cell){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(w,i);ctx.stroke();}
+  },8,8,true);
+  const floorBump=makeTexture(256,256,(ctx,w,h)=>{
+    ctx.fillStyle='#888';ctx.fillRect(0,0,w,h);
+    const cell=64;
+    for(let y=0;y\n\n===== 身長 @ 33169 =====\nインワールドで使う名前とアカウント名を設定してください。住所・電話番号などの個人情報は入力しないでください。</p>
+    <div class="field"><label for="display-name">表示名（他のプレイヤーに見えます）</label><input id="display-name" maxlength="20" placeholder="例：BlueFox"/></div>
+    <div class="field"><label for="account-handle">アカウント名（英数字・_、3〜16文字）</label><input id="account-handle" maxlength="16" placeholder="例：blue_fox" autocapitalize="off"/></div>
+    <div class="field"><label>スキン</label><div class="skin-preview" id="skin-preview"><span class="modal-help">標準の人型アバター</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="default-skin" class="ui-btn soft">標準の人型を使う</button><button id="upload-skin" class="ui-btn">HTMLスキンを読み込む</button><input id="skin-file" type="file" accept=".html,.htm,text/html" hidden /></div><div id="skin-audit">読み込み時にHTML・CSSを検査し、スクリプト・外部読込・危険な要素は実行せず除去します（40KBまで）。</div></div>
+    <div class="field"><button id="profile-open-wardrobe" type="button" class="ui-btn soft">👕 アバター着せ替え・外見設定</button><div class="modal-help">衣服・顔・髪・身長などを変更できます。</div></div><div class="field"><label for="profile-escape-file">緊急回避画像（初回設定・必須）</label><input id="profile-escape-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="modal-help">ESCキーでいつでも表示する画像です。あとから詳細 → 設定で変更できます。10MBまで。</div></div>
+    <div class="notice">メールアドレスはSupabase Authに保存されます。確認メールを開いて登録を完了してください。表示名とアカウント名は他の参加者に表示されます。</div>
+    <div id="profile-error" class="modal-help" style="color:#b91c1c;margin-top:8px"></div>
+    <div class="modal-actions"><button id="profile-cancel" class="ui-btn">閉じる</button><button id="save-profile" class="ui-btn primary">プロフィールを保存</button></div>
+  </div>
+</div>
+
+
+<div id="cosmetic-workspace" role="dialog" aria-modal="true" aria-label="ショップと着せ替え">
+<header id="cosmetic-workspace-head"><div><div id="cosmetic-workspace-title">CLASSROOM · SHOP</div><div id="cosmetic-workspace-sub">500 ITEMS · 20 CATEGORIES</div></div><div id="cosmetic-workspace-actions"><div id="cosmetic-g-balance">G --</div><button id="cosmetic-workspace-close" type="button" aria-label="閉じる">×</button></div></header>
+<div id="cosmetic-workspace-body"><nav id="cosmetic-category-list"></nav>
+<section id="cosmetic-catalog-panel"><div id="cosmetic-catalog-tools"><input id="cosmetic-search" type="search" placeholder="商品名・カテゴリを検索"><select id="cosmetic-sort"><option value="price_desc">高価な順</option><option value="price_asc">安い順</option><option value="name_asc">名前順</option></select><span id="cosmetic-count">500 ITEMS</span></div><div id="cosmetic-item-grid"></div></section>
+<aside id="cosmetic-preview-panel"><div id="cosmetic-preview-title">3D AVATAR PREVIEW</div><div id="cosmetic-preview-stage"><canvas id="cosmetic-preview-canvas"></canvas><div id="cosmetic-preview-hint">ドラッグして360°回転</div></div>
+<div id="cosmetic-appearance-controls">
+<label class="cosmetic-control"><span>身長</span><input id="cosmetic-height" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-height-value">100%</output></label>
+<label class="cosmetic-control"><span>脚の比率</span><input id="cosmetic-leg" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-leg-value">100%</output></label>
+<label class="cosmetic-contro\n\n===== 身長 @ 35006 =====\nv id="cosmetic-workspace-sub">500 ITEMS · 20 CATEGORIES</div></div><div id="cosmetic-workspace-actions"><div id="cosmetic-g-balance">G --</div><button id="cosmetic-workspace-close" type="button" aria-label="閉じる">×</button></div></header>
+<div id="cosmetic-workspace-body"><nav id="cosmetic-category-list"></nav>
+<section id="cosmetic-catalog-panel"><div id="cosmetic-catalog-tools"><input id="cosmetic-search" type="search" placeholder="商品名・カテゴリを検索"><select id="cosmetic-sort"><option value="price_desc">高価な順</option><option value="price_asc">安い順</option><option value="name_asc">名前順</option></select><span id="cosmetic-count">500 ITEMS</span></div><div id="cosmetic-item-grid"></div></section>
+<aside id="cosmetic-preview-panel"><div id="cosmetic-preview-title">3D AVATAR PREVIEW</div><div id="cosmetic-preview-stage"><canvas id="cosmetic-preview-canvas"></canvas><div id="cosmetic-preview-hint">ドラッグして360°回転</div></div>
+<div id="cosmetic-appearance-controls">
+<label class="cosmetic-control"><span>身長</span><input id="cosmetic-height" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-height-value">100%</output></label>
+<label class="cosmetic-control"><span>脚の比率</span><input id="cosmetic-leg" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-leg-value">100%</output></label>
+<label class="cosmetic-control"><span>体型表現</span><select id="cosmetic-build"><option value="compact">コンパクト</option><option value="standard">標準</option><option value="broad">ワイド</option></select><output></output></label>
+<label class="cosmetic-control"><span>頭の形</span><select id="cosmetic-head"><option value="round">ラウンド</option><option value="oval">オーバル</option><option value="angular">アングル</option></select><output></output></label>
+<label class="cosmetic-control"><span>肌色</span><select id="cosmetic-skin"><option value="tone_1">トーン 1</option><option value="tone_2">トーン 2</option><option value="tone_3">トーン 3</option><option value="tone_4">トーン 4</option><option value="tone_5">トーン 5</option><option value="tone_6">トーン 6</option></select><output></output></label>
+</div><div id="cosmetic-equipped"><div id="cosmetic-equipped-title">現在の着用アイテム</div><div id="cosmetic-equipped-list"></div></div><div id="cosmetic-save-status">着用変更・外見設定はアカウントに保存されます。</div><div id="cosmetic-mode-note">購入しただけでは着用されません。</div></aside></div></div>
+
+<!-- The external game remains inside the game room as a computer application window. -->
+<div id="pc-app-modal">
+  <div id="pc-window">
+    <div id="pc-window-head"><span id="pc-window-title">PC-01 · YMcfaft</span><div style="display:flex;gap:6px"><button id="pc-emergency-toggle" class="ui-btn">緊急表示（ESC）</button><button id="close-pc-app" class="ui-btn">ウィンドウを閉じる</button></div><div id="pc-spectator-note" class="notice" style="display:none;margin:8px 12px 0"><strong>観戦表示</strong> · <span id="pc-spectator-name"></span> がこのPCを使用中です。配信者が画面共有を開始すると、ここにリアルタイム映像が表示されます。</div>
+    </div>
+    <div id="pc-share-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#172c32;color:#fff"><button id="pc-share-start" class="ui-btn primary" type="button">画面配信を開始</button><button id="pc-share-stop" c\n\n===== 肌色 @ 35816 =====\nw-stage"><canvas id="cosmetic-preview-canvas"></canvas><div id="cosmetic-preview-hint">ドラッグして360°回転</div></div>
+<div id="cosmetic-appearance-controls">
+<label class="cosmetic-control"><span>身長</span><input id="cosmetic-height" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-height-value">100%</output></label>
+<label class="cosmetic-control"><span>脚の比率</span><input id="cosmetic-leg" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-leg-value">100%</output></label>
+<label class="cosmetic-control"><span>体型表現</span><select id="cosmetic-build"><option value="compact">コンパクト</option><option value="standard">標準</option><option value="broad">ワイド</option></select><output></output></label>
+<label class="cosmetic-control"><span>頭の形</span><select id="cosmetic-head"><option value="round">ラウンド</option><option value="oval">オーバル</option><option value="angular">アングル</option></select><output></output></label>
+<label class="cosmetic-control"><span>肌色</span><select id="cosmetic-skin"><option value="tone_1">トーン 1</option><option value="tone_2">トーン 2</option><option value="tone_3">トーン 3</option><option value="tone_4">トーン 4</option><option value="tone_5">トーン 5</option><option value="tone_6">トーン 6</option></select><output></output></label>
+</div><div id="cosmetic-equipped"><div id="cosmetic-equipped-title">現在の着用アイテム</div><div id="cosmetic-equipped-list"></div></div><div id="cosmetic-save-status">着用変更・外見設定はアカウントに保存されます。</div><div id="cosmetic-mode-note">購入しただけでは着用されません。</div></aside></div></div>
+
+<!-- The external game remains inside the game room as a computer application window. -->
+<div id="pc-app-modal">
+  <div id="pc-window">
+    <div id="pc-window-head"><span id="pc-window-title">PC-01 · YMcfaft</span><div style="display:flex;gap:6px"><button id="pc-emergency-toggle" class="ui-btn">緊急表示（ESC）</button><button id="close-pc-app" class="ui-btn">ウィンドウを閉じる</button></div><div id="pc-spectator-note" class="notice" style="display:none;margin:8px 12px 0"><strong>観戦表示</strong> · <span id="pc-spectator-name"></span> がこのPCを使用中です。配信者が画面共有を開始すると、ここにリアルタイム映像が表示されます。</div>
+    </div>
+    <div id="pc-share-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#172c32;color:#fff"><button id="pc-share-start" class="ui-btn primary" type="button">画面配信を開始</button><button id="pc-share-stop" class="ui-btn" type="button" style="display:none">配信を停止</button><span id="pc-share-status" style="font-size:12px">配信はオフです。開始するとブラウザーの共有選択画面が開きます。</span></div>
+    <video id="pc-spectator-video" autoplay playsinline muted style="display:none;width:100%;height:min(72vh,760px);min-height:260px;object-fit:contain;background:#05090b"></video>
+    <iframe id="pc-frame" title="YMcfaft" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; gamepad; clipboard-read; clipboard-write" ></iframe>
+    <div id="pc-fallback">画面が表示されない場合：<a id="pc-open-new" href="https://ymcraft-26-3.onrender.com" target="_blank" rel="noopener noreferrer">別タブで開く</a>（外部サイトの埋め込み制限により表示できない場合があります）。</div>
+  </div>
+</div>
+<div id="notice-modal"><div class="modal glass"><h2>安全・プライバシー</h2><p>このワールドでは、表示名・アカウント名・現在の部屋・アバター・チャッ\n\n===== 体型 @ 35380 =====\n-tools"><input id="cosmetic-search" type="search" placeholder="商品名・カテゴリを検索"><select id="cosmetic-sort"><option value="price_desc">高価な順</option><option value="price_asc">安い順</option><option value="name_asc">名前順</option></select><span id="cosmetic-count">500 ITEMS</span></div><div id="cosmetic-item-grid"></div></section>
+<aside id="cosmetic-preview-panel"><div id="cosmetic-preview-title">3D AVATAR PREVIEW</div><div id="cosmetic-preview-stage"><canvas id="cosmetic-preview-canvas"></canvas><div id="cosmetic-preview-hint">ドラッグして360°回転</div></div>
+<div id="cosmetic-appearance-controls">
+<label class="cosmetic-control"><span>身長</span><input id="cosmetic-height" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-height-value">100%</output></label>
+<label class="cosmetic-control"><span>脚の比率</span><input id="cosmetic-leg" type="range" min="0.85" max="1.15" step="0.01" value="1"><output id="cosmetic-leg-value">100%</output></label>
+<label class="cosmetic-control"><span>体型表現</span><select id="cosmetic-build"><option value="compact">コンパクト</option><option value="standard">標準</option><option value="broad">ワイド</option></select><output></output></label>
+<label class="cosmetic-control"><span>頭の形</span><select id="cosmetic-head"><option value="round">ラウンド</option><option value="oval">オーバル</option><option value="angular">アングル</option></select><output></output></label>
+<label class="cosmetic-control"><span>肌色</span><select id="cosmetic-skin"><option value="tone_1">トーン 1</option><option value="tone_2">トーン 2</option><option value="tone_3">トーン 3</option><option value="tone_4">トーン 4</option><option value="tone_5">トーン 5</option><option value="tone_6">トーン 6</option></select><output></output></label>
+</div><div id="cosmetic-equipped"><div id="cosmetic-equipped-title">現在の着用アイテム</div><div id="cosmetic-equipped-list"></div></div><div id="cosmetic-save-status">着用変更・外見設定はアカウントに保存されます。</div><div id="cosmetic-mode-note">購入しただけでは着用されません。</div></aside></div></div>
+
+<!-- The external game remains inside the game room as a computer application window. -->
+<div id="pc-app-modal">
+  <div id="pc-window">
+    <div id="pc-window-head"><span id="pc-window-title">PC-01 · YMcfaft</span><div style="display:flex;gap:6px"><button id="pc-emergency-toggle" class="ui-btn">緊急表示（ESC）</button><button id="close-pc-app" class="ui-btn">ウィンドウを閉じる</button></div><div id="pc-spectator-note" class="notice" style="display:none;margin:8px 12px 0"><strong>観戦表示</strong> · <span id="pc-spectator-name"></span> がこのPCを使用中です。配信者が画面共有を開始すると、ここにリアルタイム映像が表示されます。</div>
+    </div>
+    <div id="pc-share-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#172c32;color:#fff"><button id="pc-share-start" class="ui-btn primary" type="button">画面配信を開始</button><button id="pc-share-stop" class="ui-btn" type="button" style="display:none">配信を停止</button><span id="pc-share-status" style="font-size:12px">配信はオフです。開始するとブラウザーの共有選択画面が開きます。</span></div>
+    <video id="pc-spectator-video" autoplay playsinline muted style="display:none;width:100%;height:min(72vh,760px);min-height:260px;object-fit:contain;background:#05090b"></video>
+    <iframe id="pc-frame" title="YM\n\n===== camera.position @ 98212 =====\nnt.documentElement;
+    if(!host)throw new Error('3Dキャンバスを配置するHTML領域が見つかりません。');
+    host.insertBefore(canvas,host.firstChild);
+  }
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setPixelRatio(getClassroomRenderPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.93;state.renderer=renderer;
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();setConnection('3D描画が一時停止しました',false);toast('グラフィックを復旧しています。');});
+  canvas.addEventListener('webglcontextrestored',()=>{toast('3D描画が復旧しました。');});
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xd7d0c4);scene.fog=new THREE.Fog(0xd7d0c4,58,145);state.scene=scene;
+  const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);camera.position.set(0,1.68,6.5);state.camera=camera;
+  try{
+    const saved=JSON.parse(localStorage.getItem('classroom-last-position-v1')||'null');
+    if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.z)&&
+      (isInsideRoom1(saved.x,saved.z)||isInsideRoom2(saved.x,saved.z)||isInsideTerminal(saved.x,saved.z)||isInsideCinema(saved.x,saved.z))){
+      camera.position.set(saved.x,1.68,saved.z);
+      state.yaw=Number.isFinite(saved.yaw)?saved.yaw:0;
+      state.pitch=Number.isFinite(saved.pitch)?Math.max(-1.15,Math.min(1.15,saved.pitch)):0;
+    }
+  }catch(error){console.warn('last position restore unavailable',error);}
+  state.room=isInsideRoom1(camera.position.x,camera.position.z)?'game1':isInsideRoom2(camera.position.x,camera.position.z)?'game2':isInsideCinema(camera.position.x,camera.position.z)?'cinema':'terminal';state.cinemaGroundY=getCinemaGroundHeight(camera.position.x,camera.position.z);camera.position.y=1.68+state.cinemaGroundY;
+  $('cinema-hud').classList.toggle('show',state.room==='cinema');
+  scene.add(new THREE.HemisphereLight(0xfff0d9,0x526b62,1.24));const sun=new THREE.DirectionalLight(0xffe1ba,1.42);sun.position.set(-12,25,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=68;sun.shadow.camera.bottom=-68;sun.shadow.camera.far=130;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.025;sun.shadow.radius=3;scene.add(sun);const coolFill=new THREE.DirectionalLight(0xdbeafe,.26);coolFill.position.set(16,12,-20);scene.add(coolFill);const addSoftRoomLight=(color,intensity,distance,x,y,z)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);scene.add(light);return light;};addSoftRoomLight(0xffe4c9,1.2,28,0,5.55,0);addSoftRoomLight(0xe3efff,1.5,28,-18,5.1,-35);state.cinemaBaseLight=addSoftRoomLight(0xabc9f5,.9,44,0,5.7,42);
+  const world=new THREE.Group();scene.add(world);state.worldRoot=world;
+  // Main terminal: premium white marble floor, large reception lounge and generous circulation.
+  addRoomShell(world,0,0,42,32,7,true,true,[-18,-14]);
+const gameCenterRoot=new THREE.Group();gameCenterRoot.position.set(0,0,0);world.add(gameCenterRoot);
+const \n\n===== camera.position @ 98574 =====\ne(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.93;state.renderer=renderer;
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();setConnection('3D描画が一時停止しました',false);toast('グラフィックを復旧しています。');});
+  canvas.addEventListener('webglcontextrestored',()=>{toast('3D描画が復旧しました。');});
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xd7d0c4);scene.fog=new THREE.Fog(0xd7d0c4,58,145);state.scene=scene;
+  const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);camera.position.set(0,1.68,6.5);state.camera=camera;
+  try{
+    const saved=JSON.parse(localStorage.getItem('classroom-last-position-v1')||'null');
+    if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.z)&&
+      (isInsideRoom1(saved.x,saved.z)||isInsideRoom2(saved.x,saved.z)||isInsideTerminal(saved.x,saved.z)||isInsideCinema(saved.x,saved.z))){
+      camera.position.set(saved.x,1.68,saved.z);
+      state.yaw=Number.isFinite(saved.yaw)?saved.yaw:0;
+      state.pitch=Number.isFinite(saved.pitch)?Math.max(-1.15,Math.min(1.15,saved.pitch)):0;
+    }
+  }catch(error){console.warn('last position restore unavailable',error);}
+  state.room=isInsideRoom1(camera.position.x,camera.position.z)?'game1':isInsideRoom2(camera.position.x,camera.position.z)?'game2':isInsideCinema(camera.position.x,camera.position.z)?'cinema':'terminal';state.cinemaGroundY=getCinemaGroundHeight(camera.position.x,camera.position.z);camera.position.y=1.68+state.cinemaGroundY;
+  $('cinema-hud').classList.toggle('show',state.room==='cinema');
+  scene.add(new THREE.HemisphereLight(0xfff0d9,0x526b62,1.24));const sun=new THREE.DirectionalLight(0xffe1ba,1.42);sun.position.set(-12,25,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=68;sun.shadow.camera.bottom=-68;sun.shadow.camera.far=130;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.025;sun.shadow.radius=3;scene.add(sun);const coolFill=new THREE.DirectionalLight(0xdbeafe,.26);coolFill.position.set(16,12,-20);scene.add(coolFill);const addSoftRoomLight=(color,intensity,distance,x,y,z)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);scene.add(light);return light;};addSoftRoomLight(0xffe4c9,1.2,28,0,5.55,0);addSoftRoomLight(0xe3efff,1.5,28,-18,5.1,-35);state.cinemaBaseLight=addSoftRoomLight(0xabc9f5,.9,44,0,5.7,42);
+  const world=new THREE.Group();scene.add(world);state.worldRoot=world;
+  // Main terminal: premium white marble floor, large reception lounge and generous circulation.
+  addRoomShell(world,0,0,42,32,7,true,true,[-18,-14]);
+const gameCenterRoot=new THREE.Group();gameCenterRoot.position.set(0,0,0);world.add(gameCenterRoot);
+const addGameCenterLight=(color,intensity,distance,x,y,z)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);gameCenterRoot.add(light);return light;};
+// Room 02 is placed far away in gameCenterRoot coordinates, while its entrance remains near.
+addRoomShell(gameCenterRoot,10000,10000,90,70,9,true,false,0,-43);
+// Grand art-deco \n\n===== camera.position @ 98873 =====\nが一時停止しました',false);toast('グラフィックを復旧しています。');});
+  canvas.addEventListener('webglcontextrestored',()=>{toast('3D描画が復旧しました。');});
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xd7d0c4);scene.fog=new THREE.Fog(0xd7d0c4,58,145);state.scene=scene;
+  const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);camera.position.set(0,1.68,6.5);state.camera=camera;
+  try{
+    const saved=JSON.parse(localStorage.getItem('classroom-last-position-v1')||'null');
+    if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.z)&&
+      (isInsideRoom1(saved.x,saved.z)||isInsideRoom2(saved.x,saved.z)||isInsideTerminal(saved.x,saved.z)||isInsideCinema(saved.x,saved.z))){
+      camera.position.set(saved.x,1.68,saved.z);
+      state.yaw=Number.isFinite(saved.yaw)?saved.yaw:0;
+      state.pitch=Number.isFinite(saved.pitch)?Math.max(-1.15,Math.min(1.15,saved.pitch)):0;
+    }
+  }catch(error){console.warn('last position restore unavailable',error);}
+  state.room=isInsideRoom1(camera.position.x,camera.position.z)?'game1':isInsideRoom2(camera.position.x,camera.position.z)?'game2':isInsideCinema(camera.position.x,camera.position.z)?'cinema':'terminal';state.cinemaGroundY=getCinemaGroundHeight(camera.position.x,camera.position.z);camera.position.y=1.68+state.cinemaGroundY;
+  $('cinema-hud').classList.toggle('show',state.room==='cinema');
+  scene.add(new THREE.HemisphereLight(0xfff0d9,0x526b62,1.24));const sun=new THREE.DirectionalLight(0xffe1ba,1.42);sun.position.set(-12,25,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=68;sun.shadow.camera.bottom=-68;sun.shadow.camera.far=130;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.025;sun.shadow.radius=3;scene.add(sun);const coolFill=new THREE.DirectionalLight(0xdbeafe,.26);coolFill.position.set(16,12,-20);scene.add(coolFill);const addSoftRoomLight=(color,intensity,distance,x,y,z)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);scene.add(light);return light;};addSoftRoomLight(0xffe4c9,1.2,28,0,5.55,0);addSoftRoomLight(0xe3efff,1.5,28,-18,5.1,-35);state.cinemaBaseLight=addSoftRoomLight(0xabc9f5,.9,44,0,5.7,42);
+  const world=new THREE.Group();scene.add(world);state.worldRoot=world;
+  // Main terminal: premium white marble floor, large reception lounge and generous circulation.
+  addRoomShell(world,0,0,42,32,7,true,true,[-18,-14]);
+const gameCenterRoot=new THREE.Group();gameCenterRoot.position.set(0,0,0);world.add(gameCenterRoot);
+const addGameCenterLight=(color,intensity,distance,x,y,z)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);gameCenterRoot.add(light);return light;};
+// Room 02 is placed far away in gameCenterRoot coordinates, while its entrance remains near.
+addRoomShell(gameCenterRoot,10000,10000,90,70,9,true,false,0,-43);
+// Grand art-deco lounge atmosphere only. No betting or gambling mechanics.
+const room2Gold=mat(0xc9a45c,.28,.72),room2Velvet=mat(0x4b1732,.78,.12),room2Dark=mat(0x14242a,.34,.5);
+addBox(gameCenterRoot,74,.16,1,10000,.12,10000,room2Gold);
+for(const z of [9978,9990,10010,10022])addBox(gameCenterRoot,70,.16,.22,10000,\n\n===== camera.position @ 98891 =====\ntoast('グラフィックを復旧しています。');});
+  canvas.addEventListener('webglcontextrestored',()=>{toast('3D描画が復旧しました。');});
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xd7d0c4);scene.fog=new THREE.Fog(0xd7d0c4,58,145);state.scene=scene;
+  const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);camera.position.set(0,1.68,6.5);state.camera=camera;
+  try{
+    const saved=JSON.parse(localStorage.getItem('classroom-last-position-v1')||'null');
+    if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.z)&&
+      (isInsideRoom1(saved.x,saved.z)||isInsideRoom2(saved.x,saved.z)||isInsideTerminal(saved.x,saved.z)||isInsideCinema(saved.x,saved.z))){
+      camera.position.set(saved.x,1.68,saved.z);
+      state.yaw=Number.isFinite(saved.yaw)?saved.yaw:0;
+      state.pitch=Number.isFinite(saved.pitch)?Math.max(-1.15,Math.min(1.15,saved.pitch)):0;
+    }
+  }catch(error){console.warn('last position restore unavailable',error);}
+  state.room=isInsideRoom1(camera.position.x,camera.position.z)?'game1':isInsideRoom2(camera.position.x,camera.position.z)?'game2':isInsideCinema(camera.position.x,camera.position.z)?'cinema':'terminal';state.cinemaGroundY=getCinemaGroundHeight(camera.position.x,camera.position.z);camera.position.y=1.68+state.cinemaGroundY;
+  $('cinema-hud').classList.toggle('show',state.room==='cinema');
+  scene.add(new THREE.HemisphereLight(0xfff0d9,0x526b62,1.24));const sun=new THREE.DirectionalLight(0xffe1ba,1.42);sun.position.set(-12,25,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=68;sun.shadow.camera.bottom=-68;sun.shadow.camera.far=130;sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.025;sun.shadow.radius=3;scene.add(sun);const coolFill=new THREE.DirectionalLight(0xdbeafe,.26);coolFill.position.set(16,12,-20);scene.add(coolFill);const addSoftRoomLight=(color,intensity,distance,x,y,z)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);scene.add(light);return light;};addSoftRoomLight(0xffe4c9,1.2,28,0,5.55,0);addSoftRoomLight(0xe3efff,1.5,28,-18,5.1,-35);state.cinemaBaseLight=addSoftRoomLight(0xabc9f5,.9,44,0,5.7,42);
+  const world=new THREE.Group();scene.add(world);state.worldRoot=world;
+  // Main terminal: premium white marble floor, large reception lounge and generous circulation.
+  addRoomShell(world,0,0,42,32,7,true,true,[-18,-14]);
+const gameCenterRoot=new THREE.Group();gameCenterRoot.position.set(0,0,0);world.add(gameCenterRoot);
+const addGameCenterLight=(color,intensity,distance,x,y,z)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);gameCenterRoot.add(light);return light;};
+// Room 02 is placed far away in gameCenterRoot coordinates, while its entrance remains near.
+addRoomShell(gameCenterRoot,10000,10000,90,70,9,true,false,0,-43);
+// Grand art-deco lounge atmosphere only. No betting or gambling mechanics.
+const room2Gold=mat(0xc9a45c,.28,.72),room2Velvet=mat(0x4b1732,.78,.12),room2Dark=mat(0x14242a,.34,.5);
+addBox(gameCenterRoot,74,.16,1,10000,.12,10000,room2Gold);
+for(const z of [9978,9990,10010,10022])addBox(gameCenterRoot,70,.16,.22,10000,.18,z,room2Gold);
+\n\n===== collider @ 44509 =====\ndoorSyncInitialized:false, developerReturnDest:null,lastNonOperatorDest:{type:'community',userId:null,label:'共同'},
+  escapeImagePath:null, escapeImageUrl:null, pendingEscapeFile:null, profileFirstSetup:false, seatClaims:new Map(), seats:[], seatPending:false, lastSeatHeartbeat:0, lastSeatRefreshAt:0, cinemaScreen:null, cinemaTexture:null, cinemaChannelReady:false, cinemaStateLoaded:false, cinemaPlaybackStatus:'idle', applyingCinemaSync:false, cinemaControllerId:null, lastCinemaSyncAt:0, cinemaQueue:[], cinemaCurrentQueueId:null, cinemaVideoQueueId:null, cinemaQueueBusy:false, cinemaQueueLoading:false, cinemaFinishPending:false, cinemaAudioUnlocked:false, cinemaGroundY:0, cinemaRoomRoot:null, cinemaDimMaterials:[], cinemaDimMaterialsReady:false, cinemaPowerButton:null, cinemaPowerRing:null,
+  lastTrackAt:0,lastSeenAt:0, renderer:null, scene:null,camera:null, worldRoot:null,
+  playerAvatar:null, playerLabel:null, localSkinFrame:null, remoteAvatars:new Map(), stations:[], terminalPCs:[], colliders:[], activeTerminalPC:null, activeGameStation:null, pcSpectating:false, pcShareStream:null, pcShareStation:null, pcPeers:new Map(), pcViewerPeer:null, pcViewerHost:null, buildables:new Map(), worldObjectRows:new Map(), buildMode:false, buildDrag:null, buildTool:'chair', buildAction:'place', selectedBuildable:null, buildRotationDegrees:0, lastBuildSurface:'floor', localPCVideoUrl:null, cinemaMediaPath:null, cinemaMediaName:null, cinemaMediaMime:null, cinemaSignedUrl:null, cinemaSignedUrlAt:0, cinemaDesiredPlaying:false, suppressNextUnlock:false, wasPointerLocked:false, lastEmergencyToggle:0, doorMeshes:[], activeDoor:null, cinemaDoor:null, raycaster:null, pointer:new THREE.Vector2(),
+};
+
+function setBoot(text, error='') { $('boot-progress').textContent=text; $('boot-error').textContent=error; }
+function setConnection(text,online=false){$('connection-status').textContent=text;$('status-pill').classList.toggle('online',online);}
+function toast(message){const text=String(message||'');if(!/(失敗|エラー|できません|できない|ありません|使用中|以内|一致しません|有効な|確認してください|保存できません|読み込めません|拒否|空いていません|接続できません|送信できません)/.test(text))return;const t=$('chat-toast');if(!t)return;t.textContent=text;t.style.display='block';clearTimeout(toast._timer);toast._timer=setTimeout(()=>t.style.display='none',3000);}
+function escText(value){return String(value??'');}
+function fmtTime(value){try{return new Intl.DateTimeFormat('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value));}catch(_){return '';}}
+function safeFileName(name){return String(name||'file').normalize('NFKC').replace(/[^\w.\-()ぁ-んァ-ン一-龯]/g,'_').slice(0,80)||'file';}
+
+// Static HTML/CSS avatar skins only. Scripts, external resources and active embedding are removed.
+const SKIN_ALLOWED_TAGS=new Set(['HTML','HEAD','BODY','STYLE','DIV','SPAN','P','MAIN','SECTION','ARTICLE','HEADER','FOOTER','IMG','STRONG','B','EM','I','SMALL','LABEL','BR','UL','OL','LI']);
+function auditSkinHTML(raw){
+  const text=String(raw||'');
+  const findings=[];
+  if(text.length>MAX_SKIN_CHARS)findings.push('ファイルサイズが40KBを超えています');
+  if(/<\s*(script|iframe|object|embed|form|input|button|textarea|select|svg|math|video|audio|canvas)\b/i.test(text\n\n===== collider @ 147552 =====\n CENTER',0x35d5c2);
+registerRoomWarpPortal(world,'ROOM2_RETURN',9957,10036.72,{x:-14,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 02',0x35d5c2);
+registerRoomWarpPortal(world,'CINEMA',0,17.65,{x:0,y:0,z:20019.5,yaw:0,room:'cinema'},'CINEMA',0x9e83ff);
+registerRoomWarpPortal(world,'CINEMA_RETURN',0,20014.28,{x:0,y:0,z:12.5,yaw:Math.PI,room:'terminal'},'TERMINAL CINEMA',0x9e83ff);
+world.updateMatrixWorld(true);for(const group of new Set((state.seats||[]).map(s=>s.group).filter(Boolean)))refreshBuildableSeats(group);ensureBuildableSeatRegistrations();enrichAllClassroomPCs();softenRegisteredSeatCushions();buildWorldColliders(world);
+  state.playerAvatar=buildPerson(scene,0x3b82f6);state.playerLabel=makeNameSprite('PLAYER');state.playerAvatar.add(state.playerLabel);state.playerLabel.position.set(0,2.38,0);state.playerLabel.visible=false;state.playerAvatar.visible=false;
+  state.raycaster=new THREE.Raycaster();addEventListener('resize',onResize);
+}
+function buildWorldColliders(root){
+  state.colliders=[];root.updateMatrixWorld(true);
+  const effectivelyVisible=(obj)=>{for(let n=obj;n&&n!==root.parent;n=n.parent){if(!n.visible)return false;}return true;};
+  const box=new THREE.Box3();const size=new THREE.Vector3();
+  root.traverse(obj=>{
+    if(!obj.isMesh||!effectivelyVisible(obj)||obj.userData.nonCollidingDecoration||obj.userData.surface==='floor'||obj.userData.isDoor||obj.userData.doorInset) return;
+    const m=obj.material;const opacity=Array.isArray(m)?Math.max(...m.map(x=>x.opacity??1)):(m?.opacity??1);
+    if(opacity<=.02||obj.geometry?.type==='PlaneGeometry')return;
+    box.setFromObject(obj);box.getSize(size);
+    if(((box.max.y<.42||box.min.y>2.25)&&!obj.userData.forceCollider)||size.x<.075||size.z<.075)return;
+    const pad=.015;let ownerGroup=null;for(let n=obj.parent;n&&n!==root;n=n.parent){if(n.userData?.buildableKey){ownerGroup=n;break;}}state.colliders.push({minX:box.min.x-pad,maxX:box.max.x+pad,minZ:box.min.z-pad,maxZ:box.max.z+pad,minY:box.min.y,maxY:box.max.y,ownerGroup,object:obj});
+  });
+}
+function collidesAt(x,z,radius=.36){
+  // Use the candidate position's floor height, not the previous frame's cached height.
+  const feet=Math.max(0,Number(getCinemaGroundHeight(x,z))||0)+Math.max(0,Number(state.jumpHeight)||0);
+  const bodyHeight=state.crouched?1.22:1.78;
+  for(const b of state.colliders){
+    if(b.minY>=feet+bodyHeight || b.maxY<=feet+.02)continue;
+    const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(z,b.maxZ));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  // Cinema benches are registered with type "cinema", not "chair".
+  // Check full seat-bank groups so elevated back rows cannot be walked through.
+  const checkedSeatGroups=new Set();
+  for(const group of state.buildables?.values?.()||[]){
+    if(!group||group.userData?.buildType!=='chair'||!group.visible||checkedSeatGroups.has(group))continue;
+    checkedSeatGroups.add(group);
+    group.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(group);
+    if(bounds.isEmpty()||bounds.min.y>=feet+bodyHeight||bounds.max.y<=feet+.02)continue;
+    const px=Math.max(bounds.min.x,Math.min(x,bounds.max.x)),pz=Math.ma\n\n===== collider @ 148435 =====\ne.raycaster=new THREE.Raycaster();addEventListener('resize',onResize);
+}
+function buildWorldColliders(root){
+  state.colliders=[];root.updateMatrixWorld(true);
+  const effectivelyVisible=(obj)=>{for(let n=obj;n&&n!==root.parent;n=n.parent){if(!n.visible)return false;}return true;};
+  const box=new THREE.Box3();const size=new THREE.Vector3();
+  root.traverse(obj=>{
+    if(!obj.isMesh||!effectivelyVisible(obj)||obj.userData.nonCollidingDecoration||obj.userData.surface==='floor'||obj.userData.isDoor||obj.userData.doorInset) return;
+    const m=obj.material;const opacity=Array.isArray(m)?Math.max(...m.map(x=>x.opacity??1)):(m?.opacity??1);
+    if(opacity<=.02||obj.geometry?.type==='PlaneGeometry')return;
+    box.setFromObject(obj);box.getSize(size);
+    if(((box.max.y<.42||box.min.y>2.25)&&!obj.userData.forceCollider)||size.x<.075||size.z<.075)return;
+    const pad=.015;let ownerGroup=null;for(let n=obj.parent;n&&n!==root;n=n.parent){if(n.userData?.buildableKey){ownerGroup=n;break;}}state.colliders.push({minX:box.min.x-pad,maxX:box.max.x+pad,minZ:box.min.z-pad,maxZ:box.max.z+pad,minY:box.min.y,maxY:box.max.y,ownerGroup,object:obj});
+  });
+}
+function collidesAt(x,z,radius=.36){
+  // Use the candidate position's floor height, not the previous frame's cached height.
+  const feet=Math.max(0,Number(getCinemaGroundHeight(x,z))||0)+Math.max(0,Number(state.jumpHeight)||0);
+  const bodyHeight=state.crouched?1.22:1.78;
+  for(const b of state.colliders){
+    if(b.minY>=feet+bodyHeight || b.maxY<=feet+.02)continue;
+    const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(z,b.maxZ));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  // Cinema benches are registered with type "cinema", not "chair".
+  // Check full seat-bank groups so elevated back rows cannot be walked through.
+  const checkedSeatGroups=new Set();
+  for(const group of state.buildables?.values?.()||[]){
+    if(!group||group.userData?.buildType!=='chair'||!group.visible||checkedSeatGroups.has(group))continue;
+    checkedSeatGroups.add(group);
+    group.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(group);
+    if(bounds.isEmpty()||bounds.min.y>=feet+bodyHeight||bounds.max.y<=feet+.02)continue;
+    const px=Math.max(bounds.min.x,Math.min(x,bounds.max.x)),pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  for(const seat of state.seats||[]){
+    if(!seat?.group||!['chair','cinema','sofa'].includes(seat.type)||!seat.group.visible||checkedSeatGroups.has(seat.group))continue;
+    const group=seat.group;
+    checkedSeatGroups.add(group);
+    group.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(group);
+    if(bounds.isEmpty()||bounds.min.y>=feet+bodyHeight||bounds.max.y<=feet+.02)continue;
+    const px=Math.max(bounds.min.x,Math.min(x,bounds.max.x)),pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  return false;
+}
+function getClassroomRenderPixelRatio(){const width=Math.max(1,innerWidth),height=Math.max(1,innerHeight),memory=Number(navigator.deviceMemory\n\n===== collider @ 148887 =====\nj.userData.surface==='floor'||obj.userData.isDoor||obj.userData.doorInset) return;
+    const m=obj.material;const opacity=Array.isArray(m)?Math.max(...m.map(x=>x.opacity??1)):(m?.opacity??1);
+    if(opacity<=.02||obj.geometry?.type==='PlaneGeometry')return;
+    box.setFromObject(obj);box.getSize(size);
+    if(((box.max.y<.42||box.min.y>2.25)&&!obj.userData.forceCollider)||size.x<.075||size.z<.075)return;
+    const pad=.015;let ownerGroup=null;for(let n=obj.parent;n&&n!==root;n=n.parent){if(n.userData?.buildableKey){ownerGroup=n;break;}}state.colliders.push({minX:box.min.x-pad,maxX:box.max.x+pad,minZ:box.min.z-pad,maxZ:box.max.z+pad,minY:box.min.y,maxY:box.max.y,ownerGroup,object:obj});
+  });
+}
+function collidesAt(x,z,radius=.36){
+  // Use the candidate position's floor height, not the previous frame's cached height.
+  const feet=Math.max(0,Number(getCinemaGroundHeight(x,z))||0)+Math.max(0,Number(state.jumpHeight)||0);
+  const bodyHeight=state.crouched?1.22:1.78;
+  for(const b of state.colliders){
+    if(b.minY>=feet+bodyHeight || b.maxY<=feet+.02)continue;
+    const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(z,b.maxZ));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  // Cinema benches are registered with type "cinema", not "chair".
+  // Check full seat-bank groups so elevated back rows cannot be walked through.
+  const checkedSeatGroups=new Set();
+  for(const group of state.buildables?.values?.()||[]){
+    if(!group||group.userData?.buildType!=='chair'||!group.visible||checkedSeatGroups.has(group))continue;
+    checkedSeatGroups.add(group);
+    group.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(group);
+    if(bounds.isEmpty()||bounds.min.y>=feet+bodyHeight||bounds.max.y<=feet+.02)continue;
+    const px=Math.max(bounds.min.x,Math.min(x,bounds.max.x)),pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  for(const seat of state.seats||[]){
+    if(!seat?.group||!['chair','cinema','sofa'].includes(seat.type)||!seat.group.visible||checkedSeatGroups.has(seat.group))continue;
+    const group=seat.group;
+    checkedSeatGroups.add(group);
+    group.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(group);
+    if(bounds.isEmpty()||bounds.min.y>=feet+bodyHeight||bounds.max.y<=feet+.02)continue;
+    const px=Math.max(bounds.min.x,Math.min(x,bounds.max.x)),pz=Math.max(bounds.min.z,Math.min(z,bounds.max.z));
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz<radius*radius)return true;
+  }
+  return false;
+}
+function getClassroomRenderPixelRatio(){const width=Math.max(1,innerWidth),height=Math.max(1,innerHeight),memory=Number(navigator.deviceMemory)||8,budget=memory<=2?3000000:memory<=4?4500000:6291456;return Math.max(.75,Math.min(window.devicePixelRatio||1,2,Math.sqrt(budget/(width*height))));} function onResize(){if(!state.renderer||!state.camera)return;state.camera.aspect=innerWidth/innerHeight;state.camera.updateProjectionMatrix();state.renderer.setPixelRatio(getClassroomRenderPixelRatio());state.renderer.setSize(innerWidth,innerHeight);}
+
+function prepareCinemaDimMaterials(){
+  if(state\n\n===== profile @ 6876 =====\nradius:9px;overflow:hidden}.attachment img,.attachment video{display:block;max-width:100%;max-height:150px}.attachment a{display:block;padding:7px 9px;color:#1d4ed8;text-decoration:none;font-size:11px;background:#fff}
+#chat-compose{padding:9px 10px 10px;border-top:1px solid #e5eaf1;background:#fff}#compose-row{display:flex;align-items:flex-end;gap:7px}#message-input{flex:1;min-height:38px;max-height:100px;resize:none;border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:12px;outline:none}#attach-button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-size:14px}#send-button{border:0;background:#1d4ed8;color:#fff;border-radius:11px;padding:10px 12px;font-size:11px;font-weight:900}#compose-note{font-size:9px;color:#8792a2;margin:6px 2px 0}
+#chat-toast{position:fixed;z-index:60;right:18px;bottom:570px;max-width:340px;display:none;background:#172033;color:#fff;border-radius:12px;padding:10px 13px;font-size:11px;box-shadow:var(--shadow)}
+#profile-modal,#pc-app-modal,#notice-modal,#settings-modal{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.42);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}#profile-modal.show,#pc-app-modal.show,#notice-modal.show,#settings-modal.show{display:flex}.modal{width:min(520px,100%);max-height:min(90dvh,820px);overflow:auto;border-radius:22px;padding:20px}.modal h2{font-size:19px;margin:0 0 6px}.modal p{font-size:12px;color:var(--muted);line-height:1.55}.field{display:flex;flex-direction:column;gap:6px;margin:13px 0}.field label{font-size:11px;color:#526074;font-weight:800}.field input,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;font-size:13px}.field textarea{min-height:75px;resize:vertical}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.modal-help{font-size:10px;color:#718096}.skin-preview{height:130px;border:1px dashed #b9c5d5;border-radius:12px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden}.skin-preview iframe{width:100px;height:120px;border:0;pointer-events:none}.notice{padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:11px;line-height:1.5}
+#pc-app-modal{z-index:70;background:rgba(15,23,42,.58)}#pc-window{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;display:flex;flex-direction:column;border-radius:0;overflow:hidden;background:#e9e3d9;box-shadow:none}#pc-window-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #d7e0eb;font-size:12px;font-weight:800}#pc-frame{flex:1;min-height:0;width:100%;height:100%;border:0;background:#fff}#pc-fallback{padding:7px 12px;background:#fff;border-top:1px solid #e5eaf1;font-size:11px}#pc-spectator-note{font-size:11px;line-height:1.5;flex:0 0 auto}#pc-fallback a{color:#1d4ed8}
+#profile-menu{position:fixed;right:14px;top:66px;z-index:50;display:none;min-width:190px;padding:7px;border-radius:14px}#profile-menu.show{display:block}#profile-menu button{width:100%;text-align:left;border:0;background:tr\n\n===== profile @ 7093 =====\n
+#chat-compose{padding:9px 10px 10px;border-top:1px solid #e5eaf1;background:#fff}#compose-row{display:flex;align-items:flex-end;gap:7px}#message-input{flex:1;min-height:38px;max-height:100px;resize:none;border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:12px;outline:none}#attach-button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-size:14px}#send-button{border:0;background:#1d4ed8;color:#fff;border-radius:11px;padding:10px 12px;font-size:11px;font-weight:900}#compose-note{font-size:9px;color:#8792a2;margin:6px 2px 0}
+#chat-toast{position:fixed;z-index:60;right:18px;bottom:570px;max-width:340px;display:none;background:#172033;color:#fff;border-radius:12px;padding:10px 13px;font-size:11px;box-shadow:var(--shadow)}
+#profile-modal,#pc-app-modal,#notice-modal,#settings-modal{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.42);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:14px}#profile-modal.show,#pc-app-modal.show,#notice-modal.show,#settings-modal.show{display:flex}.modal{width:min(520px,100%);max-height:min(90dvh,820px);overflow:auto;border-radius:22px;padding:20px}.modal h2{font-size:19px;margin:0 0 6px}.modal p{font-size:12px;color:var(--muted);line-height:1.55}.field{display:flex;flex-direction:column;gap:6px;margin:13px 0}.field label{font-size:11px;color:#526074;font-weight:800}.field input,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;font-size:13px}.field textarea{min-height:75px;resize:vertical}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.modal-help{font-size:10px;color:#718096}.skin-preview{height:130px;border:1px dashed #b9c5d5;border-radius:12px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden}.skin-preview iframe{width:100px;height:120px;border:0;pointer-events:none}.notice{padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:11px;line-height:1.5}
+#pc-app-modal{z-index:70;background:rgba(15,23,42,.58)}#pc-window{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;display:flex;flex-direction:column;border-radius:0;overflow:hidden;background:#e9e3d9;box-shadow:none}#pc-window-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #d7e0eb;font-size:12px;font-weight:800}#pc-frame{flex:1;min-height:0;width:100%;height:100%;border:0;background:#fff}#pc-fallback{padding:7px 12px;background:#fff;border-top:1px solid #e5eaf1;font-size:11px}#pc-spectator-note{font-size:11px;line-height:1.5;flex:0 0 auto}#pc-fallback a{color:#1d4ed8}
+#profile-menu{position:fixed;right:14px;top:66px;z-index:50;display:none;min-width:190px;padding:7px;border-radius:14px}#profile-menu.show{display:block}#profile-menu button{width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:9px;font-size:12px;font-weight:700;color:#334155}#profile-menu button:hover{background:#eff6ff}
+#interaction-chip{display:none!important}
+#mobile-controls{position:fixed;left:14px;\n\n===== profile @ 8861 =====\nius:12px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden}.skin-preview iframe{width:100px;height:120px;border:0;pointer-events:none}.notice{padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:11px;line-height:1.5}
+#pc-app-modal{z-index:70;background:rgba(15,23,42,.58)}#pc-window{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;display:flex;flex-direction:column;border-radius:0;overflow:hidden;background:#e9e3d9;box-shadow:none}#pc-window-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #d7e0eb;font-size:12px;font-weight:800}#pc-frame{flex:1;min-height:0;width:100%;height:100%;border:0;background:#fff}#pc-fallback{padding:7px 12px;background:#fff;border-top:1px solid #e5eaf1;font-size:11px}#pc-spectator-note{font-size:11px;line-height:1.5;flex:0 0 auto}#pc-fallback a{color:#1d4ed8}
+#profile-menu{position:fixed;right:14px;top:66px;z-index:50;display:none;min-width:190px;padding:7px;border-radius:14px}#profile-menu.show{display:block}#profile-menu button{width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:9px;font-size:12px;font-weight:700;color:#334155}#profile-menu button:hover{background:#eff6ff}
+#interaction-chip{display:none!important}
+#mobile-controls{position:fixed;left:14px;bottom:18px;z-index:12;display:none;gap:7px}#mobile-controls button{height:42px;min-width:42px;border:1px solid #cbd5e1;background:rgba(255,255,255,.9);border-radius:12px;font-weight:900;color:#334155;touch-action:none}
+#boot-blocker{position:fixed;inset:0;z-index:100;background:#f8fafc;display:flex;align-items:center;justify-content:center;padding:22px}#boot-card{width:min(520px,100%);border-radius:22px;padding:24px;text-align:left}#boot-card h1{font-size:23px;margin:0 0 8px;letter-spacing:.1em}#boot-card p{font-size:12px;color:#64748b;line-height:1.7}#boot-error{font-size:12px;color:#b91c1c;white-space:pre-wrap;margin-top:12px}
+.avatar-html{position:fixed;z-index:8;display:none;width:64px;height:84px;border:0;pointer-events:none;transform:translate(-50%,-100%);overflow:hidden;transform-origin:bottom center}.avatar-label{position:fixed;z-index:9;display:none;transform:translate(-50%,-100%);padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid #d6deea;box-shadow:0 3px 12px rgba(15,23,42,.11);font-size:10px;font-weight:900;color:#26344b;white-space:nowrap;pointer-events:none}
+#developer-exit{display:none!important}#developer-exit.show{display:inline-flex!important;position:fixed;top:84px;left:14px;z-index:40;background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+#emergency-overlay{position:fixed;inset:0;z-index:200;background:#05070c;display:none;align-items:stretch;justify-content:stretch;padding:0;margin:0;overflow:hidden}#emergency-overlay.show{display:flex}#emergency-overlay img{position:absolute;inset:0;display:block;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;object-fit:cover;object-position:center;transform:scale(1.4);transform-origin:center;border:0;margin:0;padding:0}#emerg\n\n===== profile @ 8981 =====\nwidth:100px;height:120px;border:0;pointer-events:none}.notice{padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:11px;line-height:1.5}
+#pc-app-modal{z-index:70;background:rgba(15,23,42,.58)}#pc-window{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;display:flex;flex-direction:column;border-radius:0;overflow:hidden;background:#e9e3d9;box-shadow:none}#pc-window-head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #d7e0eb;font-size:12px;font-weight:800}#pc-frame{flex:1;min-height:0;width:100%;height:100%;border:0;background:#fff}#pc-fallback{padding:7px 12px;background:#fff;border-top:1px solid #e5eaf1;font-size:11px}#pc-spectator-note{font-size:11px;line-height:1.5;flex:0 0 auto}#pc-fallback a{color:#1d4ed8}
+#profile-menu{position:fixed;right:14px;top:66px;z-index:50;display:none;min-width:190px;padding:7px;border-radius:14px}#profile-menu.show{display:block}#profile-menu button{width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:9px;font-size:12px;font-weight:700;color:#334155}#profile-menu button:hover{background:#eff6ff}
+#interaction-chip{display:none!important}
+#mobile-controls{position:fixed;left:14px;bottom:18px;z-index:12;display:none;gap:7px}#mobile-controls button{height:42px;min-width:42px;border:1px solid #cbd5e1;background:rgba(255,255,255,.9);border-radius:12px;font-weight:900;color:#334155;touch-action:none}
+#boot-blocker{position:fixed;inset:0;z-index:100;background:#f8fafc;display:flex;align-items:center;justify-content:center;padding:22px}#boot-card{width:min(520px,100%);border-radius:22px;padding:24px;text-align:left}#boot-card h1{font-size:23px;margin:0 0 8px;letter-spacing:.1em}#boot-card p{font-size:12px;color:#64748b;line-height:1.7}#boot-error{font-size:12px;color:#b91c1c;white-space:pre-wrap;margin-top:12px}
+.avatar-html{position:fixed;z-index:8;display:none;width:64px;height:84px;border:0;pointer-events:none;transform:translate(-50%,-100%);overflow:hidden;transform-origin:bottom center}.avatar-label{position:fixed;z-index:9;display:none;transform:translate(-50%,-100%);padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid #d6deea;box-shadow:0 3px 12px rgba(15,23,42,.11);font-size:10px;font-weight:900;color:#26344b;white-space:nowrap;pointer-events:none}
+#developer-exit{display:none!important}#developer-exit.show{display:inline-flex!important;position:fixed;top:84px;left:14px;z-index:40;background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+#emergency-overlay{position:fixed;inset:0;z-index:200;background:#05070c;display:none;align-items:stretch;justify-content:stretch;padding:0;margin:0;overflow:hidden}#emergency-overlay.show{display:flex}#emergency-overlay img{position:absolute;inset:0;display:block;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;object-fit:cover;object-position:center;transform:scale(1.4);transform-origin:center;border:0;margin:0;padding:0}#emergency-overlay .emergency-empty{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center
