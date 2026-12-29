@@ -142,7 +142,7 @@ returns table (
   transfer_id uuid, sender_balance_g integer, recipient_balance_g integer,
   transferred_at timestamptz, was_duplicate boolean
 )
-language sql security definer set search_path to ''
+language sql security invoker set search_path to ''
 as $function$
   select * from private.classroom_arcade_transfer_g(p_recipient_id,p_amount_g,p_request_id);
 $function$;
@@ -155,6 +155,11 @@ begin
      and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime'
        and schemaname='public' and tablename='classroom_arcade_transfers') then
     alter publication supabase_realtime add table public.classroom_arcade_transfers;
+  end if;
+  if exists(select 1 from pg_publication where pubname='supabase_realtime')
+     and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime'
+       and schemaname='public' and tablename='classroom_arcade_wallets') then
+    alter publication supabase_realtime add table public.classroom_arcade_wallets;
   end if;
 end
 $publication$;
