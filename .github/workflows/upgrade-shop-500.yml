@@ -365,7 +365,7 @@ jobs:
             'release all lazy product 3D renderers on close');
 
           if(!src.includes("state.cosmeticWorkspaceMode==='shop'?'500 ITEMS · 14 CATEGORIES'"))throw new Error('Shop count label not updated');
-          const required=['cosmeticCategoryMatches','layering','is_layerable','data-model-code','createCosmeticItemModel','proceduralSignature','IntersectionObserver','state.cosmeticItemRenderers.size>=18','count(*) > 4'];
+          const required=['cosmeticCategoryMatches','layering','is_layerable','data-model-code','createCosmeticItemModel','proceduralSignature','IntersectionObserver','state.cosmeticItemRenderers.size>=18','if(same.length>=4)'];
           for(const key of required.slice(0,9))if(!src.includes(key))throw new Error('Missing frontend feature '+key);
           const bytes=zlib.gzipSync(Buffer.from(src,'utf8'),{level:9}),packed=bytes.toString('base64');
           const updatedHtml=html.replace(m[1],packed);fs.writeFileSync(file,updatedHtml);
