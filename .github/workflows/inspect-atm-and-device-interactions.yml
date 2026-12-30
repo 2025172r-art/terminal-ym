@@ -1,0 +1,23 @@
+name: inspect-atm-and-device-interactions
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/inspect-atm-and-device-interactions.yml'
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect ATM, TV and PC handlers
+        run: |
+          python - <<'PY'
+          import re,base64,gzip
+          s=open('public/index.html',encoding='utf-8').read()
+          src=gzip.decompress(base64.b64decode(re.search("atob[(]'([^']+)'[)]",s).group(1))).decode()
+          for term in ['function buildClassroomATM','function raycastClick','build-pc-screen','build-tv-screen','openClassroomGoogleSearch','openClassroomYoutubeSearch','state.atmGroup','function addBuildableParts','function createPlacedBuildable','function buildScreen']:
+            p=src.find(term)
+            print('\\n###',term,'POS',p)
+            if p>=0: print(src[max(0,p-400):min(len(src),p+5000)])
+          PY
