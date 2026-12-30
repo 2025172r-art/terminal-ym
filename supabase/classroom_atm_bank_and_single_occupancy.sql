@@ -65,7 +65,7 @@ begin
         greatest(extract(epoch from(v_now-greatest(p.interest_updated_at,d.developer_bonus_updated_at))),0)::numeric/60,
         9)),0),9) extra_interest
     from private.classroom_atm_accounts d
-    join private.classroom_atm_accounts p on p.is_developer=false
+    join private.classroom_atm_accounts p on true
     where d.is_developer=true and d.developer_bonus_updated_at is not null
       and p.interest_updated_at<v_now
       and greatest(p.interest_updated_at,d.developer_bonus_updated_at)<v_now
