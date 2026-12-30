@@ -732,7 +732,7 @@ function registerSeat(seatId,mesh,group,type='chair',index=0){
 // GLB materials and embedded texture maps replace the procedural fallback meshes as one visual.
 const BUILD_MODEL_TARGETS={
  chair:{x:1.15,y:1.15,z:1.15},sofa:{x:3.85,y:1.8,z:1.48},desk:{x:3.0,y:1.12,z:1.58},
- tv:{x:2.42,y:1.75,z:.92},pc:{x:1.72,y:1.82,z:1.02},atm:{x:1.08,y:2.2,z:.92},
+ tv:{x:2.42,y:1.75,z:.92},pc:{x:1.45,y:.92,z:.55},atm:{x:1.08,y:2.2,z:.92},
  plant:{x:1.78,y:2.4,z:1.62},decoration:{x:1.25,y:1.5,z:1.25}
 };
 const BUILD_MODEL_ASSET_BASE_URL=String(window.YM_MODEL_ASSET_BASE_URL||'https://cxnuodmwgjpyjmupimlp.supabase.co/storage/v1/object/public/classroom-model-assets').replace(/\/+$/,'');
@@ -751,6 +751,38 @@ async function getBuildModelManifest(){
  }
  return buildModelManifestPromise;
 }
+function limitExternalModelTextureSize(root,maxEdge=2048){
+ const seen=new WeakSet(),slots=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap','displacementMap','lightMap'];
+ let reduced=0;
+ root.traverse(node=>{
+  if(!node.isMesh)return;
+  const materials=Array.isArray(node.material)?node.material:[node.material];
+  for(const material of materials){
+   if(!material)continue;
+   for(const slot of slots){
+    const texture=material[slot];
+    if(!texture?.isTexture||seen.has(texture))continue;
+    seen.add(texture);
+    const image=texture.image;
+    const width=image?.naturalWidth||image?.videoWidth||image?.width||0;
+    const height=image?.naturalHeight||image?.videoHeight||image?.height||0;
+    if(!width||!height||Math.max(width,height)<=maxEdge)continue;
+    const scale=maxEdge/Math.max(width,height);
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(width*scale));
+    canvas.height=Math.max(1,Math.round(height*scale));
+    const context=canvas.getContext('2d');
+    if(!context)continue;
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    texture.image=canvas;
+    texture.anisotropy=Math.min(texture.anisotropy||1,4);
+    texture.needsUpdate=true;
+    reduced++;
+   }
+  }
+ });
+ if(reduced)console.info('PC texture memory optimized:',reduced,'texture(s) capped at',maxEdge,'px');
+}
 function loadBuildModelTemplate(type,manifest){
  if(!buildModelLoader)return Promise.resolve(null);
  // The YMcraft PC is stored at the bucket root, not beside manifest.json.
@@ -765,7 +797,12 @@ function loadBuildModelTemplate(type,manifest){
  if(buildModelTemplatePromises.has(cacheKey))return buildModelTemplatePromises.get(cacheKey);
  const pending=new Promise(resolve=>buildModelLoader.load(
   url.href,
-  gltf=>{console.info('外部3Dモデル読み込み成功：',type,url.href);resolve(gltf.scene||gltf.scenes?.[0]||null);},
+  gltf=>{
+   const scene=gltf.scene||gltf.scenes?.[0]||null;
+   if(scene&&type==='pc')limitExternalModelTextureSize(scene,2048);
+   console.info('外部3Dモデル読み込み成功：',type,url.href);
+   resolve(scene);
+  },
   undefined,
   error=>{console.warn('外部3Dモデル読み込み失敗：',type,url.href,error);resolve(null);}
  ));
@@ -2364,7 +2401,7 @@ function raycastClick(ev){
   if(state.seatedAt)standUp();
 }
 // ---- Server-authorized, persistent world building ----
-const BUILD_FOOTPRINTS={chair:[1.05,1.02],sofa:[4.05,1.42],desk:[3.1,1.6],tv:[2.42,.92],pc:[1.68,.94],plant:[1.72,1.45],decoration:[1.08,1.08]};
+const BUILD_FOOTPRINTS={chair:[1.05,1.02],sofa:[4.05,1.42],desk:[3.1,1.6],tv:[2.42,.92],pc:[1.45,.62],plant:[1.72,1.45],decoration:[1.08,1.08]};
 function refreshBuildableSeats(group){
     if(!group)return;
     group.updateMatrixWorld(true);
