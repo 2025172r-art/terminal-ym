@@ -1,4 +1,4 @@
-name: Inspect ATM browser test hooks
+name: Inspect packed ATM bundle scopes
 on:
   push:
     branches: [main]
@@ -17,7 +17,9 @@ jobs:
       - run: |
           node <<'NODE'
           const fs=require('fs'),zlib=require('zlib'),h=fs.readFileSync('public/index.html','utf8'),m=h.match(/const binary=atob\('([^']+)'\)/),s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
-          for(const term of ['signInWithPassword','signUp(','signInWithOtp','auth.getSession','onAuthStateChange','createClient(','auth.signIn','login-button','login-modal','classroom_bind_device','function initAuth','function startApp','state.supabase=']){
-            let i=-1,n=0;while((i=s.indexOf(term,i+1))>=0&&n<4){console.log('\\n### '+term+' @'+i+'\\n'+s.slice(Math.max(0,i-500),Math.min(s.length,i+1500)).replace(/\\n/g,' '));n++;}
+          console.log('SOURCE START\\n'+s.slice(0,2500).replace(/\\n/g,' '));
+          console.log('SOURCE END\\n'+s.slice(-2500).replace(/\\n/g,' '));
+          for(const term of ['function createCosmeticItemModel','async function toggleCosmeticWear','async function saveAvatarStyle','function saveAvatarStyle','function buildClassroomATM','function openClassroomATM','function applyAvatarCosmetics','async function boot']){
+           const i=s.indexOf(term);if(i>=0)console.log('\\n### '+term+'\\n'+s.slice(i,Math.min(s.length,i+2600)).replace(/\\n/g,' '));
           }
           NODE
