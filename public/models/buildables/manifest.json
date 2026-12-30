@@ -1,0 +1,19 @@
+{
+  "version": "1",
+  "format": "glb",
+  "coordinateSystem": {
+    "up": "+Y",
+    "front": "+Z",
+    "origin": "floor center"
+  },
+  "models": {
+    "chair": "./chair.glb",
+    "sofa": "./sofa.glb",
+    "desk": "./desk.glb",
+    "tv": "./television.glb",
+    "pc": "./pc-ymcraft.glb",
+    "atm": "./atm.glb",
+    "plant": "./plant.glb",
+    "decoration": "./decoration.glb"
+  }
+}
