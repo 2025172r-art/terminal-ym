@@ -731,7 +731,7 @@ function registerSeat(seatId,mesh,group,type='chair',index=0){
 // Place AI-generated GLB files in /models/buildables/ using the filenames in manifest.json.
 // GLB materials and embedded texture maps replace the procedural fallback meshes as one visual.
 const BUILD_MODEL_TARGETS={
- chair:{x:1.15,y:1.15,z:1.15},sofa:{x:3.85,y:1.8,z:1.48},desk:{x:3.0,y:1.12,z:1.58},
+ chair:{x:1.0,y:1.38,z:1.05},sofa:{x:3.75,y:1.4,z:1.55},desk:{x:3.0,y:1.12,z:1.58},
  tv:{x:2.42,y:1.75,z:.92},pc:{x:.98,y:.72,z:.58},atm:{x:1.08,y:2.2,z:.92},
  plant:{x:1.78,y:2.4,z:1.62},decoration:{x:1.25,y:1.5,z:1.25}
 };
@@ -792,14 +792,14 @@ function loadBuildModelTemplate(type,manifest){
   :manifest?.models?.[type];
  if(typeof relative!=='string'||!relative.trim())return Promise.resolve(null);
  const url=new URL(relative,new URL(BUILD_MODEL_MANIFEST_URL,location.href));
- if(manifest?.version)url.searchParams.set('v',String(manifest.version)+'-pc-root');
+ if(manifest?.version)url.searchParams.set('v',String(manifest.version)+(type==='pc'?'-pc-root':''));
  const cacheKey=type+'|'+url.href;
  if(buildModelTemplatePromises.has(cacheKey))return buildModelTemplatePromises.get(cacheKey);
  const pending=new Promise(resolve=>buildModelLoader.load(
   url.href,
   gltf=>{
    const scene=gltf.scene||gltf.scenes?.[0]||null;
-   if(scene&&type==='pc')limitExternalModelTextureSize(scene,2048);
+   if(scene&&['pc','chair','sofa'].includes(type))limitExternalModelTextureSize(scene,2048);
    console.info('外部3Dモデル読み込み成功：',type,url.href);
    resolve(scene);
   },
@@ -842,7 +842,7 @@ function createExternalModelInteractionHelpers(group,type,model){
   const helpers=[];
   for(let i=0;i<count;i++){
    const x=count===1?0:(i-(count-1)/2)*Math.min(.72,target.x/(count+1));
-   const mesh=addBuildHitProxy(group,seatWidth,.065,seatDepth,x,type==='sofa'?.58:.52,0,{seatTarget:true});
+   const mesh=addBuildHitProxy(group,seatWidth,.065,seatDepth,x,type==='sofa'?.86:.90,0,{seatTarget:true});
    mesh.name='external-seat-target-'+(i+1);helpers.push(mesh);
    if(existing[i]){existing[i].mesh=mesh;existing[i].avatarYOffset=Math.max(0,mesh.position.y+.032-.84);}
   }
@@ -884,15 +884,17 @@ function createExternalModelInteractionHelpers(group,type,model){
  }
 }
 async function applyExternalBuildModel(group,type){
- if(type!=='pc')return false;
+ if(!['pc','chair','sofa'].includes(type))return false;
  if(!group||!group.parent||!BUILD_MODEL_TARGETS[type]||!buildModelLoader)return false;
- if(!String(group.userData.buildableKey||'').startsWith('placed:'))return false;
+ if(!String(group.userData.buildableKey||'').startsWith('placed:')||!group.visible)return false;
+ if((type==='chair'||type==='sofa')&&group.userData.placementSurface!=='floor')return false;
  if(group.userData.externalModelLoading||group.userData.externalModelApplied)return false;
  group.userData.externalModelLoading=true;
  const groupKey=group.userData.buildableKey||group.name||type;
  try{
   const manifest=await getBuildModelManifest();
   if(type==='pc'&&(group.userData.placementSurface!=='desk'||!group.userData.supportObjectKey))return false;
+  if((type==='chair'||type==='sofa')&&Number(manifest?.version||0)<5)return false;
   if(!manifest||(type!=='pc'&&!manifest.models?.[type]))return false;
   const template=await loadBuildModelTemplate(type,manifest);
   if(!template||!group.parent)return false;
@@ -921,7 +923,7 @@ async function applyExternalBuildModel(group,type){
   if(screenSeed)group.userData.externalPcScreenSeed=screenSeed;
   createExternalModelInteractionHelpers(group,type,model);
   group.userData.externalModelApplied=true;
-  group.userData.externalModelPath=manifest.models[type];
+  group.userData.externalModelPath=type==='pc'?BUILD_MODEL_ASSET_BASE_URL+'/pc-ymcraft.glb':manifest.models[type];
   group.userData.externalModelVersion=String(manifest.version||'');
   group.userData.externalModelLoading=false;
   if(type==='pc')syncBuildableComputerRegistry(group);
@@ -935,18 +937,18 @@ async function applyExternalBuildModel(group,type){
   return false;
  }finally{
   group.userData.externalModelLoading=false;
-  if(type==='pc'&&!group.userData.externalModelApplied&&group.userData.externalFallbackVisibility){
+  if(['pc','chair','sofa'].includes(type)&&!group.userData.externalModelApplied&&group.userData.externalFallbackVisibility){
    group.children.forEach((child,index)=>{child.visible=group.userData.externalFallbackVisibility[index]??true;});
    delete group.userData.externalFallbackVisibility;
   }else if(group.userData.externalModelApplied){delete group.userData.externalFallbackVisibility;}
  }
 }
 function queueExternalBuildModel(group,type){
- // At present, only the YMcraft PC GLB has been uploaded to Storage.
- // Do not request chair/desk/sofa/TV/ATM/etc. files until those GLBs exist.
- if(type!=='pc')return;
+ if(!['pc','chair','sofa'].includes(type))return;
  if(!group||!BUILD_MODEL_TARGETS[type]||group.userData.externalModelApplied||group.userData.externalModelLoading||group.userData.externalModelQueued)return;
- if(!String(group.userData.buildableKey||'').startsWith('placed:'))return;
+ if(!String(group.userData.buildableKey||'').startsWith('placed:')||!group.visible)return;
+ if(type==='pc'&&(group.userData.placementSurface!=='desk'||!group.userData.supportObjectKey))return;
+ if((type==='chair'||type==='sofa')&&group.userData.placementSurface!=='floor')return;
  group.userData.externalFallbackVisibility=group.children.map(child=>child.visible);
  group.children.forEach(child=>{child.visible=false;});
  group.userData.externalModelQueued=true;
@@ -956,7 +958,7 @@ function queueExternalBuildModel(group,type){
  });
 }
 
-function registerBuildable(group,key,type,room){group.userData.buildableKey=key;group.userData.buildType=type;group.userData.buildRoom=room;if(!group.userData.placementSurface)group.userData.placementSurface='floor';if(group.userData.supportObjectKey===undefined)group.userData.supportObjectKey=null;state.buildables.set(key,group);queueExternalBuildModel(group,type);return group;}
+function registerBuildable(group,key,type,room){group.userData.buildableKey=key;group.userData.buildType=type;group.userData.buildRoom=room;if(!group.userData.placementSurface)group.userData.placementSurface='floor';if(group.userData.supportObjectKey===undefined)group.userData.supportObjectKey=null;state.buildables.set(key,group);return group;}
 function syncBuildableComputerRegistry(group){
     state.terminalPCs=state.terminalPCs.filter(item=>item.group!==group);
     state.stations=state.stations.filter(item=>item.group!==group);
@@ -2490,7 +2492,7 @@ function createPlacedBuildable(row){
   if(row.object_type==='chair'){group=buildChair(state.worldRoot,row.x,row.z,row.rotation_y);const seatId=`classroom-build-${uuid}`;registerChair(group,seatId);state.buildables.delete('builtin:'+seatId);}
   else if(row.object_type==='sofa'){group=buildSofa(state.worldRoot,row.x,row.z,row.rotation_y);registerSofaWithPrefix(group,uuid,row.room_id);}
   else{group=new THREE.Group();group.position.set(row.x,row.y,row.z);group.rotation.y=row.rotation_y||0;state.worldRoot.add(group);addBuildableParts(group,row.object_type);registerBuildable(group,row.object_key,row.object_type,row.room_id);}
-  group.userData.buildableKey=row.object_key;group.userData.buildType=row.object_type;group.userData.buildRoom=roomForPosition(row.x,row.z);group.userData.placed=true;group.userData.placementSurface=row.placement_surface||'floor';group.userData.supportObjectKey=row.support_object_key||null;group.position.set(row.x,row.y||0,row.z);group.rotation.y=row.rotation_y||0;group.scale.setScalar(row.scale||1);group.userData.persistedRotationY=group.rotation.y;group.visible=!row.hidden;state.buildables.set(row.object_key,group);syncBuildableComputerRegistry(group);refreshBuildableSeats(group);return group;
+  group.userData.buildableKey=row.object_key;group.userData.buildType=row.object_type;group.userData.buildRoom=roomForPosition(row.x,row.z);group.userData.placed=true;group.userData.placementSurface=row.placement_surface||'floor';group.userData.supportObjectKey=row.support_object_key||null;group.position.set(row.x,row.y||0,row.z);group.rotation.y=row.rotation_y||0;group.scale.setScalar(row.scale||1);group.userData.persistedRotationY=group.rotation.y;group.visible=!row.hidden;state.buildables.set(row.object_key,group);syncBuildableComputerRegistry(group);refreshBuildableSeats(group);if(group.visible)queueExternalBuildModel(group,row.object_type);return group;
 }
 async function loadWorldObjects(){
     if(!state.supabase||!state.user)return;
@@ -2514,8 +2516,8 @@ async function loadWorldObjects(){
     buildWorldColliders(state.worldRoot);state.worldRoot.updateMatrixWorld(true);
     // Re-check fully hydrated saved objects after their final placement/support fields are assigned.
     for(const group of state.buildables.values()){
-      if(group?.userData?.buildType==='pc'&&String(group.userData.buildableKey||'').startsWith('placed:')){
-        queueExternalBuildModel(group,'pc');
+      if(['pc','chair','sofa'].includes(group?.userData?.buildType)&&String(group.userData.buildableKey||'').startsWith('placed:')&&group.visible){
+        queueExternalBuildModel(group,group.userData.buildType);
       }
     }
   }
