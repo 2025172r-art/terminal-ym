@@ -1,5 +1,5 @@
 {
-  "version": "4",
+  "version": "5",
   "format": "glb",
   "coordinateSystem": {
     "up": "+Y",
@@ -9,11 +9,6 @@
   "models": {
     "chair": "./chair.glb",
     "sofa": "./sofa.glb",
-    "desk": "./desk.glb",
-    "tv": "./television.glb",
-    "pc": "../../pc-ymcraft.glb",
-    "atm": "./atm.glb",
-    "plant": "./plant.glb",
-    "decoration": "./decoration.glb"
+    "pc": "../../pc-ymcraft.glb"
   }
 }
