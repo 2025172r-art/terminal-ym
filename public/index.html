@@ -751,7 +751,7 @@ function loadBuildModelTemplate(type,manifest){
  if(manifest.version)url.searchParams.set('v',String(manifest.version));
  const cacheKey=type+'|'+url.href;
  if(buildModelTemplatePromises.has(cacheKey))return buildModelTemplatePromises.get(cacheKey);
- const pending=new Promise((resolve,reject)=>buildModelLoader.load(url.href,gltf=>resolve(gltf.scene||gltf.scenes?.[0]||null),undefined,reject));
+ const pending=new Promise(resolve=>buildModelLoader.load(url.href,gltf=>resolve(gltf.scene||gltf.scenes?.[0]||null),undefined,error=>{console.info('外部3Dモデル未登録：',type);resolve(null);}));
  buildModelTemplatePromises.set(cacheKey,pending);
  return pending;
 }
