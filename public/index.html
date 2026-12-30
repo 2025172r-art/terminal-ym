@@ -823,7 +823,7 @@ function fitExternalBuildModel(model,type,anchorY=0){
  model.traverse(node=>{
   if(!node.isMesh)return;
   node.castShadow=type!=='pc';node.receiveShadow=type!=='pc';
-  node.frustumCulled=type==='pc';
+  node.frustumCulled=true;
   if(Array.isArray(node.material))node.material.forEach(material=>{if(material)material.needsUpdate=true;});
   else if(node.material)node.material.needsUpdate=true;
  });
@@ -2404,7 +2404,7 @@ function raycastClick(ev){
   if(state.seatedAt)standUp();
 }
 // ---- Server-authorized, persistent world building ----
-const BUILD_FOOTPRINTS={chair:[1.05,1.02],sofa:[4.05,1.42],desk:[3.1,1.6],tv:[2.42,.92],pc:[.98,.58],plant:[1.72,1.45],decoration:[1.08,1.08]};
+const BUILD_FOOTPRINTS={chair:[1.0,1.05],sofa:[3.75,1.55],desk:[3.1,1.6],tv:[2.42,.92],pc:[.98,.58],plant:[1.72,1.45],decoration:[1.08,1.08]};
 function refreshBuildableSeats(group){
     if(!group)return;
     group.updateMatrixWorld(true);
