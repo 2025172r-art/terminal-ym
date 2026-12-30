@@ -1,4 +1,4 @@
-name: Inspect room two geometry and ATM placements
+name: Inspect room two ATM integration points
 on:
   push:
     branches: [main]
@@ -17,7 +17,10 @@ jobs:
       - run: |
           node <<'NODE'
           const fs=require('fs'),zlib=require('zlib'),h=fs.readFileSync('public/index.html','utf8'),m=h.match(/const binary=atob\('([^']+)'\)/),s=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
-          for(const term of ["function buildWorld()","function createWorld()","registerRoomWarpPortal(world,","GAME CENTER","function createDoor","function updateRoomState","function onPointerDown","function onCanvas","state.raycaster","state.room==='game2'","room:'game2'"]){
-           let i=s.indexOf(term),n=0;while(i>=0&&n<8){console.log('\\n### '+term+' @'+i+'\\n'+s.slice(Math.max(0,i-300),Math.min(s.length,i+2200)).replace(/\\n/g,' '));n++;i=s.indexOf(term,i+term.length);}
+          for(const term of ['function buildWorld','function onPointerDown','function onPointerUp','function animate','function renderLoop']){
+           const i=s.indexOf(term);if(i>=0)console.log('\\n### '+term+' @'+i+'\\n'+s.slice(i,Math.min(s.length,i+7200)).replace(/\\n/g,' '));
+          }
+          for(const term of ['10000','9990','10020','game2','GAME CENTER']){
+           const hits=[...s.matchAll(new RegExp(term,'g'))];for(const x of hits.slice(0,12)){const i=x.index;console.log('\\n### '+term+' @'+i+'\\n'+s.slice(Math.max(0,i-250),Math.min(s.length,i+550)).replace(/\\n/g,' '));}
           }
           NODE
