@@ -757,7 +757,7 @@ function loadBuildModelTemplate(type,manifest){
  buildModelTemplatePromises.set(cacheKey,pending);
  return pending;
 }
-function fitExternalBuildModel(model,type){
+function fitExternalBuildModel(model,type,anchorY=0){
  const target=BUILD_MODEL_TARGETS[type];if(!target)return;
  model.updateMatrixWorld(true);
  let bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
@@ -766,12 +766,12 @@ function fitExternalBuildModel(model,type){
  model.scale.multiplyScalar(factor);model.updateMatrixWorld(true);
  bounds=new THREE.Box3().setFromObject(model);
  const center=bounds.getCenter(new THREE.Vector3());
- model.position.x-=center.x;model.position.z-=center.z;model.position.y-=bounds.min.y;
+ model.position.x-=center.x;model.position.z-=center.z;model.position.y+=anchorY-bounds.min.y;
  model.updateMatrixWorld(true);
  model.traverse(node=>{
   if(!node.isMesh)return;
-  node.castShadow=true;node.receiveShadow=true;
-  node.frustumCulled=false;
+  node.castShadow=type!=='pc';node.receiveShadow=type!=='pc';
+  node.frustumCulled=type==='pc';
   if(Array.isArray(node.material))node.material.forEach(material=>{if(material)material.needsUpdate=true;});
   else if(node.material)node.material.needsUpdate=true;
  });
@@ -841,7 +841,19 @@ async function applyExternalBuildModel(group,type){
   if(!manifest?.models?.[type])return false;
   const template=await loadBuildModelTemplate(type,manifest);
   if(!template||!group.parent)return false;
-  const model=template.clone(true);model.name='AIModel_'+type;fitExternalBuildModel(model,type);
+  let pcMountY=0;
+  if(type==='pc'){
+   // Keep the replacement model's base at the same local height as the existing PC,
+   // which is already positioned on the desk (or floor) by the placement system.
+   group.updateMatrixWorld(true);
+   const fallbackBounds=new THREE.Box3().setFromObject(group);
+   if(!fallbackBounds.isEmpty()){
+    const origin=new THREE.Vector3(),worldScale=new THREE.Vector3();
+    group.getWorldPosition(origin);group.getWorldScale(worldScale);
+    pcMountY=(fallbackBounds.min.y-origin.y)/(Math.abs(worldScale.y)||1);
+   }
+  }
+  const model=template.clone(true);model.name='AIModel_'+type;fitExternalBuildModel(model,type,pcMountY);
   const screenSeed=type==='pc'&&group.userData.buildScreen?.clone?group.userData.buildScreen.clone():null;
   // Replace every legacy child so the old procedural texture cannot remain underneath.
   while(group.children.length)group.remove(group.children[0]);
