@@ -1,0 +1,42 @@
+name: Move ATM inside room two entrance
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/fix-atm-visible-placement.yml
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fix ATM position and validate app scripts
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          const file='public/index.html',html=fs.readFileSync(file,'utf8'),m=html.match(/const binary\s*=\s*atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m)throw Error('Gzip app payload missing');
+          let src=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const old="group.position.set(9953.4,0,10032.2)";
+          const next="group.position.set(9960.5,0,10032.2)";
+          const count=src.split(old).length-1;if(count!==1)throw Error('Expected one ATM position, got '+count);
+          src=src.replace(old,next);
+          const line=src.slice(src.indexOf('function buildClassroomATM'),src.indexOf('function buildClassroomATM')+260);
+          if(!line.includes('9960.5'))throw Error('ATM was not moved inside room 02');
+          const packed=zlib.gzipSync(Buffer.from(src,'utf8'),{level:9}).toString('base64');
+          fs.writeFileSync(file,html.replace(m[1],packed));
+          const updated=fs.readFileSync(file,'utf8');let cursor=0,countScripts=0;
+          while((cursor=updated.indexOf('<script',cursor))!==-1){const a=updated.indexOf('>',cursor),b=updated.indexOf('</script>',a+1);if(a<0||b<0)throw Error('Malformed inline script');const body=updated.slice(a+1,b).trim();if(body){new vm.Script(body,{filename:'inline-'+countScripts+'.js'});countScripts++;}cursor=b+9;}
+          console.log('ATM_POSITION_FIXED '+JSON.stringify({from:[9953.4,0,10032.2],to:[9960.5,0,10032.2],roomTwoXBounds:[9955,10045],spawn:[9957,0,10031.5],atmWithinRoomX:9960.5>9955&&9960.5<10045,inlineScripts:countScripts,syntax:'passed'}));
+          NODE
+      - name: Commit fixed ATM placement
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+users.noreply.github.com
+          git add public/index.html
+          git commit -m "Move ATM inside game center entrance"
+          git push
