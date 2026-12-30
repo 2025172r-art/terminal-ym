@@ -1,0 +1,23 @@
+name: inspect-build-details
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/inspect-build-details.yml'
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print relevant source ranges
+        run: |
+          python - <<'PY'
+          import re,base64,gzip
+          s=open('public/index.html',encoding='utf-8').read()
+          src=gzip.decompress(base64.b64decode(re.search("atob[(]'([^']+)'[)]",s).group(1))).decode()
+          print('RANGE BUILD UI\\n',src[190000:221500])
+          print('RANGE INITIAL FURNITURE\\n',src[108000:113500])
+          print('RANGE ROOM PC TV\\n',src[88000:100500])
+          print('RANGE END\\n',src[349000:353000])
+          PY
