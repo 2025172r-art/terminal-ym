@@ -797,15 +797,20 @@ function createExternalModelInteractionHelpers(group,type,model){
  }
  if(type==='pc'){
   const screenSeed=group.userData.externalPcScreenSeed||null;
+  const bounds=new THREE.Box3().setFromObject(model);
+  const size=bounds.getSize(new THREE.Vector3());
+  // Position the interactive YMcraft display on the actual GLB screen, not at the generic catalog target height.
+  const screenWidth=size.x*.90,screenHeight=size.y*.68;
+  const screenY=bounds.min.y+size.y*.66,screenZ=bounds.max.z+.014;
   let screen;
   if(screenSeed){
-   screen=screenSeed;screen.geometry=new THREE.PlaneGeometry(target.x*.70,target.y*.39);
-   screen.position.set(0,target.y*.67,target.z/2+.012);screen.rotation.set(0,0,0);screen.visible=true;
+   screen=screenSeed;screen.geometry=new THREE.PlaneGeometry(screenWidth,screenHeight);
+   screen.position.set(0,screenY,screenZ);screen.rotation.set(0,0,0);screen.visible=true;
   }else{
-   screen=new THREE.Mesh(new THREE.PlaneGeometry(target.x*.70,target.y*.39),new THREE.MeshBasicMaterial({color:0x173342,side:THREE.DoubleSide}));
-   screen.position.set(0,target.y*.67,target.z/2+.012);
+   screen=new THREE.Mesh(new THREE.PlaneGeometry(screenWidth,screenHeight),new THREE.MeshBasicMaterial({color:0x173342,side:THREE.DoubleSide}));
+   screen.position.set(0,screenY,screenZ);
   }
-  screen.userData={...(screen.userData||{}),type:'build-pc-screen'};screen.name='YMcfaft-PC-display';screen.renderOrder=20;group.add(screen);
+  screen.userData={...(screen.userData||{}),type:'build-pc-screen'};screen.name='YMcraft-PC-display';screen.renderOrder=20;group.add(screen);
   group.userData.buildScreen=screen;group.userData.buildMonitor=meshes[0]||screen;
  }
  if(type==='atm'){
