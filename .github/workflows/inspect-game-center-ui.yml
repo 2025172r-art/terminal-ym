@@ -1,0 +1,31 @@
+name: inspect-game-center-ui
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/inspect-game-center-ui.yml'
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect compressed app source
+        shell: bash
+        run: |
+          python - <<'PY'
+          import re,base64,gzip
+          s=open('public/index.html',encoding='utf-8').read()
+          m=re.search(r"atob\\('([^']+)'\\)",s)
+          if not m: raise SystemExit('gzip payload not found')
+          src=gzip.decompress(base64.b64decode(m.group(1))).decode('utf-8')
+          print('DECODED_LENGTH',len(src))
+          terms=['gameCenterRoot','建築モード','建築','ATM','Ycra','YMcraft','テレビ','TV','動画','PC','furniture','buildMode','furnitureCatalog','construction']
+          for term in terms:
+            hits=[x.start() for x in re.finditer(re.escape(term),src,re.I)]
+            print('\\n###',term,'COUNT',len(hits))
+            for p in hits[:8]:
+              print('---POS',p,'---')
+              print(src[max(0,p-550):min(len(src),p+1050)].replace('\\n',' ')[:1700])
+          print('\\n### CSS/SCRIPT END',src[-4000:])
+          PY
