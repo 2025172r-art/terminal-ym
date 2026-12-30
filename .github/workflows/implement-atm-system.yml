@@ -28,9 +28,12 @@ jobs:
           one("registerRoomWarpPortal(world,'ROOM2_RETURN',9957,10036.72,{x:-14,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 02',0x35d5c2);",
               "registerRoomWarpPortal(world,'ROOM2_RETURN',9957,10036.72,{x:-14,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 02',0x35d5c2);state.atmGroup=buildClassroomATM(world);",
               "place ATM beside room two entrance");
-          one("state.raycaster.setFromCamera(state.pointer,state.camera);",
-              "state.raycaster.setFromCamera(state.pointer,state.camera);if(state.room==='game2'&&state.atmGroup){const atmHits=state.raycaster.intersectObject(state.atmGroup,true);if(atmHits.length){const atmPos=new THREE.Vector3();state.atmGroup.getWorldPosition(atmPos);if(state.camera.position.distanceTo(atmPos)>6.2){toast('ATMに近づいてから利用してください。');return;}openClassroomATM();return;}}",
-              "ATM raycast interaction");
+          const rayStart=src.indexOf('function raycastClick(ev){');
+          const rayAnchor='state.raycaster.setFromCamera(state.pointer,state.camera);';
+          const rayAt=src.indexOf(rayAnchor,rayStart);
+          if(rayStart<0||rayAt<0)throw Error('Could not locate raycastClick target');
+          const rayCode="if(state.room==='game2'&&state.atmGroup){const atmHits=state.raycaster.intersectObject(state.atmGroup,true);if(atmHits.length){const atmPos=new THREE.Vector3();state.atmGroup.getWorldPosition(atmPos);if(state.camera.position.distanceTo(atmPos)>6.2){toast('ATMに近づいてから利用してください。');return;}openClassroomATM();return;}}";
+          src=src.slice(0,rayAt+rayAnchor.length)+rayCode+src.slice(rayAt+rayAnchor.length);changes.push('ATM raycast interaction');
           if(!src.includes("classroom_atm_register_pin")||!src.includes("classroom_atm_deposit")||!src.includes("classroom_atm_withdraw")||!src.includes("classroom_atm_heartbeat"))throw Error('ATM RPC integration missing');
           const packed=zlib.gzipSync(Buffer.from(src,'utf8'),{level:9}).toString('base64'),updated=html.replace(m[1],packed);
           fs.writeFileSync(file,updated);
