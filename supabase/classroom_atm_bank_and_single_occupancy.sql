@@ -5,7 +5,7 @@ create schema if not exists private;
 create table if not exists private.classroom_atm_accounts (
   user_id uuid primary key references auth.users(id) on delete cascade,
   pin_hash text not null,
-  bank_balance_g numeric(30,9) not null default 0 check (bank_balance_g >= 0),
+  bank_balance_g numeric not null default 0 check (bank_balance_g >= 0),
   interest_updated_at timestamptz not null default now(),
   is_developer boolean not null default false,
   developer_bonus_updated_at timestamptz,
@@ -28,8 +28,8 @@ create table if not exists private.classroom_atm_ledger (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   entry_type text not null check(entry_type in ('deposit','withdrawal','interest','developer_bonus')),
-  amount_g numeric(30,9) not null check(amount_g>0),
-  bank_balance_after_g numeric(30,9) not null check(bank_balance_after_g>=0),
+  amount_g numeric not null check(amount_g>0),
+  bank_balance_after_g numeric not null check(bank_balance_after_g>=0),
   wallet_balance_after_g integer not null check(wallet_balance_after_g between 0 and 1000000),
   created_at timestamptz not null default now()
 );
@@ -201,7 +201,7 @@ create or replace function private.classroom_atm_register_pin(p_pin text,p_sessi
 returns table(success boolean,message text,bank_balance_g numeric,wallet_balance_g integer,is_developer boolean)
 language plpgsql security definer set search_path to ''
 as $function$
-declare v_user uuid;v_developer boolean;v_balance integer;v_bank numeric(30,9);
+declare v_user uuid;v_developer boolean;v_balance integer;v_bank numeric;
 begin
   if p_pin is null or p_pin!~'^[0-9]{4,32}$' then raise exception '暗証番号は数字4〜32文字で設定してください。'; end if;
   if p_session_token is null then raise exception 'ATMログイントークンがありません。'; end if;
