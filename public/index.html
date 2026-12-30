@@ -731,7 +731,7 @@ const BUILD_MODEL_TARGETS={
  tv:{x:2.42,y:1.75,z:.92},pc:{x:1.72,y:1.82,z:1.02},atm:{x:1.08,y:2.2,z:.92},
  plant:{x:1.78,y:2.4,z:1.62},decoration:{x:1.25,y:1.5,z:1.25}
 };
-const BUILD_MODEL_ASSET_BASE_URL=String(window.YM_MODEL_ASSET_BASE_URL||'').replace(/\\/+$/,'');
+const BUILD_MODEL_ASSET_BASE_URL=String(window.YM_MODEL_ASSET_BASE_URL||'').replace(/\/+$/,'');
 const BUILD_MODEL_MANIFEST_URL=BUILD_MODEL_ASSET_BASE_URL?BUILD_MODEL_ASSET_BASE_URL+'/models/buildables/manifest.json':'/models/buildables/manifest.json';
 let buildModelManifestPromise=null;
 const buildModelTemplatePromises=new Map();
