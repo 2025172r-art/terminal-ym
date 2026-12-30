@@ -43,11 +43,12 @@ jobs:
            await page.waitForTimeout(5000);
            await page.evaluate(()=>{
             for(const id of ['auth-modal','boot-blocker','classroom-atm-modal']){const n=document.getElementById(id);if(n)n.style.setProperty('display','none','important');}
-            const result=window.__atmVisualQA();window.__atmVisualQAResult=result;
+            window.__atmVisualQAResult=null;
            });
            await page.waitForTimeout(500);
-           const result=await page.evaluate(()=>window.__atmVisualQAResult);
-           await page.screenshot({path:'game-center-atm-visible.png',fullPage:false});
+           const captured=await page.evaluate(()=>{window.__atmVisualQAResult=window.__atmVisualQA();return {result:window.__atmVisualQAResult,png:state.renderer.domElement.toDataURL('image/png')};});
+           const result=captured.result;
+           fs.writeFileSync('game-center-atm-visible.png',Buffer.from(captured.png.split(',')[1],'base64'));
            fs.writeFileSync('game-center-atm-visible.json',JSON.stringify({result,errors},null,2));
            console.log('ATM_VISUAL_RESULT '+JSON.stringify({result,errors}));
            await browser.close();
