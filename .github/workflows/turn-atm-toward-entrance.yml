@@ -1,0 +1,38 @@
+name: Face ATM toward room two entrance
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/turn-atm-toward-entrance.yml
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+          const file='public/index.html',html=fs.readFileSync(file,'utf8'),m=html.match(/const binary\s*=\s*atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
+          if(!m)throw Error('Packed bundle missing');
+          let src=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
+          const old="group.name='ClassroomATM_GBank';group.position.set(9960.5,0,10032.2);group.rotation.y=Math.PI/2;";
+          const next="group.name='ClassroomATM_GBank';group.position.set(9960.5,0,10032.2);group.rotation.y=-Math.PI/2;";
+          const n=src.split(old).length-1;if(n!==1)throw Error('ATM orientation anchor count '+n);
+          src=src.replace(old,next);
+          const packed=zlib.gzipSync(Buffer.from(src,'utf8'),{level:9}).toString('base64');
+          fs.writeFileSync(file,html.replace(m[1],packed));
+          const updated=fs.readFileSync(file,'utf8');let cursor=0,count=0;
+          while((cursor=updated.indexOf('<script',cursor))!==-1){const a=updated.indexOf('>',cursor),b=updated.indexOf('</script>',a+1);if(a<0||b<0)throw Error('Malformed script');const body=updated.slice(a+1,b).trim();if(body){new vm.Script(body,{filename:'inline-'+count+'.js'});count++;}cursor=b+9;}
+          console.log('ATM_FACING_FIXED '+JSON.stringify({position:[9960.5,0,10032.2],frontFacing:'west / room 02 entrance',scripts:count,syntax:'passed'}));
+          NODE
+      - run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+users.noreply.github.com
+          git add public/index.html
+          git commit -m "Face game center ATM toward entrance"
+          git push
