@@ -43,7 +43,7 @@ jobs:
             await route.fulfill({response,body:html});
            });
            await page.goto('https://terminal-ym.onrender.com/',{waitUntil:'domcontentloaded',timeout:90000});
-           await page.waitForFunction(()=>window.__atmQA&&document.querySelector('#world'),null,{timeout:90000});
+           await page.waitForFunction(()=>Boolean(window.__atmQA),null,{timeout:90000});
            await page.waitForTimeout(7000);
            const scene=await page.evaluate(()=>window.__atmQA.inspectScene());
            const models=await page.evaluate(rows=>window.__atmQA.runModels(rows),catalog);
