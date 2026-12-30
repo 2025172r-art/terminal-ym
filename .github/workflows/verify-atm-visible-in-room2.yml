@@ -23,7 +23,8 @@ jobs:
         run: |
           node <<'NODE'
           const fs=require('fs'),zlib=require('zlib'),{chromium}=require('playwright');
-          const hook="window.__atmVisualQA=()=>{\n const g=state.atmGroup;if(!g)throw new Error('ATM model not present');\n state.room='game2';\n state.camera.position.set(9955.8,2.35,10032.2);\n state.camera.lookAt(9960.5,1.12,10032.2);\n state.camera.updateProjectionMatrix?.();\n state.scene.updateMatrixWorld(true);g.updateMatrixWorld(true);\n state.renderer.render(state.scene,state.camera);\n const box=new THREE.Box3().setFromObject(g),center=new THREE.Vector3();box.getCenter(center);\n const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(0,0),state.camera);\n const hits=rc.intersectObject(g,true);\n return {\n  atmPosition:g.position.toArray(),\n  atmWorldPosition:center.toArray(),\n  atmBounds:{min:box.min.toArray(),max:box.max.toArray()},\n  rotationY:g.rotation.y,\n  cameraPosition:state.camera.position.toArray(),\n  cameraDistance:state.camera.position.distanceTo(center),\n  entranceRoom:roomForPosition(9957,10031.5),\n  atmRoom:roomForPosition(g.position.x,g.position.z),\n  raycastHitCount:hits.length,\n  raycastFirstObject:hits[0]?.object?.name||hits[0]?.object?.type||null,\n  sceneReady:!!state.scene&&!!state.renderer\n };\n};";
+          const hook="window.__atmVisualQA=()=>{\n const g=state.atmGroup;if(!g)throw new Error('ATM model not present');\n state.room='game2';\n state.camera.position.set(9955.8,2.35,10032.2);\n state.camera.lookAt(9960.5,1.12,10032.2);\n state.camera.updateProjectionMatrix?.();\n state.scene.updateMatrixWorld(true);g.updateMatrixWorld(true);\n state.renderer.render(state.scene,state.camera);\n const box=new THREE.Box3().setFromObject(g),center=new THREE.Vector3();box.getCenter(center);\n const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(0,0),state.camera);\n const hits=rc.intersectObject(g,true);\n return {\n  atmPosition:g.position.toArray(),\n  atmWorldPosition:center.toArray(),\n  atmBounds:{min:box.min.toArray(),max:box.max.toArray()},\n  rotationY:g.rotation.y,\n  cameraPosition:state.camera.position.toArray(),\n  cameraDistance:state.camera.position.distanceTo(center),\n  entranceRoom:roomForPosition(9957,10031.5),\n  atmRoom:roomForPosition(g.position.x,g.position.z),\n  raycastHitCount:hits.length,\n  raycastFirstObject:hits[0]?.object?.name||hits[0]?.object?.type||null,\n  sceneReady:!!state.scene&&!!state.renderer,
+  canvasPng:state.renderer.domElement.toDataURL('image/png')\n };\n};";
           (async()=>{
            const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-angle=swiftshader']});
            const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
@@ -46,7 +47,7 @@ jobs:
             window.__atmVisualQAResult=null;
            });
            await page.waitForTimeout(500);
-           const captured=await page.evaluate(()=>{window.__atmVisualQAResult=window.__atmVisualQA();return {result:window.__atmVisualQAResult,png:state.renderer.domElement.toDataURL('image/png')};});
+           const captured=await page.evaluate(()=>{const result=window.__atmVisualQA();const png=result.canvasPng;delete result.canvasPng;return {result,png};});
            const result=captured.result;
            fs.writeFileSync('game-center-atm-visible.png',Buffer.from(captured.png.split(',')[1],'base64'));
            fs.writeFileSync('game-center-atm-visible.json',JSON.stringify({result,errors},null,2));
