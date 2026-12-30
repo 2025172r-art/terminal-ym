@@ -33,7 +33,7 @@ jobs:
            await page.route('https://terminal-ym.onrender.com/**',async route=>{
             if(route.request().resourceType()!=='document'){await route.continue();return;}
             const response=await route.fetch();let html=await response.text();
-            const m=html.match(/const binary=atob\('([^']+)'\)/);
+            const m=html.match(/const binary\s*=\s*atob\(['"]([A-Za-z0-9+/=]+)['"]\)/);
             if(!m)throw new Error('Live app gzip payload was not found');
             let src=zlib.gunzipSync(Buffer.from(m[1],'base64')).toString('utf8');
             const marker='boot();\n})();\n</script>';const at=src.lastIndexOf(marker);
