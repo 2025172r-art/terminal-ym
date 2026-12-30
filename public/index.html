@@ -823,7 +823,8 @@ function fitExternalBuildModel(model,type,anchorY=0){
  model.traverse(node=>{
   if(!node.isMesh)return;
   node.castShadow=type!=='pc';node.receiveShadow=type!=='pc';
-  node.frustumCulled=true;
+  node.frustumCulled=type!=='pc';
+  node.visible=true;
   if(Array.isArray(node.material))node.material.forEach(material=>{if(material)material.needsUpdate=true;});
   else if(node.material)node.material.needsUpdate=true;
  });
@@ -893,26 +894,22 @@ async function applyExternalBuildModel(group,type){
  const groupKey=group.userData.buildableKey||group.name||type;
  try{
   const manifest=await getBuildModelManifest();
-  if(type==='pc'&&(group.userData.placementSurface!=='desk'||!group.userData.supportObjectKey))return false;
-  if((type==='chair'||type==='sofa')&&Number(manifest?.version||0)<5)return false;
+  if((type==='chair'||type==='sofa')&&Number(manifest?.version||0)<6)return false;
   if(!manifest||(type!=='pc'&&!manifest.models?.[type]))return false;
   const template=await loadBuildModelTemplate(type,manifest);
   if(!template||!group.parent)return false;
   let pcMountY=0;
   if(type==='pc'){
-   // Keep the replacement model's base at the same local height as the existing PC,
-   // which is already positioned on the desk (or floor) by the placement system.
+   // Floor-mounted PCs anchor to the floor; desk PCs anchor to the support desk top.
    group.updateMatrixWorld(true);
-   const fallbackBounds=new THREE.Box3().setFromObject(group);
-   if(!fallbackBounds.isEmpty()){
-    const origin=new THREE.Vector3(),worldScale=new THREE.Vector3();
-    group.getWorldPosition(origin);group.getWorldScale(worldScale);
-    pcMountY=(fallbackBounds.min.y-origin.y)/(Math.abs(worldScale.y)||1);
-    if(group.userData.placementSurface==='desk'&&group.userData.supportObjectKey){
-     const support=state.buildables.get(group.userData.supportObjectKey);
-     const deskInfo=getDeskSurfaceInfo(support);
-     if(deskInfo)pcMountY=(deskInfo.topY-origin.y)/(Math.abs(worldScale.y)||1)+.006;
-    }
+   const origin=new THREE.Vector3(),worldScale=new THREE.Vector3();
+   group.getWorldPosition(origin);group.getWorldScale(worldScale);
+   const scaleY=Math.abs(worldScale.y)||1;
+   pcMountY=-origin.y/scaleY;
+   if(group.userData.placementSurface==='desk'&&group.userData.supportObjectKey){
+    const support=state.buildables.get(group.userData.supportObjectKey);
+    const deskInfo=getDeskSurfaceInfo(support);
+    if(deskInfo)pcMountY=(deskInfo.topY-origin.y)/scaleY+.006;
    }
   }
   const model=template.clone(true);model.name='AIModel_'+type;fitExternalBuildModel(model,type,pcMountY);
@@ -930,6 +927,17 @@ async function applyExternalBuildModel(group,type){
   if(type==='chair'||type==='sofa')refreshBuildableSeats(group);
   if(type==='desk')group.userData.placementSurface='floor';
   group.updateMatrixWorld(true);
+  if(type==='pc'){
+   const finalBounds=new THREE.Box3().setFromObject(group),finalSize=finalBounds.getSize(new THREE.Vector3());
+   console.info('外部3Dモデル配置完了：pc',{
+    visible:group.visible,
+    placementSurface:group.userData.placementSurface,
+    supportObjectKey:group.userData.supportObjectKey,
+    position:[group.position.x,group.position.y,group.position.z],
+    bounds:{min:[finalBounds.min.x,finalBounds.min.y,finalBounds.min.z],max:[finalBounds.max.x,finalBounds.max.y,finalBounds.max.z],size:[finalSize.x,finalSize.y,finalSize.z]},
+    meshCount:meshes.length
+   });
+  }
   return true;
  }catch(error){
   group.userData.externalModelLoading=false;
@@ -947,7 +955,6 @@ function queueExternalBuildModel(group,type){
  if(!['pc','chair','sofa'].includes(type))return;
  if(!group||!BUILD_MODEL_TARGETS[type]||group.userData.externalModelApplied||group.userData.externalModelLoading||group.userData.externalModelQueued)return;
  if(!String(group.userData.buildableKey||'').startsWith('placed:')||!group.visible)return;
- if(type==='pc'&&(group.userData.placementSurface!=='desk'||!group.userData.supportObjectKey))return;
  if((type==='chair'||type==='sofa')&&group.userData.placementSurface!=='floor')return;
  group.userData.externalFallbackVisibility=group.children.map(child=>child.visible);
  group.children.forEach(child=>{child.visible=false;});
