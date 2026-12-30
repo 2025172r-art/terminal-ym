@@ -808,6 +808,13 @@ function createExternalModelInteractionHelpers(group,type,model){
   screen.userData={...(screen.userData||{}),type:'build-pc-screen'};screen.name='YMcfaft-PC-display';screen.renderOrder=20;group.add(screen);
   group.userData.buildScreen=screen;group.userData.buildMonitor=meshes[0]||screen;
  }
+ if(type==='atm'){
+  // Preserve ATM interaction after replacing procedural meshes with an external GLB.
+  for(const mesh of meshes){mesh.userData.atmMachine=true;mesh.userData.isClassroomATM=true;}
+  const hit=addBuildHitProxy(group,target.x*.96,target.y*.96,target.z*.96,0,target.y*.48,0,{atmMachine:true,isClassroomATM:true});
+  hit.name='external-atm-interaction-proxy';
+  group.userData.atmInteractionProxy=hit;
+ }
  if(type==='tv'){
   // The television has a remote, not a keyboard. It is part of the visual model assembly.
   const remoteMat=new THREE.MeshStandardMaterial({color:0x171d24,roughness:.42,metalness:.18});
