@@ -752,12 +752,23 @@ async function getBuildModelManifest(){
  return buildModelManifestPromise;
 }
 function loadBuildModelTemplate(type,manifest){
- const relative=manifest?.models?.[type];if(typeof relative!=='string'||!relative.trim()||!buildModelLoader)return Promise.resolve(null);
- const url=new URL(relative, new URL(BUILD_MODEL_MANIFEST_URL,location.href));
- if(manifest.version)url.searchParams.set('v',String(manifest.version));
+ if(!buildModelLoader)return Promise.resolve(null);
+ // The YMcraft PC is stored at the bucket root, not beside manifest.json.
+ // Use its exact public URL instead of depending on a relative path in an uploaded manifest.
+ const relative=type==='pc'
+  ?BUILD_MODEL_ASSET_BASE_URL+'/pc-ymcraft.glb'
+  :manifest?.models?.[type];
+ if(typeof relative!=='string'||!relative.trim())return Promise.resolve(null);
+ const url=new URL(relative,new URL(BUILD_MODEL_MANIFEST_URL,location.href));
+ if(manifest?.version)url.searchParams.set('v',String(manifest.version)+'-pc-root');
  const cacheKey=type+'|'+url.href;
  if(buildModelTemplatePromises.has(cacheKey))return buildModelTemplatePromises.get(cacheKey);
- const pending=new Promise(resolve=>buildModelLoader.load(url.href,gltf=>resolve(gltf.scene||gltf.scenes?.[0]||null),undefined,error=>{console.info('外部3Dモデル未登録：',type);resolve(null);}));
+ const pending=new Promise(resolve=>buildModelLoader.load(
+  url.href,
+  gltf=>{console.info('外部3Dモデル読み込み成功：',type,url.href);resolve(gltf.scene||gltf.scenes?.[0]||null);},
+  undefined,
+  error=>{console.warn('外部3Dモデル読み込み失敗：',type,url.href,error);resolve(null);}
+ ));
  buildModelTemplatePromises.set(cacheKey,pending);
  return pending;
 }
@@ -843,7 +854,7 @@ async function applyExternalBuildModel(group,type){
  const groupKey=group.userData.buildableKey||group.name||type;
  try{
   const manifest=await getBuildModelManifest();
-  if(!manifest?.models?.[type])return false;
+  if(!manifest||(type!=='pc'&&!manifest.models?.[type]))return false;
   const template=await loadBuildModelTemplate(type,manifest);
   if(!template||!group.parent)return false;
   let pcMountY=0;
@@ -892,13 +903,17 @@ async function applyExternalBuildModel(group,type){
  }
 }
 function queueExternalBuildModel(group,type){
- if(!group||!BUILD_MODEL_TARGETS[type]||group.userData.externalModelApplied||group.userData.externalModelLoading)return;
+ if(!group||!BUILD_MODEL_TARGETS[type]||group.userData.externalModelApplied||group.userData.externalModelLoading||group.userData.externalModelQueued)return;
  if(type==='pc'){
   if(!String(group.userData.buildableKey||'').startsWith('placed:'))return;
   group.userData.externalFallbackVisibility=group.children.map(child=>child.visible);
   group.children.forEach(child=>{child.visible=false;});
  }
- Promise.resolve().then(()=>applyExternalBuildModel(group,type));
+ group.userData.externalModelQueued=true;
+ Promise.resolve().then(()=>{
+  group.userData.externalModelQueued=false;
+  return applyExternalBuildModel(group,type);
+ });
 }
 
 function registerBuildable(group,key,type,room){group.userData.buildableKey=key;group.userData.buildType=type;group.userData.buildRoom=room;if(!group.userData.placementSurface)group.userData.placementSurface='floor';if(group.userData.supportObjectKey===undefined)group.userData.supportObjectKey=null;state.buildables.set(key,group);queueExternalBuildModel(group,type);return group;}
@@ -2457,6 +2472,12 @@ async function loadWorldObjects(){
       if(!row.hidden)refreshBuildableSeats(group);
     }
     buildWorldColliders(state.worldRoot);state.worldRoot.updateMatrixWorld(true);
+    // Re-check fully hydrated saved objects after their final placement/support fields are assigned.
+    for(const group of state.buildables.values()){
+      if(group?.userData?.buildType==='pc'&&String(group.userData.buildableKey||'').startsWith('placed:')){
+        queueExternalBuildModel(group,'pc');
+      }
+    }
   }
   function getFootprint(group){const [w,d]=group?.userData?.footprint||BUILD_FOOTPRINTS[group?.userData?.buildType]||[1,1];const scale=Math.max(.35,Number(group?.scale?.x)||1);return {w:w*scale,d:d*scale};}
 function groupYRange(group){group.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(group);return {min:b.min.y,max:b.max.y};}
