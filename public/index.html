@@ -847,8 +847,9 @@ function createExternalModelInteractionHelpers(group,type,model){
  }
 }
 async function applyExternalBuildModel(group,type){
+ if(type!=='pc')return false;
  if(!group||!group.parent||!BUILD_MODEL_TARGETS[type]||!buildModelLoader)return false;
- if(type==='pc'&&!String(group.userData.buildableKey||'').startsWith('placed:'))return false;
+ if(!String(group.userData.buildableKey||'').startsWith('placed:'))return false;
  if(group.userData.externalModelLoading||group.userData.externalModelApplied)return false;
  group.userData.externalModelLoading=true;
  const groupKey=group.userData.buildableKey||group.name||type;
@@ -903,12 +904,13 @@ async function applyExternalBuildModel(group,type){
  }
 }
 function queueExternalBuildModel(group,type){
+ // At present, only the YMcraft PC GLB has been uploaded to Storage.
+ // Do not request chair/desk/sofa/TV/ATM/etc. files until those GLBs exist.
+ if(type!=='pc')return;
  if(!group||!BUILD_MODEL_TARGETS[type]||group.userData.externalModelApplied||group.userData.externalModelLoading||group.userData.externalModelQueued)return;
- if(type==='pc'){
-  if(!String(group.userData.buildableKey||'').startsWith('placed:'))return;
-  group.userData.externalFallbackVisibility=group.children.map(child=>child.visible);
-  group.children.forEach(child=>{child.visible=false;});
- }
+ if(!String(group.userData.buildableKey||'').startsWith('placed:'))return;
+ group.userData.externalFallbackVisibility=group.children.map(child=>child.visible);
+ group.children.forEach(child=>{child.visible=false;});
  group.userData.externalModelQueued=true;
  Promise.resolve().then(()=>{
   group.userData.externalModelQueued=false;
