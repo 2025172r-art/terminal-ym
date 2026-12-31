@@ -2,6 +2,7 @@ services:
   - type: web
     name: ym-glb-storage
     runtime: node
+    rootDir: glb-vault-server
     plan: 0.5c-512mb
     region: singapore
     buildCommand: npm install --omit=dev
