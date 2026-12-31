@@ -735,6 +735,33 @@ const BUILD_MODEL_TARGETS={
  tv:{x:2.42,y:1.75,z:.92},pc:{x:.98,y:.72,z:.58},atm:{x:1.08,y:2.2,z:.92},
  plant:{x:1.78,y:2.4,z:1.62},decoration:{x:1.25,y:1.5,z:1.25}
 };
+// The imported desktop model is reserved for the dedicated YMcraft room, never classroom terminals.
+function isYmcraftPcBuildable(group){
+ if(!group)return false;
+ return group.userData?.buildRoom==='game1'||roomForPosition(group.position.x,group.position.z)==='game1';
+}
+// AI-exported upholstery maps contain very strong normal/specular detail that renders as cracked white lines.
+// Keep the original color texture, but use a clean matte fabric/leather finish for classroom furniture.
+function tuneExternalFurnitureMaterials(root,type){
+ if(type!=='chair'&&type!=='sofa')return;
+ const discardedTextures=new Set();
+ root.traverse(node=>{
+  if(!node.isMesh)return;
+  const materials=Array.isArray(node.material)?node.material:[node.material];
+  for(const material of materials){
+   if(!material)continue;
+   for(const slot of ['normalMap','metalnessMap','roughnessMap']){
+    const texture=material[slot];if(texture)discardedTextures.add(texture);
+    material[slot]=null;
+   }
+   material.metalness=0;
+   material.roughness=.88;
+   material.envMapIntensity=.18;
+   material.needsUpdate=true;
+  }
+ });
+ for(const texture of discardedTextures)texture.dispose();
+}
 const BUILD_MODEL_ASSET_BASE_URL=new URL('/models/buildables/',location.origin).href.replace(/\/+$/,'');
 const BUILD_MODEL_MANIFEST_URL=BUILD_MODEL_ASSET_BASE_URL+'/manifest.json';
 let buildModelManifestPromise=null;
@@ -798,6 +825,7 @@ function loadBuildModelTemplate(type,manifest){
   gltf=>{
    const scene=gltf.scene||gltf.scenes?.[0]||null;
    if(scene&&['pc','chair','sofa'].includes(type))limitExternalModelTextureSize(scene,2048);
+   if(scene&&(type==='chair'||type==='sofa'))tuneExternalFurnitureMaterials(scene,type);
    console.info('外部3Dモデル読み込み成功：',type,url.href);
    resolve(scene);
   },
@@ -820,7 +848,7 @@ function fitExternalBuildModel(model,type,anchorY=0){
  model.updateMatrixWorld(true);
  model.traverse(node=>{
   if(!node.isMesh)return;
-  node.castShadow=type!=='pc';node.receiveShadow=type!=='pc';
+  node.castShadow=type!=='pc';node.receiveShadow=false;
   node.frustumCulled=type!=='pc';
   node.visible=true;
   if(Array.isArray(node.material))node.material.forEach(material=>{if(material)material.needsUpdate=true;});
@@ -885,7 +913,9 @@ function createExternalModelInteractionHelpers(group,type,model){
 async function applyExternalBuildModel(group,type){
  if(!['pc','chair','sofa'].includes(type))return false;
  if(!group||!group.parent||!BUILD_MODEL_TARGETS[type]||!buildModelLoader)return false;
- if(!String(group.userData.buildableKey||'').startsWith('placed:')||!group.visible)return false;
+ if(!group.visible)return false;
+ if(type==='pc'&&!isYmcraftPcBuildable(group))return false;
+ if(type!=='pc'&&!String(group.userData.buildableKey||'').startsWith('placed:'))return false;
  if((type==='chair'||type==='sofa')&&group.userData.placementSurface!=='floor')return false;
  if(group.userData.externalModelLoading||group.userData.externalModelApplied)return false;
  group.userData.externalModelLoading=true;
@@ -952,7 +982,9 @@ async function applyExternalBuildModel(group,type){
 function queueExternalBuildModel(group,type){
  if(!['pc','chair','sofa'].includes(type))return;
  if(!group||!BUILD_MODEL_TARGETS[type]||group.userData.externalModelApplied||group.userData.externalModelLoading||group.userData.externalModelQueued)return;
- if(!String(group.userData.buildableKey||'').startsWith('placed:')||!group.visible)return;
+ if(!group.visible)return;
+ if(type==='pc'&&!isYmcraftPcBuildable(group))return;
+ if(type!=='pc'&&!String(group.userData.buildableKey||'').startsWith('placed:'))return;
  if((type==='chair'||type==='sofa')&&group.userData.placementSurface!=='floor')return;
  group.userData.externalFallbackVisibility=group.children.map(child=>child.visible);
  group.children.forEach(child=>{child.visible=false;});
@@ -1803,7 +1835,7 @@ registerRoomWarpPortal(world,2,-14,-17.65,{x:9957,y:0,z:10031.5,yaw:Math.PI,room
 registerRoomWarpPortal(world,'ROOM2_RETURN',9957,10036.72,{x:-14,y:0,z:-12.5,yaw:0,room:'terminal'},'TERMINAL 02',0x35d5c2);state.atmGroup=buildClassroomATM(world);
 registerRoomWarpPortal(world,'CINEMA',0,17.65,{x:0,y:0,z:20019.5,yaw:0,room:'cinema'},'CINEMA',0x9e83ff);
 registerRoomWarpPortal(world,'CINEMA_RETURN',0,20014.28,{x:0,y:0,z:12.5,yaw:Math.PI,room:'terminal'},'TERMINAL CINEMA',0x9e83ff);
-world.updateMatrixWorld(true);for(const group of new Set((state.seats||[]).map(s=>s.group).filter(Boolean)))refreshBuildableSeats(group);ensureBuildableSeatRegistrations();enrichAllClassroomPCs();softenRegisteredSeatCushions();buildWorldColliders(world);
+world.updateMatrixWorld(true);for(const group of new Set((state.seats||[]).map(s=>s.group).filter(Boolean)))refreshBuildableSeats(group);ensureBuildableSeatRegistrations();enrichAllClassroomPCs();for(const station of state.stations||[])queueExternalBuildModel(station.group,'pc');softenRegisteredSeatCushions();buildWorldColliders(world);
   state.playerAvatar=buildPerson(scene,0x3b82f6);state.playerLabel=makeNameSprite('PLAYER');state.playerAvatar.add(state.playerLabel);state.playerLabel.position.set(0,2.38,0);state.playerLabel.visible=false;state.playerAvatar.visible=false;
   state.raycaster=new THREE.Raycaster();addEventListener('resize',onResize);
 }
@@ -2521,7 +2553,7 @@ async function loadWorldObjects(){
     buildWorldColliders(state.worldRoot);state.worldRoot.updateMatrixWorld(true);
     // Re-check fully hydrated saved objects after their final placement/support fields are assigned.
     for(const group of state.buildables.values()){
-      if(['pc','chair','sofa'].includes(group?.userData?.buildType)&&String(group.userData.buildableKey||'').startsWith('placed:')&&group.visible){
+      if(((group?.userData?.buildType==='pc'&&isYmcraftPcBuildable(group))||(['chair','sofa'].includes(group?.userData?.buildType)&&String(group.userData.buildableKey||'').startsWith('placed:')))&&group.visible){
         queueExternalBuildModel(group,group.userData.buildType);
       }
     }
