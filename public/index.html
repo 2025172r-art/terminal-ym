@@ -52,9 +52,10 @@
 #world{cursor:none}body.world-pointer-locked #world{cursor:none}
 
 
-#build-mode-panel{position:fixed;z-index:75;left:14px;top:82px;width:min(280px,calc(100vw - 28px));padding:12px;border-radius:16px;display:none;background:rgba(247,244,235,.97);border-color:#aa9b83;color:#263d42}
-#build-mode-panel.show{display:block}.build-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:12px}.build-head span{font:700 9px 'JetBrains Mono',monospace;color:#54746b}.build-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.build-grid button{padding:9px 6px}.build-grid button.active{background:#2e6b70;color:white;border-color:#2e6b70}.build-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+#build-mode-panel{position:fixed;z-index:75;left:14px;top:76px;width:min(380px,calc(100vw - 28px));max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain;padding:12px;border-radius:16px;display:none;background:rgba(247,244,235,.98);border-color:#aa9b83;color:#263d42;box-shadow:0 18px 48px rgba(34,45,40,.24)}
+#build-mode-panel.show{display:block}.build-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:12px}.build-head span{font:700 9px 'JetBrains Mono',monospace;color:#54746b}.build-category-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;border:1px solid #d8cbb8;border-radius:11px;background:rgba(255,255,255,.72)}.build-category-tabs button{min-width:0;border:0;border-radius:8px;background:transparent;color:#52676a;padding:8px 4px;font-size:11px;font-weight:850;cursor:pointer}.build-category-tabs button.active{background:#2e6b70;color:#fff;box-shadow:0 2px 7px rgba(32,70,72,.18)}.build-catalog-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 2px 0;color:#718078;font-size:9px}.build-catalog-head #build-item-count{font:800 9px 'JetBrains Mono',monospace;color:#54746b}.build-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}.build-grid button{display:flex;min-width:0;min-height:56px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 4px;border:1px solid #d8cbb8;border-radius:10px;background:rgba(255,255,255,.88);color:#40565a;font-size:10px;font-weight:850;line-height:1.2;white-space:normal}.build-grid button .build-item-icon{font-size:19px;line-height:1.1}.build-grid button.active{background:#2e6b70;color:white;border-color:#2e6b70}.build-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
 .build-rotation{display:grid;grid-template-columns:1fr 76px 18px;gap:7px;align-items:center;margin-top:9px;padding:8px;border:1px solid #d8cbb8;border-radius:11px;background:rgba(255,255,255,.72)}.build-rotation label{font-size:10px;font-weight:800;color:#40565a;grid-column:1/-1}.build-rotation input[type=range]{width:100%;accent-color:#286a70}.build-rotation input[type=number]{width:76px;min-width:0;border:1px solid #c7b99f;border-radius:7px;padding:6px;font-size:11px}.build-surface-status{font-size:10px;color:#52676a;margin-top:7px;padding:7px 8px;background:#e8efdf;border-radius:8px}.build-actions button{padding:8px 6px}#build-delete-tool.active{background:#b74742;color:#fff;border-color:#9e3935;box-shadow:0 0 0 2px #b7474230}#build-selection-label{font-size:10px;line-height:1.5;color:#68716a;margin-top:8px;min-height:28px}
+@media(max-width:520px){#build-mode-panel{top:68px;left:8px;width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 80px);padding:9px}.build-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.build-grid button{min-height:52px;font-size:9px}.build-category-tabs button{font-size:10px}}
 body.classroom-build-mode #world{cursor:crosshair}body.classroom-build-mode #chat-dock{opacity:.48;pointer-events:none}
 
 #cinema-hud{box-sizing:border-box;display:none;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;width:min(500px,calc(100vw - 28px));max-height:min(68vh,620px);overflow:hidden}
@@ -164,9 +165,8 @@ body.classroom-build-mode #world{cursor:crosshair}body.classroom-build-mode #cha
   <div id="terminal-pc-window">
     <div id="terminal-pc-head"><strong id="terminal-pc-title">２年B組 PC</strong><div style="display:flex;gap:8px"><a id="terminal-pc-open-tab" class="ui-btn" href="https://www.onlineproxy.eu/" target="_blank" rel="noopener noreferrer">別タブで開く</a><button id="terminal-pc-home" class="ui-btn">メニュー</button><button id="terminal-pc-close" class="ui-btn">閉じる ×</button></div></div>
     <div id="terminal-pc-choices">
-      <button id="terminal-search-choice" class="ui-btn soft">🔎 検索</button>
-      <button id="terminal-video-choice" class="ui-btn soft">▶ 動画</button>
-      <button id="terminal-local-video-choice" class="ui-btn">この端末の動画ファイル</button>
+      <button id="terminal-search-choice" class="ui-btn soft">🔎 検索（動画も検索）</button>
+      <button id="terminal-local-video-choice" class="ui-btn">端末内の動画を読み込む</button>
     </div>
     <iframe id="terminal-pc-frame" title="ターミナルPC画面" allow="fullscreen; clipboard-read; clipboard-write"  referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <video id="terminal-local-video" controls playsinline style="display:none"></video>
@@ -254,15 +254,14 @@ body.classroom-build-mode #world{cursor:crosshair}body.classroom-build-mode #cha
 
 <div id="build-mode-panel" class="glass" aria-label="建築モード">
   <div class="build-head"><strong>🏗️ 建築モード</strong><span id="build-room-label">TERMINAL</span></div>
-  <div class="build-grid">
-    <button data-build-type="chair" class="ui-btn">椅子</button>
-    <button data-build-type="sofa" class="ui-btn">ソファー</button>
-    <button data-build-type="desk" class="ui-btn">机</button>
-    <button data-build-type="tv" class="ui-btn">テレビ</button>
-    <button data-build-type="pc" class="ui-btn" aria-label="PCを配置">PC</button>
-    <button data-build-type="plant" class="ui-btn">植物</button>
-    <button data-build-type="decoration" class="ui-btn">置物</button>
+  <div id="build-category-tabs" class="build-category-tabs" role="tablist" aria-label="建築アイテムのカテゴリ">
+    <button type="button" data-build-category="all" class="active" aria-selected="true">すべて</button>
+    <button type="button" data-build-category="furniture" aria-selected="false">家具</button>
+    <button type="button" data-build-category="decor" aria-selected="false">置物</button>
+    <button type="button" data-build-category="ic" aria-selected="false">IC</button>
   </div>
+  <div class="build-catalog-head"><span id="build-item-count">17 ITEMS</span><span>床または対応する天板へ設置</span></div>
+  <div id="build-item-grid" class="build-grid" aria-live="polite"></div>
   <div class="build-actions">
     <button id="build-select-tool" class="ui-btn soft">選択・移動</button>
     <button id="build-delete-tool" class="ui-btn danger">選択を削除</button>
@@ -275,7 +274,7 @@ body.classroom-build-mode #world{cursor:crosshair}body.classroom-build-mode #cha
     <input id="build-rotation-number" type="number" min="0" max="359.999" step="any" value="0" aria-label="回転角度（度）">
     <span>°</span>
   </div>
-  <div id="build-surface-status" class="build-surface-status">設置面：床／机の天板をクリックして自動判定</div>
+  <div id="build-surface-status" class="build-surface-status">設置面：床／対応する机の天板をクリックして自動判定</div>
   <div id="build-selection-label">家具を選び、床または机の天板をクリック</div>
   <button id="build-exit" class="ui-btn primary" style="width:100%;margin-top:7px">建築モードを終了</button>
 </div>
@@ -305,7 +304,7 @@ const state = {
   pendingSkin:'', selectedFile:null, notifyEnabled:true, isAdmin:false, devMode:false, operatorReplyTo:null, doorSyncInitialized:false, developerReturnDest:null,lastNonOperatorDest:{type:'community',userId:null,label:'共同'},
   escapeImagePath:null, escapeImageUrl:null, pendingEscapeFile:null, profileFirstSetup:false, seatClaims:new Map(), seats:[], seatPending:false, lastSeatHeartbeat:0, lastSeatRefreshAt:0, cinemaScreen:null, cinemaTexture:null, cinemaChannelReady:false, cinemaStateLoaded:false, cinemaPlaybackStatus:'idle', applyingCinemaSync:false, cinemaControllerId:null, lastCinemaSyncAt:0, cinemaQueue:[], cinemaCurrentQueueId:null, cinemaVideoQueueId:null, cinemaQueueBusy:false, cinemaQueueLoading:false, cinemaFinishPending:false, cinemaAudioUnlocked:false, cinemaGroundY:0, cinemaRoomRoot:null, cinemaDimMaterials:[], cinemaDimMaterialsReady:false, cinemaPowerButton:null, cinemaPowerRing:null,
   lastTrackAt:0,lastSeenAt:0, renderer:null, scene:null,camera:null, worldRoot:null,
-  playerAvatar:null, playerLabel:null, localSkinFrame:null, remoteAvatars:new Map(), stations:[], terminalPCs:[], colliders:[], activeTerminalPC:null, activeGameStation:null, pcSpectating:false, pcShareStream:null, pcShareStation:null, pcPeers:new Map(), pcViewerPeer:null, pcViewerHost:null, buildables:new Map(), worldObjectRows:new Map(), buildMode:false, buildDrag:null, buildTool:'chair', buildAction:'place', selectedBuildable:null, buildRotationDegrees:0, lastBuildSurface:'floor', localPCVideoUrl:null, cinemaMediaPath:null, cinemaMediaName:null, cinemaMediaMime:null, cinemaSignedUrl:null, cinemaSignedUrlAt:0, cinemaDesiredPlaying:false, suppressNextUnlock:false, wasPointerLocked:false, lastEmergencyToggle:0, doorMeshes:[], activeDoor:null, cinemaDoor:null, raycaster:null, pointer:new THREE.Vector2(),
+  playerAvatar:null, playerLabel:null, localSkinFrame:null, remoteAvatars:new Map(), stations:[], terminalPCs:[], colliders:[], activeTerminalPC:null, activeGameStation:null, pcSpectating:false, pcShareStream:null, pcShareStation:null, pcPeers:new Map(), pcViewerPeer:null, pcViewerHost:null, buildables:new Map(), worldObjectRows:new Map(), buildMode:false, buildDrag:null, buildTool:'chair', buildCategory:'all', buildAction:'place', selectedBuildable:null, buildRotationDegrees:0, lastBuildSurface:'floor', localPCVideoUrl:null, cinemaMediaPath:null, cinemaMediaName:null, cinemaMediaMime:null, cinemaSignedUrl:null, cinemaSignedUrlAt:0, cinemaDesiredPlaying:false, suppressNextUnlock:false, wasPointerLocked:false, lastEmergencyToggle:0, doorMeshes:[], activeDoor:null, cinemaDoor:null, raycaster:null, pointer:new THREE.Vector2(),
 };
 
 function setBoot(text, error='') { $('boot-progress').textContent=text; $('boot-error').textContent=error; }
@@ -2219,29 +2218,71 @@ function closePC(){
   state.activeGameStation=null;state.pcSpectating=false;state.pcViewerStation=null;state.pcViewerHost=null;trackPresence(true);
 }
 $('pc-share-start').addEventListener('click',startPcShare);$('pc-share-stop').addEventListener('click',stopPcShare);
-function buildClassroomATM(parent){
- const group=new THREE.Group();group.name='ClassroomATM_GBank';group.position.set(9960.5,0,10032.2);group.rotation.y=-Math.PI/2;group.userData.isClassroomATM=true;parent.add(group);
- const shell=mat(0x17252f,.32,.72),edge=mat(0x8298a4,.28,.78),screen=mat(0x071d2a,.16,.38),glow=new THREE.MeshStandardMaterial({color:0x43e5d0,emissive:0x0b9186,emissiveIntensity:1.1,metalness:.35,roughness:.24}),button=mat(0x334454,.35,.52),slot=mat(0x05090d,.22,.3);
- addBox(group,1.02,.12,.76,0,.06,0,edge,false,false);
- const body=addBox(group,.88,1.68,.60,0,.91,0,shell,false,false);body.userData.atmMachine=true;
- addBox(group,.94,.10,.65,0,1.78,0,edge,false,false);
- addBox(group,.70,.48,.055,0,1.42,.323,edge,false,false);
- addBox(group,.62,.38,.032,0,1.43,.36,screen,false,false);
- addBox(group,.50,.025,.018,0,1.59,.382,glow,false,false);
- addBox(group,.40,.018,.014,0,1.53,.383,glow,false,false);
- addTextSign(group,'G BANK // ATM',0,1.94,.18,0,.92,.24,'#e8fffb','#123b43');
- addTextSign(group,'TOUCH TO USE',0,1.16,.385,0,.54,.13,'#a8fff0','#09212c');
- for(let r=0;r<3;r++)for(let c=0;c<3;c++){
-  const key=addBox(group,.12,.065,.045,-.19+c*.19,.91-r*.12,.335,button,false,false);
+function addRealisticATMParts(group){
+ group.userData.isClassroomATM=true;
+ const shell=mat(0x202a32,.84,.08),front=mat(0x34434b,.72,.12),metal=mat(0x9daab0,.44,.58),dark=mat(0x07131a,.54,.18);
+ const glow=new THREE.MeshStandardMaterial({color:0x79d8ce,emissive:0x146c68,emissiveIntensity:.48,roughness:.42,metalness:.18});
+ const screenMaterial=new THREE.MeshBasicMaterial({color:0x0c2531,toneMapped:false});
+ const base=addBox(group,1.08,.12,.82,0,.06,0,metal,false,false);
+ const lower=addBox(group,.94,.62,.66,0,.39,0,shell,false,false);
+ const cabinet=addBox(group,.9,1.18,.66,0,1.24,0,shell,false,false);
+ const hood=addBox(group,.96,.12,.7,0,1.88,-.005,metal,false,false);
+ addBox(group,.78,.56,.075,0,1.48,.355,front,false,false);
+ const display=new THREE.Mesh(new THREE.PlaneGeometry(.66,.42),screenMaterial);
+ display.position.set(0,1.49,.397);display.userData.atmMachine=true;group.add(display);
+ addBox(group,.65,.018,.02,0,1.72,.398,glow,false,false);
+ addBox(group,.42,.014,.018,0,1.25,.398,glow,false,false);
+ // Bank nameplate and security camera.
+ addBox(group,.66,.13,.035,0,1.94,.36,front,false,false);
+ addTextSign(group,'G BANK',0,1.945,.383,0,.58,.12,'#e9fffa','#183e45');
+ const cameraLens=new THREE.Mesh(new THREE.SphereGeometry(.027,16,12),dark);
+ cameraLens.position.set(.34,1.96,.39);cameraLens.scale.set(1,1,.35);group.add(cameraLens);
+ // Four-row keypad with individually raised keys and legends.
+ addBox(group,.58,.52,.055,-.035,.83,.355,metal,false,false);
+ const keyMat=mat(0x18252d,.72,.14),keyAccent=mat(0x3a6a70,.68,.12);
+ for(let r=0;r<4;r++)for(let col=0;col<3;col++){
+  const x=-.205+col*.17,y=1.01-r*.115;
+  const key=addBox(group,.125,.07,.055,x,y,.402,(r===3&&col===2)?keyAccent:keyMat,false,false);
   key.userData.atmKey=true;
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),metal);dot.scale.set(1,.35,.4);dot.position.set(x,y+.006,.432);group.add(dot);
  }
- addBox(group,.48,.10,.05,0,.43,.33,slot,false,false);
- addBox(group,.42,.018,.012,0,.36,.365,glow,false,false);
- addBox(group,.22,.075,.045,0,.23,.33,button,false,false);
- addTextSign(group,'ATM',0,2.04,.02,0,.68,.18,'#ffffff','#0e5960');
- group.traverse(o=>{if(o.isMesh)o.userData.atmMachine=true;});
+ // Card slot, contactless reader, receipt slot and cash dispenser.
+ addBox(group,.27,.055,.06,-.35,.91,.36,dark,false,false);
+ addBox(group,.23,.012,.012,-.35,.94,.397,glow,false,false);
+ const tap=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.028,32),front);
+ tap.rotation.x=Math.PI/2;tap.position.set(.34,.86,.382);tap.userData.atmMachine=true;group.add(tap);
+ for(let i=0;i<3;i++){
+  const wave=new THREE.Mesh(new THREE.TorusGeometry(.035+i*.027,.006,6,24),glow);
+  wave.position.set(.34,.86,.406);wave.scale.set(1,.82,1);group.add(wave);
+ }
+ addBox(group,.34,.038,.055,.34,.69,.36,dark,false,false);
+ addBox(group,.3,.009,.012,.34,.71,.397,metal,false,false);
+ addBox(group,.5,.14,.075,0,.3,.36,metal,false,false);
+ addBox(group,.42,.095,.025,0,.32,.414,dark,false,false);
+ addBox(group,.38,.016,.015,0,.365,.43,glow,false,false);
+ // Receipt label, speaker perforations and lower access panel.
+ addTextSign(group,'CASH',0,.405,.432,0,.24,.07,'#d8f6ef','#162b31');
+ addBox(group,.2,.035,.025,-.33,1.69,.36,dark,false,false);
+ for(let i=0;i<6;i++)for(let j=0;j<3;j++){
+  const hole=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),dark);
+  hole.position.set(-.39+i*.023,1.69+j*.022,.382);hole.scale.set(1,1,.35);group.add(hole);
+ }
+ for(let side of [-1,1])for(let i=0;i<5;i++){
+  addBox(group,.012,.014,.28,side*.465,.56+i*.055,.02,metal,false,false);
+ }
+ addBox(group,.32,.22,.025,0,.12,.347,front,false,false);
+ addTextSign(group,'ATM  ·  INSERT / TAP',0,.15,.365,0,.28,.055,'#d9f7f2','#1a3038');
+ group.traverse(node=>{if(node.isMesh){node.userData.atmMachine=true;node.castShadow=true;node.receiveShadow=true;}});
+ return group;
+}
+function buildClassroomATM(parent){
+ const group=new THREE.Group();
+ group.name='ClassroomATM_GBank';
+ group.position.set(9960.5,0,10032.2);
+ group.rotation.y=-Math.PI/2;
+ parent.add(group);
+ addRealisticATMParts(group);
  state.atmGroup=group;
- queueExternalBuildModel(group,'atm');
  return group;
 }
 function atmFormatG(value){
@@ -2396,9 +2437,27 @@ async function renderATMDashboard(){
 function raycastClick(ev){
   if(state.buildMode){handleBuildModeClick(ev);return;}
   if($('emergency-overlay').classList.contains('show'))return;if($('pc-app-modal').classList.contains('show'))return;
-  const rect=$('world').getBoundingClientRect();if(document.pointerLockElement===$('world'))state.pointer.set(0,0);else state.pointer.set((ev.clientX-rect.left)/rect.width*2-1,-((ev.clientY-rect.top)/rect.height)*2+1);state.raycaster.setFromCamera(state.pointer,state.camera);if(state.room==='game2'&&state.atmGroup){const atmHits=state.raycaster.intersectObject(state.atmGroup,true);if(atmHits.length){const atmPos=new THREE.Vector3();state.atmGroup.getWorldPosition(atmPos);if(state.camera.position.distanceTo(atmPos)>6.2){toast('ATMに近づいてから利用してください。');return;}openClassroomATM();return;}}
+  const rect=$('world').getBoundingClientRect();if(document.pointerLockElement===$('world'))state.pointer.set(0,0);else state.pointer.set((ev.clientX-rect.left)/rect.width*2-1,-((ev.clientY-rect.top)/rect.height)*2+1);state.raycaster.setFromCamera(state.pointer,state.camera);
+  const placedAtmGroups=[...state.buildables.values()].filter(group=>group.visible&&group.userData.buildType==='atm');
+  const placedAtmHits=state.raycaster.intersectObjects(placedAtmGroups,true);
+  if(placedAtmHits.length){
+    const atmGroup=buildableFromObject(placedAtmHits[0].object),atmPos=new THREE.Vector3();
+    atmGroup.getWorldPosition(atmPos);
+    if(state.camera.position.distanceTo(atmPos)>6.2){toast('ATMに近づいてから利用してください。');return;}
+    openClassroomATM();return;
+  }
+  if(state.room==='game2'&&state.atmGroup){
+    const atmHits=state.raycaster.intersectObject(state.atmGroup,true);
+    if(atmHits.length){const atmPos=new THREE.Vector3();state.atmGroup.getWorldPosition(atmPos);if(state.camera.position.distanceTo(atmPos)>6.2){toast('ATMに近づいてから利用してください。');return;}openClassroomATM();return;}
+  }
   if(state.room==='cinema'&&state.cinemaLightSwitch){const switchHits=state.raycaster.intersectObject(state.cinemaLightSwitch,true);if(switchHits.length){toggleCinemaLights();return;}}
   const doorHits=state.raycaster.intersectObjects(state.doorMeshes.map(d=>d.leaf),false);if(doorHits.length){const door=state.doorMeshes.find(d=>d.leaf===doorHits[0].object);if(!door)return;if(!door.active){toast('ROOM '+String(door.index).padStart(2,'0')+' は準備中です。');return;}toggleDoor(door);return;}
+  const placedTvGroups=[...state.buildables.values()].filter(group=>group.visible&&group.userData.buildType==='tv');
+  const placedTvHits=state.raycaster.intersectObjects(placedTvGroups,true);
+  if(placedTvHits.length){
+    const tvGroup=buildableFromObject(placedTvHits[0].object);
+    if(tvGroup){openBuildableTV(tvGroup);return;}
+  }
   if(state.room==='terminal'&&state.terminalPCs?.length){
     const groups=state.terminalPCs.map(p=>p.group).filter(Boolean);const hits=state.raycaster.intersectObjects(groups,true);
     if(hits.length){let node=hits[0].object,station=null;while(node&&!station){station=state.terminalPCs.find(p=>p.group===node)||null;node=node.parent;}if(station){openTerminalPc(station);return;}}
@@ -2429,7 +2488,49 @@ function raycastClick(ev){
   if(state.seatedAt)standUp();
 }
 // ---- Server-authorized, persistent world building ----
-const BUILD_FOOTPRINTS={chair:[1.0,1.05],sofa:[3.75,1.55],desk:[3.1,1.6],tv:[2.42,.92],pc:[.98,.58],plant:[1.72,1.45],decoration:[1.08,1.08]};
+// Central catalog: add future build items here, then add their geometry in addBuildableParts()
+// and the type to the classroom_world_objects object_type_check database constraint.
+const BUILD_CATALOG=[
+ {type:'chair',label:'椅子',icon:'🪑',category:'furniture'},
+ {type:'gaming-chair',label:'ゲーミングチェア',icon:'🎮',category:'furniture'},
+ {type:'lounge-chair',label:'ラウンジチェア',icon:'🛋️',category:'furniture'},
+ {type:'sofa',label:'ソファ',icon:'🛋️',category:'furniture'},
+ {type:'desk',label:'机',icon:'🪵',category:'furniture'},
+ {type:'gaming-desk',label:'ゲーミングデスク',icon:'🖥️',category:'furniture'},
+ {type:'round-table',label:'丸テーブル',icon:'⭕',category:'furniture'},
+ {type:'conference-table',label:'会議テーブル',icon:'🗣️',category:'furniture'},
+ {type:'counter',label:'カウンター',icon:'🏪',category:'furniture'},
+ {type:'bookshelf',label:'本棚',icon:'📚',category:'furniture'},
+ {type:'plant',label:'観葉植物',icon:'🪴',category:'decor'},
+ {type:'floor-lamp',label:'フロアランプ',icon:'💡',category:'decor'},
+ {type:'decoration',label:'置物',icon:'🏺',category:'decor'},
+ {type:'tv',label:'スマートテレビ',icon:'📺',category:'ic'},
+ {type:'pc',label:'PC（YMcraft）',icon:'🖥️',category:'ic'},
+ {type:'atm',label:'ATM',icon:'🏧',category:'ic'},
+ {type:'speaker',label:'スピーカー',icon:'🔊',category:'ic'}
+];
+const BUILD_FOOTPRINTS={
+ chair:[1.0,1.05],'gaming-chair':[1.15,1.15],'lounge-chair':[1.2,1.2],sofa:[3.75,1.55],
+ desk:[3.1,1.6],'gaming-desk':[3.0,1.65],'round-table':[1.9,1.9],'conference-table':[3.8,1.65],counter:[2.8,1.05],bookshelf:[1.65,.62],
+ tv:[2.42,.92],pc:[.98,.58],atm:[1.18,.9],plant:[1.72,1.45],'floor-lamp':[.62,.62],speaker:[.95,.72],decoration:[1.08,1.08]
+};
+const BUILD_DESK_PLACEABLE_TYPES=new Set(['pc','tv','plant','decoration']);
+function renderBuildCatalog(){
+ const grid=$('build-item-grid');if(!grid)return;
+ const items=state.buildCategory==='all'?BUILD_CATALOG:BUILD_CATALOG.filter(item=>item.category===state.buildCategory);
+ grid.replaceChildren();
+ for(const item of items){
+  const button=document.createElement('button');button.type='button';button.className='ui-btn';button.dataset.buildType=item.type;
+  const icon=document.createElement('span');icon.className='build-item-icon';icon.textContent=item.icon;
+  const label=document.createElement('span');label.textContent=item.label;
+  button.append(icon,label);button.classList.toggle('active',state.buildAction==='place'&&state.buildTool===item.type);grid.append(button);
+ }
+ const count=$('build-item-count');if(count)count.textContent=String(items.length).padStart(2,'0')+' / '+BUILD_CATALOG.length+' ITEMS';
+ document.querySelectorAll('[data-build-category]').forEach(button=>{
+  const active=button.dataset.buildCategory===state.buildCategory;
+  button.classList.toggle('active',active);button.setAttribute('aria-selected',active?'true':'false');
+ });
+}
 function refreshBuildableSeats(group){
     if(!group)return;
     group.updateMatrixWorld(true);
@@ -2444,7 +2545,7 @@ function refreshBuildableSeats(group){
   }
   function allBuildableSeatIds(group){return group?.userData?.seatIds||[];}
 function groupHasOtherOccupant(group){return allBuildableSeatIds(group).some(id=>Boolean(state.seatClaims.get(id)));}
-function groupHasDependentObjects(group){const key=group?.userData?.buildableKey;if(!key||group.userData.buildType!=='desk')return false;return [...state.buildables.values()].some(other=>other!==group&&other.visible&&other.userData?.supportObjectKey===key);}
+function groupHasDependentObjects(group){const key=group?.userData?.buildableKey;if(!key||!['desk','gaming-desk'].includes(group.userData.buildType))return false;return [...state.buildables.values()].some(other=>other!==group&&other.visible&&other.userData?.supportObjectKey===key);}
 
 const classroomPlantMaterials={};
 let classroomPlantLeafGeometry=null,classroomPlantVeinGeometry=null,classroomPlantStemGeometry=null;
@@ -2505,16 +2606,124 @@ function addRealisticPlantParts(parent,variant=0){
 }
 
 function addBuildableParts(group,type){
-  const wood=applyClassroomMaterialFinish(mat(0x98704f,.62,.12),'wood'),dark=mat(0x263b49,.32,.38),green=mat(0x4d9254,.82),pot=mat(0xb96748,.72);
-  if(type==='desk'){const top=addBox(group,2.6,.16,1.35,0,.96,0,wood);top.userData.placementSurface='desk';for(const x of [-1.08,1.08])for(const z of [-.48,.48])addBox(group,.12,.9,.12,x,.45,z,dark);}
-  else if(type==='pc'){const body=addBox(group,1.45,.92,.13,0,1.5,-.42,dark);const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.7),new THREE.MeshBasicMaterial({color:0x6fa9b2,side:THREE.DoubleSide}));screen.position.set(0,1.52,-.335);screen.userData={type:'build-pc-screen'};group.add(screen);addBox(group,.28,.12,.23,0,1.05,-.17,wood,false,false);group.userData.buildScreen=screen;group.userData.buildMonitor=body;}
-  else if(type==='tv'){const body=addBox(group,2.2,1.35,.16,0,1.9,-.36,dark);const screen=new THREE.Mesh(new THREE.PlaneGeometry(2.02,1.17),new THREE.MeshBasicMaterial({color:0x286a73,side:THREE.DoubleSide}));screen.position.set(0,1.92,-.265);group.add(screen);addBox(group,.42,.58,.42,0,.35,-.36,wood);group.userData.buildScreen=screen;group.userData.buildMonitor=body;}
+  const wood=applyClassroomMaterialFinish(mat(0x98704f,.62,.12),'wood');
+  const dark=mat(0x263b49,.32,.38),metal=mat(0x52606a,.48,.55),green=mat(0x4d9254,.82),pot=mat(0xb96748,.72);
+  if(type==='desk'||type==='gaming-desk'){
+    const width=type==='gaming-desk'?2.85:2.6,depth=type==='gaming-desk'?1.45:1.35;
+    const top=addBox(group,width,.16,depth,0,.96,0,wood);top.userData.placementSurface='desk';
+    for(const x of [-width*.42,width*.42])for(const z of [-depth*.35,depth*.35])addBox(group,.12,.9,.12,x,.45,z,metal);
+    if(type==='gaming-desk'){
+      const rgb=new THREE.MeshStandardMaterial({color:0x3a9fb0,emissive:0x147a8a,emissiveIntensity:.48,roughness:.48,metalness:.18});
+      addBox(group,width*.92,.025,.035,0,.87,depth*.48,rgb,false,false);
+    }
+  }
+  else if(type==='pc'){
+    const body=addBox(group,1.45,.92,.13,0,1.5,-.42,dark);
+    const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.7),new THREE.MeshBasicMaterial({color:0x16394a,side:THREE.DoubleSide}));
+    screen.position.set(0,1.52,-.335);screen.userData={type:'build-pc-screen'};group.add(screen);
+    addBox(group,.28,.12,.23,0,1.05,-.17,wood,false,false);group.userData.buildScreen=screen;group.userData.buildMonitor=body;
+  }
+  else if(type==='tv'){
+    const frame=addBox(group,2.2,1.3,.12,0,1.25,-.36,dark);
+    const bezel=mat(0x111a22,.42,.22),screenMat=new THREE.MeshBasicMaterial({color:0x142f43,side:THREE.DoubleSide});
+    const screen=new THREE.Mesh(new THREE.PlaneGeometry(2.02,1.12),screenMat);screen.position.set(0,1.25,-.291);screen.userData={type:'build-tv-screen'};group.add(screen);
+    addBox(group,.16,.22,.18,0,.53,-.36,metal);
+    addBox(group,.72,.07,.4,0,.10,-.36,dark);
+    // A TV remote replaces the old keyboard-style accessory.
+    const remote=addBox(group,.13,.045,.36,.72,.045,-.53,mat(0x171e25,.52,.12),false,false);
+    remote.name='smart-tv-remote';remote.userData.nonCollidingDecoration=true;
+    for(let i=0;i<7;i++){
+      const key=addBox(group,.045,.012,.035,.72,.072,-.67+i*.045,i===0?mat(0x4b9eaa,.4,.08):metal,false,false);
+      key.userData.nonCollidingDecoration=true;
+    }
+    group.userData.buildScreen=screen;group.userData.buildMonitor=frame;group.userData.televisionRemote=remote;frame.material=bezel;
+  }
+  else if(type==='round-table'){
+    const top=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.14,48),wood);top.position.y=.94;top.castShadow=true;top.receiveShadow=true;group.add(top);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.84,20),metal);leg.position.y=.48;leg.castShadow=true;group.add(leg);
+    for(let i=0;i<4;i++){const a=i*Math.PI/2,foot=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,.74,10),metal);foot.position.set(Math.cos(a)*.52,.38,Math.sin(a)*.52);foot.rotation.z=Math.cos(a)*.45;foot.rotation.x=Math.sin(a)*.45;group.add(foot);}
+  }
+  else if(type==='conference-table'){
+    addBox(group,3.65,.16,1.4,0,.96,0,wood);
+    for(const x of [-1.55,-.52,.52,1.55])for(const z of [-.5,.5])addBox(group,.09,.88,.09,x,.45,z,metal);
+    addBox(group,3.35,.035,.035,0,.86,.62,mat(0x6f8f86,.72,.06),false,false);
+  }
+  else if(type==='counter'){
+    addBox(group,2.65,.98,.78,0,.55,0,mat(0x43535a,.58,.18));
+    addBox(group,2.82,.12,.9,0,1.09,0,wood);
+    addBox(group,2.35,.52,.035,0,.56,.405,mat(0x61757b,.7,.08));
+    addBox(group,.72,.12,.5,-.72,1.21,.08,mat(0xe5dfd2,.75,.02));
+  }
+  else if(type==='bookshelf'){
+    const frame=mat(0x73513a,.72,.06),back=mat(0x4b3529,.92,0);
+    addBox(group,1.48,2.05,.12,0,1.05,-.22,back);
+    for(const x of [-.72,.72])addBox(group,.09,2.12,.48,x,1.08,0,frame);
+    addBox(group,1.48,.10,.48,0,.06,0,frame);
+    for(const y of [.5,1.02,1.54,2.05])addBox(group,1.4,.065,.46,0,y,0,frame);
+    const colors=[0x8e4d3f,0x355e76,0xb28b4d,0x4b785c,0x705879,0x9b6047,0x4b6f82,0x927c55];
+    for(let shelf=0;shelf<4;shelf++){
+      let x=-.61;
+      for(let i=0;i<6;i++){
+        const width=.12+(i%3)*.025,height=.25+(i%4)*.045;
+        const book=addBox(group,width,height,.3,x+width/2,.23+shelf*.52+height/2,.02,mat(colors[(i+shelf)%colors.length],.88,0),false,false);
+        book.rotation.z=(i%2?-.035:.025);x+=width+.025;
+      }
+    }
+  }
   else if(type==='plant'){addRealisticPlantParts(group,1);}
-  else if(type==='decoration'){const base=addBox(group,.85,.7,.85,0,.35,0,mat(0xd0a55e,.5,.24));const orb=new THREE.Mesh(new THREE.SphereGeometry(.36,18,16),mat(0x347c80,.3,.4));orb.position.y=.9;group.add(orb);}
+  else if(type==='floor-lamp'){
+    const brass=mat(0x9b8055,.42,.64),shade=new THREE.MeshStandardMaterial({color:0xe8ddc6,roughness:.84,emissive:0x33291b,emissiveIntensity:.12});
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(.27,.32,.09,32),brass);base.position.y=.045;group.add(base);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,1.52,16),brass);pole.position.y=.81;group.add(pole);
+    const head=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,.42,32,1,true),shade);head.position.set(0,1.73,0);head.rotation.x=Math.PI;group.add(head);
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),new THREE.MeshBasicMaterial({color:0xffe6ad}));bulb.position.y=1.48;group.add(bulb);
+  }
+  else if(type==='speaker'){
+    for(const x of [-.28,.28]){
+      const cabinet=addBox(group,.42,1.22,.38,x,.62,0,mat(0x202a31,.76,.12));
+      addBox(group,.33,1.08,.025,x,.62,.205,mat(0x11181f,.86,.06),false,false);
+      for(const y of [.38,.78]){
+        const cone=new THREE.Mesh(new THREE.CylinderGeometry(.105,.135,.045,28),metal);cone.rotation.x=Math.PI/2;cone.position.set(x,y,.232);group.add(cone);
+        const dust=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),mat(0x4a6970,.56,.16));dust.position.set(x,y,.26);dust.scale.set(1,1,.28);group.add(dust);
+      }
+    }
+  }
+  else if(type==='atm'){addRealisticATMParts(group);}
+  else if(type==='decoration'){
+    const base=addBox(group,.85,.7,.85,0,.35,0,mat(0xd0a55e,.5,.24));
+    const orb=new THREE.Mesh(new THREE.SphereGeometry(.36,18,16),mat(0x347c80,.3,.4));orb.position.y=.9;group.add(orb);
+  }
+}
+function styleBuildableChairVariant(group,type){
+ if(type!=='gaming-chair'&&type!=='lounge-chair')return;
+ group.traverse(node=>{
+  if(!node.isMesh||!node.material)return;
+  const cloneMaterial=material=>{
+   const next=material.clone();
+   if(next.color)next.color.setHex(type==='gaming-chair'?0x263342:0xb9a58a);
+   next.roughness=.94;next.metalness=0;
+   return next;
+  };
+  node.material=Array.isArray(node.material)?node.material.map(cloneMaterial):cloneMaterial(node.material);
+ });
+ if(type==='gaming-chair'){
+  const accent=mat(0xb64f4d,.72,.02);
+  addBox(group,.075,.74,.035,-.43,1.5,-.19,accent,false,false);
+  addBox(group,.075,.74,.035,.43,1.5,-.19,accent,false,false);
+  addSoftFurnitureCushion(group,.42,.16,.13,0,1.91,-.39,mat(0x202832,.92,0),false);
+ }else{
+  const arm=mat(0x9b8a74,.86,0);
+  addSoftFurnitureCushion(group,.16,.36,.78,-.55,1.05,-.02,arm,false);
+  addSoftFurnitureCushion(group,.16,.36,.78,.55,1.05,-.02,arm,false);
+ }
 }
 function createPlacedBuildable(row){
   const uuid=row.object_key.startsWith('placed:')?row.object_key.slice(7):crypto.randomUUID();let group;
-  if(row.object_type==='chair'){group=buildChair(state.worldRoot,row.x,row.z,row.rotation_y);const seatId=`classroom-build-${uuid}`;registerChair(group,seatId);state.buildables.delete('builtin:'+seatId);}
+  if(['chair','gaming-chair','lounge-chair'].includes(row.object_type)){
+    group=buildChair(state.worldRoot,row.x,row.z,row.rotation_y);
+    styleBuildableChairVariant(group,row.object_type);
+    const seatId=`classroom-build-${uuid}`;registerChair(group,seatId);state.buildables.delete('builtin:'+seatId);
+  }
   else if(row.object_type==='sofa'){group=buildSofa(state.worldRoot,row.x,row.z,row.rotation_y);registerSofaWithPrefix(group,uuid,row.room_id);}
   else{group=new THREE.Group();group.position.set(row.x,row.y,row.z);group.rotation.y=row.rotation_y||0;state.worldRoot.add(group);addBuildableParts(group,row.object_type);registerBuildable(group,row.object_key,row.object_type,row.room_id);}
   group.userData.buildableKey=row.object_key;group.userData.buildType=row.object_type;group.userData.buildRoom=roomForPosition(row.x,row.z);group.userData.placed=true;group.userData.placementSurface=row.placement_surface||'floor';group.userData.supportObjectKey=row.support_object_key||null;group.position.set(row.x,row.y||0,row.z);group.rotation.y=row.rotation_y||0;group.scale.setScalar(row.scale||1);group.userData.persistedRotationY=group.rotation.y;group.visible=!row.hidden;state.buildables.set(row.object_key,group);syncBuildableComputerRegistry(group);refreshBuildableSeats(group);if(group.visible)queueExternalBuildModel(group,row.object_type);return group;
@@ -2560,13 +2769,13 @@ function candidateFitsRoom(group,room){
   return group.position.x-hx>=b.minX&&group.position.x+hx<=b.maxX&&group.position.z-hz>=b.minZ&&group.position.z+hz<=b.maxZ;
 }
 function getDeskSurfaceInfo(deskGroup){
-  if(!deskGroup||deskGroup.userData.buildType!=='desk'||!deskGroup.visible)return null;
+  if(!deskGroup||!['desk','gaming-desk'].includes(deskGroup.userData.buildType)||!deskGroup.visible)return null;
   let top=null;deskGroup.traverse(o=>{if(!top&&o.isMesh&&o.userData.placementSurface==='desk')top=o;});if(!top)return null;
   deskGroup.updateMatrixWorld(true);top.updateMatrixWorld(true);const wp=new THREE.Vector3();top.getWorldPosition(wp);const params=top.geometry?.parameters||{};const sx=top.scale.x*deskGroup.scale.x,sz=top.scale.z*deskGroup.scale.z;
   return {group:deskGroup,key:deskGroup.userData.buildableKey,x:wp.x,z:wp.z,topY:wp.y+(params.height||.16)*top.scale.y*deskGroup.scale.y/2,w:(params.width||2.6)*sx,d:(params.depth||1.35)*sz,rotation:deskGroup.rotation.y||0};
 }
 function itemFitsDesk(group,desk){
-  if(!['pc','tv','plant','decoration'].includes(group.userData.buildType))return false;
+  if(!BUILD_DESK_PLACEABLE_TYPES.has(group.userData.buildType))return false;
   const f=getFootprint(group),rel=group.rotation.y-desk.rotation,c=Math.abs(Math.cos(rel)),sn=Math.abs(Math.sin(rel));const hx=(f.w*c+f.d*sn)/2+.035,hz=(f.w*sn+f.d*c)/2+.035;
   const dx=group.position.x-desk.x,dz=group.position.z-desk.z,ct=Math.cos(desk.rotation),st=Math.sin(desk.rotation);const lx=ct*dx-st*dz,lz=st*dx+ct*dz;
   return Math.abs(lx)+hx<=desk.w/2&&Math.abs(lz)+hz<=desk.d/2;
@@ -2613,7 +2822,25 @@ async function persistBuildable(group,hidden=false){
   const {error}=await state.supabase.from('classroom_world_objects').upsert(row,{onConflict:'object_key'});if(error){toast('家具配置を保存できません：'+error.message);return false;}state.worldObjectRows.set(row.object_key,row);syncBuildableComputerRegistry(group);buildWorldColliders(state.worldRoot);refreshBuildableSeats(group);return true;
 }
 function syncBuildRotationControls(){const g=state.selectedBuildable;const deg=g?((THREE.MathUtils.radToDeg(g.rotation.y)%360)+360)%360:state.buildRotationDegrees;$('build-rotation-range').value=Math.min(359.9,deg).toFixed(1);$('build-rotation-number').value=Number(deg.toFixed(4)).toString();}
-function updateBuildPanel(){const p=$('build-mode-panel');if(!p)return;p.classList.toggle('show',state.buildMode);document.body.classList.toggle('classroom-build-mode',state.buildMode);$('build-room-label').textContent=state.room.toUpperCase();$('build-selection-label').textContent=state.selectedBuildable?`選択中：${state.selectedBuildable.userData.buildType} / ${state.selectedBuildable.userData.buildableKey}`:(state.buildAction==='delete'?'削除モードON：家具をクリックすると削除':state.buildAction==='select'?'家具をドラッグして移動':'家具を選び、床または机の天板をクリックして配置');$('build-surface-status').textContent=state.selectedBuildable?`設置面：${state.selectedBuildable.userData.placementSurface==='desk'?'机の上（'+(state.selectedBuildable.userData.supportObjectKey||'机')+'）':'床'}`:'設置面：クリックした場所が床か机の天板かを自動判定';document.querySelectorAll('[data-build-type]').forEach(b=>b.classList.toggle('active',state.buildAction==='place'&&b.dataset.buildType===state.buildTool));$('build-select-tool').classList.toggle('primary',state.buildAction==='select');const deleteButton=$('build-delete-tool');deleteButton.textContent=state.buildAction==='delete'?'🗑️ 削除モード ON':'🗑️ 削除モード OFF';deleteButton.classList.toggle('active',state.buildAction==='delete');deleteButton.setAttribute('aria-pressed',state.buildAction==='delete'?'true':'false');syncBuildRotationControls();}
+function updateBuildPanel(){
+ const panel=$('build-mode-panel');if(!panel)return;
+ panel.classList.toggle('show',state.buildMode);
+ document.body.classList.toggle('classroom-build-mode',state.buildMode);
+ $('build-room-label').textContent=state.room.toUpperCase();
+ $('build-selection-label').textContent=state.selectedBuildable
+  ?`選択中：${state.selectedBuildable.userData.buildType} / ${state.selectedBuildable.userData.buildableKey}`
+  :(state.buildAction==='delete'?'削除モードON：家具をクリックすると削除':state.buildAction==='select'?'家具をドラッグして移動':'アイテムを選び、床または対応する机の天板をクリックして配置');
+ $('build-surface-status').textContent=state.selectedBuildable
+  ?`設置面：${state.selectedBuildable.userData.placementSurface==='desk'?'机の上（'+(state.selectedBuildable.userData.supportObjectKey||'机')+'）':'床'}`
+  :'設置面：床／対応する机の天板を自動判定';
+ renderBuildCatalog();
+ $('build-select-tool').classList.toggle('primary',state.buildAction==='select');
+ const deleteButton=$('build-delete-tool');
+ deleteButton.textContent=state.buildAction==='delete'?'🗑️ 削除モード ON':'🗑️ 削除モード OFF';
+ deleteButton.classList.toggle('active',state.buildAction==='delete');
+ deleteButton.setAttribute('aria-pressed',state.buildAction==='delete'?'true':'false');
+ syncBuildRotationControls();
+}
 async function verifyAdminForPrivilegedMode(){
   if(!state.user||!state.supabase)return false;const {data,error}=await state.supabase.rpc('whitespace_is_admin');const allowed=!error&&data===true;
   state.isAdmin=allowed;$('menu-build-mode').style.display=allowed?'block':'none';if(!allowed){state.devMode=false;state.buildMode=false;$('developer-exit').classList.remove('show');updateBuildPanel();}
@@ -2630,7 +2857,7 @@ function findBuildSurface(){
   for(const hit of hits){
     if(hit.object.userData?.placementSurface==='floor')return {point:hit.point.clone(),surface:'floor',supportGroup:null};
     if(hit.object.userData?.placementSurface==='desk'){
-      const support=buildableFromObject(hit.object);if(support?.userData?.buildType==='desk')return {point:hit.point.clone(),surface:'desk',supportGroup:support};
+      const support=buildableFromObject(hit.object);if(['desk','gaming-desk'].includes(support?.userData?.buildType))return {point:hit.point.clone(),surface:'desk',supportGroup:support};
     }
   }
   return null;
@@ -2800,7 +3027,8 @@ if(state.buildAction==='select'){toast('選択・移動モード：家具を直�
     return;
   }
 
-  if(surfaceHit.surface==='desk'&&['chair','sofa','desk'].includes(state.buildTool)){toast('椅子・ソファー・机は床に配置してください。PC・テレビ・植物・置物は机の上に配置できます。');return;}
+  if(surfaceHit.surface==='desk'&&!BUILD_DESK_PLACEABLE_TYPES.has(state.buildTool)){toast('このアイテムは床に配置してください。机の上に置けるのはPC・テレビ・植物・置物です。');return;}
+  if(state.buildTool==='pc'&&room!=='game1'){toast('PC（YMcraft）はROOM 01専用です。ROOM 01の机の上に配置してください。');return;}
   const uuid=crypto.randomUUID(),objectKey='placed:'+uuid,rotation=THREE.MathUtils.degToRad(Number(state.buildRotationDegrees)||0);
   const row={object_key:objectKey,room_id:room,object_type:state.buildTool,x:Number(point.x.toFixed(3)),y:0,z:Number(point.z.toFixed(3)),rotation_y:rotation,scale:1,placement_surface:surfaceHit.surface,support_object_key:surfaceHit.surface==='desk'?surfaceHit.supportGroup.userData.buildableKey:null,hidden:false,created_by:state.user.id,updated_at:new Date().toISOString()};
   const group=createPlacedBuildable(row);group.rotation.y=rotation;placeGroupOnSurface(group,point,surfaceHit.surface,surfaceHit.supportGroup);
@@ -3207,7 +3435,13 @@ async function removeEscapeImage(){if(!state.escapeImagePath)return;const old=st
 
 function exitWorldPointerLock(){if(document.pointerLockElement===$('world')){state.suppressNextUnlock=true;document.exitPointerLock?.();}}
 function openTerminalPc(station){
-  state.activeTerminalPC=station;exitWorldPointerLock();$('terminal-pc-title').textContent=`TERMINAL PC · ${String(station.id).padStart(2,'0')}`;$('terminal-pc-modal').classList.add('show');showTerminalPcChooser();
+  state.activeTerminalPC=station;exitWorldPointerLock();
+  const isTv=station?.deviceType==='tv';
+  $('terminal-pc-title').textContent=isTv?'SMART TV · SEARCH / VIDEO':`TERMINAL PC · ${String(station.id).padStart(2,'0')}`;
+  $('terminal-pc-modal').classList.add('show');showTerminalPcChooser();
+}
+function openBuildableTV(group){
+ openTerminalPc({id:'TV',group,deviceType:'tv'});
 }
 function showTerminalPcChooser(){ document.dispatchEvent(new Event('classroom:close-media'));
   $('terminal-pc-choices').style.display='flex';$('terminal-pc-frame').style.display='none';$('terminal-pc-frame').src='about:blank';$('terminal-local-video').style.display='none';$('terminal-local-video').pause();$('terminal-pc-open-tab').style.display='inline-flex';$('terminal-pc-open-tab').href='https://www.onlineproxy.eu/';
@@ -3216,8 +3450,11 @@ function showTerminalPcChooser(){ document.dispatchEvent(new Event('classroom:cl
 document.addEventListener('classroom:return-terminal-menu',()=>{showTerminalPcChooser();});
 function openTerminalWebsite(kind){
   $('terminal-pc-choices').style.display='none';$('terminal-local-video').style.display='none';$('terminal-pc-frame').style.display='none';
-  $('terminal-pc-title').textContent=kind==='search'?'TERMINAL PC · WEB SEARCH':'TERMINAL PC · YOUTUBE SEARCH';$('terminal-pc-open-tab').style.display='none';
-  document.dispatchEvent(new CustomEvent(kind==='video'?'classroom:open-youtube-search':'classroom:open-search'));
+  const isTv=state.activeTerminalPC?.deviceType==='tv';
+  $('terminal-pc-title').textContent=isTv?'SMART TV · SEARCH / VIDEO':'TERMINAL PC · SEARCH / VIDEO';
+  $('terminal-pc-open-tab').style.display='none';
+  // One search entry handles both web and video discovery.
+  document.dispatchEvent(new Event('classroom:open-search'));
 }
 function chooseLocalTerminalVideo(){
   $('terminal-local-video-file').click();
@@ -4133,12 +4370,19 @@ function bindCosmeticWorkspace(){
  ['cosmetic-height','cosmetic-leg','cosmetic-build','cosmetic-body-width','cosmetic-head','cosmetic-head-width','cosmetic-head-height','cosmetic-skin'].forEach(id=>{$(id).addEventListener('input',()=>live(false));$(id).addEventListener('change',()=>live(true));});
 }
 function bindUI(){
-  $('terminal-search-choice').addEventListener('click',()=>openTerminalWebsite('search'));$('terminal-video-choice').addEventListener('click',()=>openTerminalWebsite('video'));$('terminal-local-video-choice').addEventListener('click',chooseLocalTerminalVideo);$('terminal-local-video-file').addEventListener('change',e=>playLocalTerminalVideo(e.target.files?.[0]));$('terminal-pc-home').addEventListener('click',showTerminalPcChooser);$('terminal-pc-close').addEventListener('click',closeTerminalPc);$('terminal-pc-modal').addEventListener('click',e=>{if(e.target===$('terminal-pc-modal'))closeTerminalPc();});
+  $('terminal-search-choice').addEventListener('click',()=>openTerminalWebsite('search'));$('terminal-local-video-choice').addEventListener('click',chooseLocalTerminalVideo);$('terminal-local-video-file').addEventListener('change',e=>playLocalTerminalVideo(e.target.files?.[0]));$('terminal-pc-home').addEventListener('click',showTerminalPcChooser);$('terminal-pc-close').addEventListener('click',closeTerminalPc);$('terminal-pc-modal').addEventListener('click',e=>{if(e.target===$('terminal-pc-modal'))closeTerminalPc();});
   $('details-button').addEventListener('click',()=>{const m=$('profile-menu');m.classList.toggle('show');$('details-button').setAttribute('aria-expanded',m.classList.contains('show')?'true':'false');});
   $('menu-chat').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('details-button').setAttribute('aria-expanded','false');document.dispatchEvent(new Event('classroom:open-chat'));});
   $('menu-signout').addEventListener('click',async()=>{exitBuildMode();exitWorldPointerLock();await state.supabase.auth.signOut();location.reload();});
   $('auth-submit').addEventListener('click',submitAuth);$('auth-switch').addEventListener('click',switchAuthMode);$('auth-email').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth();});
-  $('menu-return-terminal').addEventListener('click',returnToTerminalStart);$('menu-profile').addEventListener('click',()=>{$('profile-menu').classList.remove('show');openProfileModal(false);});$('menu-shop').addEventListener('click',()=>openCosmeticWorkspace('shop'));$('profile-open-wardrobe').addEventListener('click',()=>openCosmeticWorkspace('wardrobe'));bindCosmeticWorkspace();$('menu-build-mode').addEventListener('click',()=>enterBuildMode());$('build-exit').addEventListener('click',exitBuildMode);$('build-select-tool').addEventListener('click',()=>{state.buildAction='select';updateBuildPanel();});$('build-delete-tool').addEventListener('click',()=>{state.buildAction=state.buildAction==='delete'?'place':'delete';state.selectedBuildable=null;updateBuildPanel();});$('build-grow-tool').addEventListener('click',()=>transformSelectedBuildable('grow'));$('build-shrink-tool').addEventListener('click',()=>transformSelectedBuildable('shrink'));$('build-rotation-range').addEventListener('input',e=>setSelectedRotation(Number(e.target.value),false));$('build-rotation-range').addEventListener('change',e=>setSelectedRotation(Number(e.target.value),true));$('build-rotation-number').addEventListener('change',e=>{const v=Math.max(0,Math.min(359.999,Number(e.target.value)||0));setSelectedRotation(v,true);});document.querySelectorAll('[data-build-type]').forEach(b=>b.addEventListener('click',()=>{state.buildTool=b.dataset.buildType;state.buildAction='place';state.selectedBuildable=null;updateBuildPanel();}));
+  $('menu-return-terminal').addEventListener('click',returnToTerminalStart);$('menu-profile').addEventListener('click',()=>{$('profile-menu').classList.remove('show');openProfileModal(false);});$('menu-shop').addEventListener('click',()=>openCosmeticWorkspace('shop'));$('profile-open-wardrobe').addEventListener('click',()=>openCosmeticWorkspace('wardrobe'));bindCosmeticWorkspace();$('menu-build-mode').addEventListener('click',()=>enterBuildMode());$('build-exit').addEventListener('click',exitBuildMode);$('build-select-tool').addEventListener('click',()=>{state.buildAction='select';updateBuildPanel();});$('build-delete-tool').addEventListener('click',()=>{state.buildAction=state.buildAction==='delete'?'place':'delete';state.selectedBuildable=null;updateBuildPanel();});$('build-grow-tool').addEventListener('click',()=>transformSelectedBuildable('grow'));$('build-shrink-tool').addEventListener('click',()=>transformSelectedBuildable('shrink'));$('build-rotation-range').addEventListener('input',e=>setSelectedRotation(Number(e.target.value),false));$('build-rotation-range').addEventListener('change',e=>setSelectedRotation(Number(e.target.value),true));$('build-rotation-number').addEventListener('change',e=>{const v=Math.max(0,Math.min(359.999,Number(e.target.value)||0));setSelectedRotation(v,true);});$('build-category-tabs').addEventListener('click',e=>{
+   const button=e.target.closest('[data-build-category]');if(!button)return;
+   state.buildCategory=button.dataset.buildCategory;renderBuildCatalog();
+  });
+  $('build-item-grid').addEventListener('click',e=>{
+   const button=e.target.closest('[data-build-type]');if(!button)return;
+   state.buildTool=button.dataset.buildType;state.buildAction='place';state.selectedBuildable=null;updateBuildPanel();
+  });
   $('menu-settings').addEventListener('click',()=>{$('profile-menu').classList.remove('show');exitWorldPointerLock();$('settings-account-email').value=state.user?.email||'';$('settings-modal').classList.add('show');});
   $('settings-profile').addEventListener('click',()=>{$('settings-modal').classList.remove('show');openProfileModal(false);});$('settings-close').addEventListener('click',()=>$('settings-modal').classList.remove('show'));
   $('menu-rules').addEventListener('click',()=>{$('profile-menu').classList.remove('show');$('notice-modal').classList.add('show');});$('close-notice').addEventListener('click',()=>$('notice-modal').classList.remove('show'));
