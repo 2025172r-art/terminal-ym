@@ -756,6 +756,28 @@ async function getBuildModelManifest(){
  }
  return buildModelManifestPromise;
 }
+// Furniture GLBs are upholstered assets, not polished metal.
+// Keep their original base-color, roughness and normal textures, but correct the
+// physically-based material factors so the normal detail does not sparkle/crack.
+function correctUpholsteryPbr(root,type){
+ if(type!=='chair'&&type!=='sofa')return;
+ let changed=0;
+ root.traverse(node=>{
+  if(!node.isMesh)return;
+  const materials=Array.isArray(node.material)?node.material:[node.material];
+  for(const material of materials){
+   if(!material)continue;
+   // Do not remove or resize any texture maps.
+   material.metalness=0;
+   material.roughness=.92;
+   if(material.normalScale?.set)material.normalScale.set(.12,.12);
+   if('envMapIntensity' in material)material.envMapIntensity=.18;
+   material.needsUpdate=true;
+   changed++;
+  }
+ });
+ console.info('家具PBR材質を補正：',type,{materialCount:changed,metalness:0,roughness:.92,normalScale:.12});
+}
 function loadBuildModelTemplate(type,manifest){
  if(!buildModelLoader)return Promise.resolve(null);
  // Every GLB is served from Render's public/models/buildables/ folder.
@@ -789,6 +811,7 @@ function loadBuildModelTemplate(type,manifest){
     });
     console.info('外部3Dモデルの元解像度テクスチャを維持：',type,maps);
    }
+   if(scene&&(type==='chair'||type==='sofa'))correctUpholsteryPbr(scene,type);
    console.info('外部3Dモデル読み込み成功：',type,url.href);
    resolve(scene);
   },
