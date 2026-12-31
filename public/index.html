@@ -778,6 +778,8 @@ function loadBuildModelTemplate(type,manifest){
      const materials=Array.isArray(node.material)?node.material:[node.material];
      for(const material of materials){
       if(!material)continue;
+      // Stopgap: chair/sofa GLBs have broken triangles; draw both sides until they are rebuilt from the originals.
+      if(type==='chair'||type==='sofa')material.side=THREE.DoubleSide;
       for(const slot of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap','displacementMap','lightMap']){
        const texture=material[slot];if(!texture?.isTexture||seen.has(texture))continue;
        seen.add(texture);
