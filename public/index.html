@@ -3462,7 +3462,7 @@ function chooseLocalTerminalVideo(){
 function playLocalTerminalVideo(file){
   if(!file)return;if(!/^video\/(mp4|webm|ogg|quicktime)$/.test(file.type)){toast('動画ファイルを選択してください。');return;}if(file.size>500*1024*1024){toast('端末内動画は500MB以内にしてください。');return;}
   if(state.localPCVideoUrl)URL.revokeObjectURL(state.localPCVideoUrl);state.localPCVideoUrl=URL.createObjectURL(file);
-  $('terminal-pc-choices').style.display='none';$('terminal-pc-frame').style.display='none';const v=$('terminal-local-video');v.src=state.localPCVideoUrl;v.style.display='block';$('terminal-pc-title').textContent='TERMINAL PC · LOCAL VIDEO';$('terminal-pc-open-tab').style.display='none';v.play().catch(()=>{});
+  $('terminal-pc-choices').style.display='none';$('terminal-pc-frame').style.display='none';const v=$('terminal-local-video');v.src=state.localPCVideoUrl;v.style.display='block';$('terminal-pc-title').textContent=state.activeTerminalPC?.deviceType==='tv'?'SMART TV · LOCAL VIDEO':'TERMINAL PC · LOCAL VIDEO';$('terminal-pc-open-tab').style.display='none';v.play().catch(()=>{});
 }
 function closeTerminalPc(){ document.dispatchEvent(new Event('classroom:close-media'));
   $('terminal-pc-modal').classList.remove('show');$('terminal-pc-frame').src='about:blank';const v=$('terminal-local-video');v.pause();v.removeAttribute('src');v.load();v.style.display='none';if(state.localPCVideoUrl){URL.revokeObjectURL(state.localPCVideoUrl);state.localPCVideoUrl=null;}$('terminal-pc-open-tab').style.display='inline-flex';state.activeTerminalPC=null;
