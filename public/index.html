@@ -761,22 +761,24 @@ async function getBuildModelManifest(){
 // physically-based material factors so the normal detail does not sparkle/crack.
 function correctUpholsteryPbr(root,type){
  if(type!=='chair'&&type!=='sofa')return;
- let changed=0;
+ let changed=0,normalMapsRemoved=0;
  root.traverse(node=>{
   if(!node.isMesh)return;
   const materials=Array.isArray(node.material)?node.material:[node.material];
   for(const material of materials){
    if(!material)continue;
-   // Do not remove or resize any texture maps.
+   // Preserve the base-color and roughness textures but bypass the imported normal map.
+   // In this Three.js renderer the baked normal detail creates false crack-like highlights.
+   if(material.normalMap){material.normalMap=null;normalMapsRemoved++;}
+   if(material.normalScale?.set)material.normalScale.set(0,0);
    material.metalness=0;
-   material.roughness=.92;
-   if(material.normalScale?.set)material.normalScale.set(.12,.12);
-   if('envMapIntensity' in material)material.envMapIntensity=.18;
+   material.roughness=.94;
+   if('envMapIntensity' in material)material.envMapIntensity=.12;
    material.needsUpdate=true;
    changed++;
   }
  });
- console.info('家具PBR材質を補正：',type,{materialCount:changed,metalness:0,roughness:.92,normalScale:.12});
+ console.info('家具の表面凹凸マップを無効化：',type,{materialCount:changed,normalMapsRemoved,metalness:0,roughness:.94});
 }
 function loadBuildModelTemplate(type,manifest){
  if(!buildModelLoader)return Promise.resolve(null);
