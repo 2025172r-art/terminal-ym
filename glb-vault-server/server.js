@@ -189,15 +189,17 @@ function validSession(req) {
 }
 
 function setSessionCookie(res, token) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   res.setHeader('Set-Cookie',
     SESSION_COOKIE + '=' + token +
-    '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + Math.floor(SESSION_TTL_MS / 1000)
+    '; Path=/; HttpOnly; SameSite=Strict' + secure + '; Max-Age=' + Math.floor(SESSION_TTL_MS / 1000)
   );
 }
 
 function clearSessionCookie(res) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   res.setHeader('Set-Cookie',
-    SESSION_COOKIE + '=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0'
+    SESSION_COOKIE + '=; Path=/; HttpOnly; SameSite=Strict' + secure + '; Max-Age=0'
   );
 }
 
