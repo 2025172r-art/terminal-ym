@@ -933,7 +933,7 @@ async function applyExternalBuildModel(group,type){
     supportObjectKey:group.userData.supportObjectKey,
     position:[group.position.x,group.position.y,group.position.z],
     bounds:{min:[finalBounds.min.x,finalBounds.min.y,finalBounds.min.z],max:[finalBounds.max.x,finalBounds.max.y,finalBounds.max.z],size:[finalSize.x,finalSize.y,finalSize.z]},
-    meshCount:meshes.length
+    meshCount:(()=>{let count=0;group.traverse(node=>{if(node.isMesh)count++;});return count;})()
    });
   }
   return true;
