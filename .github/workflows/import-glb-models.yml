@@ -1,0 +1,51 @@
+name: Import GLB models to Render
+on:
+  push:
+    paths:
+      - ".github/workflows/import-glb-models.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download public GLB assets from Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://cxnuodmwgjpyjmupimlp.supabase.co/storage/v1/object/public/classroom-model-assets"
+          target="public/models/buildables"
+          mkdir -p "$target"
+
+          curl --fail --location --retry 3 --retry-delay 2 "$base/models/buildables/chair.glb" -o "$target/chair.glb"
+          curl --fail --location --retry 3 --retry-delay 2 "$base/models/buildables/sofa.glb" -o "$target/sofa.glb"
+          curl --fail --location --retry 3 --retry-delay 2 "$base/pc-ymcraft.glb" -o "$target/pc-ymcraft.glb"
+
+          for file in "$target/chair.glb" "$target/sofa.glb" "$target/pc-ymcraft.glb"; do
+            bytes="$(wc -c < "$file")"
+            echo "$file: $bytes bytes"
+            test "$bytes" -gt 1000
+            test "$bytes" -le 26214400
+            magic="$(head -c 4 "$file")"
+            test "$magic" = "glTF"
+          done
+
+      - name: Commit GLB files to public folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/models/buildables/chair.glb public/models/buildables/sofa.glb public/models/buildables/pc-ymcraft.glb
+          if git diff --cached --quiet; then
+            echo "GLB files are already up to date."
+            exit 0
+          fi
+          git commit -m "Add classroom GLB assets for Render hosting"
+          git push
