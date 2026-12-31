@@ -1,4 +1,4 @@
-name: Import original GLB models
+name: Import original GLB models (individual files)
 
 on:
   release:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag containing terminal-ym-original-models.zip"
+        description: "Release tag containing the four individual original GLB files"
         required: true
         default: original-furniture-v1
 
@@ -23,57 +23,81 @@ jobs:
         with:
           ref: main
 
-      - name: Download original GLB bundle from the release
+      - name: Download four GLB files individually
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/original-models"
+          target="$RUNNER_TEMP/original-models"
+          mkdir -p "$target"
+
           assets="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          required_assets=(
+            "chair-original.glb"
+            "sofa-original.glb"
+            "pc-ymcraft-original.glb"
+            "atm-original.glb"
+          )
 
-          if printf '%s\\n' "$assets" | grep -Fxq "terminal-ym-original-models.zip"; then
-            gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "terminal-ym-original-models.zip" --dir "$RUNNER_TEMP/original-models" --clobber
-            unzip -oq "$RUNNER_TEMP/original-models/terminal-ym-original-models.zip" -d "$RUNNER_TEMP/original-models"
-          else
-            echo "Bundle ZIP not found; checking for individual original GLB assets."
-            for name in chair-original.glb sofa-original.glb pc-ymcraft-original.glb atm-original.glb; do
-              if printf '%s\\n' "$assets" | grep -Fxq "$name"; then
-                gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir "$RUNNER_TEMP/original-models" --clobber
-              fi
-            done
-          fi
+          for name in "${required_assets[@]}"; do
+            if ! printf '%s\\n' "$assets" | grep -Fxq "$name"; then
+              echo "::error::Missing individual Release asset: $name"
+              exit 1
+            fi
+            gh release download "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --pattern "$name" \
+              --dir "$target" \
+              --clobber
+          done
 
-      - name: Verify and install all four original GLB files without conversion
+      - name: Verify original GLB files without conversion
         shell: bash
         run: |
           set -euo pipefail
-          source_dir="$RUNNER_TEMP/original-models"
-          target="public/models/buildables"
-          mkdir -p "$target"
+          python3 - "$RUNNER_TEMP/original-models" <<'PY'
+          import pathlib
+          import sys
 
-          python3 - "$source_dir" <<'PY'
-          import pathlib, sys
           root = pathlib.Path(sys.argv[1])
-          names = [
-              "chair-original.glb",
-              "sofa-original.glb",
-              "pc-ymcraft-original.glb",
-              "atm-original.glb",
-          ]
-          for name in names:
+          expected = {
+              "chair-original.glb": 61277364,
+              "sofa-original.glb": 60964328,
+              "pc-ymcraft-original.glb": 62327264,
+              "atm-original.glb": 62227872,
+          }
+
+          for name, expected_size in expected.items():
               path = root / name
               if not path.is_file():
                   raise SystemExit(f"Missing original model: {name}")
+
               size = path.stat().st_size
               with path.open("rb") as handle:
-                  magic = handle.read(4)
-              if magic != b"glTF":
-                  raise SystemExit(f"Invalid GLB header: {name}")
-              if size <= 1_000_000 or size >= 104_857_600:
-                  raise SystemExit(f"Unexpected file size for Git storage: {name}: {size}")
-              print(f"Verified original {name}: {size:,} bytes")
+                  header = handle.read(12)
+
+              if header[:4] != b"glTF":
+                  raise SystemExit(f"Invalid binary glTF header: {name}")
+              version = int.from_bytes(header[4:8], "little")
+              declared_size = int.from_bytes(header[8:12], "little")
+
+              if version != 2:
+                  raise SystemExit(f"Unsupported GLB version {version}: {name}")
+              if declared_size != size:
+                  raise SystemExit(
+                      f"GLB internal length differs from file size: {name} "
+                      f"({declared_size} != {size})"
+                  )
+              if size != expected_size:
+                  raise SystemExit(
+                      f"File size changed; original bytes were not preserved: "
+                      f"{name} ({size} != {expected_size})"
+                  )
+
+              print(f"Verified unchanged {name}: {size:,} bytes")
+
           checksum_file = root / "SHA256SUMS.txt"
           if checksum_file.exists():
               import hashlib
@@ -87,12 +111,20 @@ jobs:
               print("SHA-256 checks passed.")
           PY
 
+      - name: Install original model files into Render public folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/original-models"
+          target="public/models/buildables"
+          mkdir -p "$target"
+
           cp "$source_dir/chair-original.glb" "$target/chair.glb"
           cp "$source_dir/sofa-original.glb" "$target/sofa.glb"
           cp "$source_dir/pc-ymcraft-original.glb" "$target/pc-ymcraft.glb"
           cp "$source_dir/atm-original.glb" "$target/atm.glb"
 
-      - name: Preserve native materials and update the model manifest
+      - name: Preserve native materials and update manifest
         shell: bash
         run: |
           set -euo pipefail
@@ -106,12 +138,13 @@ jobs:
           end = source.find("function loadBuildModelTemplate(type,manifest){", start)
           if start >= 0 and end > start:
               source = source[:start] + source[end:]
+
           source = source.replace(
               "   if(scene&&(type==='chair'||type==='sofa'))correctUpholsteryPbr(scene,type);\\n",
               ""
           )
           if "correctUpholsteryPbr(" in source:
-              raise SystemExit("A site-side PBR override remains; refusing to import altered materials.")
+              raise SystemExit("A site-side furniture material override remains.")
           index_path.write_text(source, encoding="utf-8")
 
           manifest_path = pathlib.Path("public/models/buildables/manifest.json")
@@ -123,19 +156,24 @@ jobs:
               "pc": "./pc-ymcraft.glb",
               "atm": "./atm.glb",
           }
-          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
-          print("Native GLB textures, maps, and material factors remain unchanged.")
+          manifest_path.write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8",
+          )
+          print("Original GLB materials and texture maps are preserved.")
           print("Manifest version:", manifest["version"])
           PY
 
-      - name: Commit the original GLB files to Render's public directory
+      - name: Commit original files individually
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/index.html public/models/buildables/manifest.json
-          git add public/models/buildables/chair.glb public/models/buildables/sofa.glb
-          git add public/models/buildables/pc-ymcraft.glb public/models/buildables/atm.glb
+          git add public/models/buildables/chair.glb
+          git add public/models/buildables/sofa.glb
+          git add public/models/buildables/pc-ymcraft.glb
+          git add public/models/buildables/atm.glb
           git commit -m "Use original unoptimized GLB models for furniture PC and ATM"
           git push origin main
