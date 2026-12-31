@@ -755,30 +755,6 @@ async function getBuildModelManifest(){
  }
  return buildModelManifestPromise;
 }
-// Furniture GLBs are upholstered assets, not polished metal.
-// Keep their original base-color, roughness and normal textures, but correct the
-// physically-based material factors so the normal detail does not sparkle/crack.
-function correctUpholsteryPbr(root,type){
- if(type!=='chair'&&type!=='sofa')return;
- let changed=0,normalMapsRemoved=0;
- root.traverse(node=>{
-  if(!node.isMesh)return;
-  const materials=Array.isArray(node.material)?node.material:[node.material];
-  for(const material of materials){
-   if(!material)continue;
-   // Preserve the base-color and roughness textures but bypass the imported normal map.
-   // In this Three.js renderer the baked normal detail creates false crack-like highlights.
-   if(material.normalMap){material.normalMap=null;normalMapsRemoved++;}
-   if(material.normalScale?.set)material.normalScale.set(0,0);
-   material.metalness=0;
-   material.roughness=.94;
-   if('envMapIntensity' in material)material.envMapIntensity=.12;
-   material.needsUpdate=true;
-   changed++;
-  }
- });
- console.info('家具の表面凹凸マップを無効化：',type,{materialCount:changed,normalMapsRemoved,metalness:0,roughness:.94});
-}
 function loadBuildModelTemplate(type,manifest){
  if(!buildModelLoader)return Promise.resolve(null);
  // Every GLB is served from Render's public/models/buildables/ folder.
@@ -812,7 +788,6 @@ function loadBuildModelTemplate(type,manifest){
     });
     console.info('外部3Dモデルの元解像度テクスチャを維持：',type,maps);
    }
-   if(scene&&(type==='chair'||type==='sofa'))correctUpholsteryPbr(scene,type);
    console.info('外部3Dモデル読み込み成功：',type,url.href);
    resolve(scene);
   },
@@ -898,11 +873,12 @@ function createExternalModelInteractionHelpers(group,type,model){
  }
 }
 async function applyExternalBuildModel(group,type){
- if(!['pc','chair','sofa'].includes(type))return false;
+ if(!['pc','chair','sofa','atm'].includes(type))return false;
  if(!group||!group.parent||!BUILD_MODEL_TARGETS[type]||!buildModelLoader)return false;
  if(!group.visible)return false;
  if(type==='pc'&&!isYmcraftPcBuildable(group))return false;
- if(type!=='pc'&&!String(group.userData.buildableKey||'').startsWith('placed:'))return false;
+ const isFixedAtm=type==='atm'&&group.userData.isClassroomATM&&group.name==='ClassroomATM_GBank';
+ if(type!=='pc'&&!String(group.userData.buildableKey||'').startsWith('placed:')&&!isFixedAtm)return false;
  if((type==='chair'||type==='sofa')&&group.userData.placementSurface!=='floor')return false;
  if(group.userData.externalModelLoading||group.userData.externalModelApplied)return false;
  group.userData.externalModelLoading=true;
@@ -967,11 +943,12 @@ async function applyExternalBuildModel(group,type){
  }
 }
 function queueExternalBuildModel(group,type){
- if(!['pc','chair','sofa'].includes(type))return;
+ if(!['pc','chair','sofa','atm'].includes(type))return;
  if(!group||!BUILD_MODEL_TARGETS[type]||group.userData.externalModelApplied||group.userData.externalModelLoading||group.userData.externalModelQueued)return;
  if(!group.visible)return;
  if(type==='pc'&&!isYmcraftPcBuildable(group))return;
- if(type!=='pc'&&!String(group.userData.buildableKey||'').startsWith('placed:'))return;
+ const isFixedAtm=type==='atm'&&group.userData.isClassroomATM&&group.name==='ClassroomATM_GBank';
+ if(type!=='pc'&&!String(group.userData.buildableKey||'').startsWith('placed:')&&!isFixedAtm)return;
  if((type==='chair'||type==='sofa')&&group.userData.placementSurface!=='floor')return;
  group.userData.externalFallbackVisibility=group.children.map(child=>child.visible);
  group.children.forEach(child=>{child.visible=false;});
@@ -2283,6 +2260,7 @@ function buildClassroomATM(parent){
  parent.add(group);
  addRealisticATMParts(group);
  state.atmGroup=group;
+ queueExternalBuildModel(group,'atm');
  return group;
 }
 function atmFormatG(value){
@@ -2750,7 +2728,7 @@ async function loadWorldObjects(){
     buildWorldColliders(state.worldRoot);state.worldRoot.updateMatrixWorld(true);
     // Re-check fully hydrated saved objects after their final placement/support fields are assigned.
     for(const group of state.buildables.values()){
-      if(((group?.userData?.buildType==='pc'&&isYmcraftPcBuildable(group))||(['chair','sofa'].includes(group?.userData?.buildType)&&String(group.userData.buildableKey||'').startsWith('placed:')))&&group.visible){
+      if(((group?.userData?.buildType==='pc'&&isYmcraftPcBuildable(group))||(['chair','sofa','atm'].includes(group?.userData?.buildType)&&String(group.userData.buildableKey||'').startsWith('placed:')))&&group.visible){
         queueExternalBuildModel(group,group.userData.buildType);
       }
     }
