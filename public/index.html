@@ -936,7 +936,7 @@ async function applyExternalBuildModel(group,type){
   return false;
  }finally{
   group.userData.externalModelLoading=false;
-  if(['pc','chair','sofa'].includes(type)&&!group.userData.externalModelApplied&&group.userData.externalFallbackVisibility){
+  if(['pc','chair','sofa','atm'].includes(type)&&!group.userData.externalModelApplied&&group.userData.externalFallbackVisibility){
    group.children.forEach((child,index)=>{child.visible=group.userData.externalFallbackVisibility[index]??true;});
    delete group.userData.externalFallbackVisibility;
   }else if(group.userData.externalModelApplied){delete group.userData.externalFallbackVisibility;}
