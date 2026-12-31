@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: ym-glb-storage
+    runtime: node
+    plan: 0.5c-512mb
+    region: singapore
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: MAX_UPLOAD_BYTES
+        value: "536870912"
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+    disk:
+      name: ym-glb-data
+      mountPath: /var/data
+      sizeGB: 10
