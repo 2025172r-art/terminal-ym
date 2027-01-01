@@ -1,5 +1,5 @@
 {
-  "version": "19",
+  "version": "20",
   "format": "glb",
   "coordinateSystem": {
     "up": "+Y",
@@ -49,6 +49,7 @@
     "kibori-kuma": "./木彫り熊.glb",
     "thinker": "./考える人.glb",
     "sphinx": "./スフィンクス.glb",
-    "snowman": "./雪だるま.glb"
+    "snowman": "./雪だるま.glb",
+    "myaku-myaku": "./ミャクミャク.glb"
   }
 }

@@ -734,6 +734,58 @@ const BUILD_MODEL_TARGETS={
  tv:{x:2.42,y:1.75,z:.92},pc:{x:.98,y:.72,z:.58},atm:{x:1.08,y:2.2,z:.92},
  plant:{x:1.78,y:2.4,z:1.62},decoration:{x:1.25,y:1.5,z:1.25}
 };
+// Buildables backed by a GLB in manifest.json. To add one: put the file in models/buildables/, add it to
+// manifest.json, add one row here, and allow the type in classroom_world_objects_object_type_check.
+// size: box the model is scaled into (metres) / yaw: turns the model's front to +Z / mount: height above the floor
+const BUILD_EXTRA_ITEMS=[
+ // type, label, icon, category, [width,height,depth], options
+ ['square-table','四角机','🟫','furniture',[2.2,1.0,1.4]],
+ ['arcade-table','ゲームセンター用机','🍽️','furniture',[1.5,1.05,1.5]],
+ ['arcade-chair','ゲームセンター用椅子','👑','furniture',[1.15,2.0,1.1]],
+ ['wall-shelf','壁棚','🗄️','furniture',[1.2,1.2,.4],{mount:1.2,passable:true}],
+ ['terminal-transfer-door','ターミナル移動用ドア','🚪','furniture',[1.5,2.9,.4]],
+ ['arcade-gold-column','金の柱','🏛️','decor',[.9,3.6,.9]],
+ ['arcade-gold-decorative-floor','金の装飾床','✨','decor',[2.4,.3,2.4],{mount:.01,passable:true}],
+ ['chandelier','シャンデリア','💎','decor',[1.5,1.5,1.5],{mount:3.8,passable:true}],
+ ['terminal-clock','ターミナル用時計','🕒','decor',[.75,.75,.25],{mount:2.2,passable:true}],
+ ['arcade-clock','ゲームセンター用時計','🕰️','decor',[1.2,1.5,.4],{mount:1.8,passable:true}],
+ ['mona-lisa','モナリザ','🖼️','decor',[1.1,1.5,.25],{mount:1.1,passable:true}],
+ ['munch-scream','ムンクの叫び','😱','decor',[1.1,1.5,.25],{mount:1.1,passable:true}],
+ ['houseplant-2','観葉植物2','🌿','decor',[1.4,1.9,1.4]],
+ ['houseplant-3','サボテン','🌵','decor',[.55,.7,.55],{desk:true}],
+ ['kokeshi','こけし','🎎','decor',[.4,.75,.4],{desk:true}],
+ ['shisa','シーサー','🦁','decor',[.6,.75,.6],{desk:true}],
+ ['maneki-neko','金の招き猫','🐈','decor',[.6,.75,.6],{desk:true}],
+ ['kitten-ornament','子猫の置物','🐱','decor',[.55,.6,.55],{desk:true}],
+ ['tanuki-ornament','たぬきの置物','🦝','decor',[.6,.75,.6],{desk:true}],
+ ['daruma-ornament','だるま','🔴','decor',[.55,.6,.55],{desk:true}],
+ ['gold-daruma-ornament','金だるま','🟡','decor',[.55,.6,.55],{desk:true}],
+ ['black-dragon-ornament','黒竜の置物','🐉','decor',[.8,.7,.6],{desk:true,yaw:Math.PI/2}],
+ ['gold-dragon','金の龍','🐲','decor',[.8,.75,.6],{desk:true}],
+ ['gold-elephant-ornament','金の象','🐘','decor',[.6,.8,.6],{desk:true}],
+ ['kibori-kuma','木彫り熊','🐻','decor',[.75,.55,.6],{desk:true}],
+ ['santa-decoration','サンタの装飾','🎅','decor',[.6,.9,.6],{desk:true}],
+ ['snowman','雪だるま','⛄','decor',[1.1,1.7,1.1]],
+ ['myaku-myaku','ミャクミャク','🔵','decor',[1.1,1.7,1.0]],
+ ['moai','モアイ像','🗿','decor',[1.1,2.2,1.1]],
+ ['thinker','考える人','🤔','decor',[1.2,1.6,1.3]],
+ ['sphinx','スフィンクス','🏜️','decor',[1.8,1.6,3.2]],
+ ['okayama-castle','岡山城','🏯','decor',[2.4,1.8,1.8]],
+ ['tokyo-tower','東京タワー','🗼','decor',[1.4,3.6,1.4]],
+ ['statue-of-liberty','自由の女神','🗽','decor',[1.8,3.4,1.8]],
+ ['nara-daibutsu','奈良の大仏','🙏','decor',[2.4,2.8,2.0]]
+];
+const BUILD_MODEL_OPTIONS={tv:{yaw:Math.PI/2}};
+for(const [type,,,,size,options] of BUILD_EXTRA_ITEMS){
+ BUILD_MODEL_TARGETS[type]={x:size[0],y:size[1],z:size[2]};
+ BUILD_MODEL_OPTIONS[type]=options||{};
+}
+Object.assign(BUILD_MODEL_TARGETS,{'gaming-chair':{x:1.15,y:1.75,z:1.15},'round-table':{x:1.9,y:1.05,z:1.9},bookshelf:{x:1.65,y:2.2,z:.62}});
+// Catalog types whose manifest.json key differs from the type name.
+const BUILD_MODEL_KEYS={tv:'terminal-tv',plant:'houseplant-1','gaming-chair':'ymcraft-gaming-chair',bookshelf:'shelf'};
+function buildModelKey(type){return BUILD_MODEL_KEYS[type]||type;}
+function buildMountHeight(type){return BUILD_MODEL_OPTIONS[type]?.mount||0;}
+const BUILD_SEAT_TYPES=['chair','gaming-chair','arcade-chair','sofa'];
 // The imported desktop model is reserved for the dedicated YMcraft room, never classroom terminals.
 function isYmcraftPcBuildable(group){
  if(!group)return false;
@@ -759,7 +811,7 @@ function loadBuildModelTemplate(type,manifest){
  if(!buildModelLoader)return Promise.resolve(null);
  // Every GLB is served from Render's public/models/buildables/ folder.
  // Resolve each model from the same manifest so no asset depends on Supabase storage.
- const relative=manifest?.models?.[type];
+ const relative=manifest?.models?.[buildModelKey(type)];
  if(typeof relative!=='string'||!relative.trim())return Promise.resolve(null);
  const url=new URL(relative,new URL(BUILD_MODEL_MANIFEST_URL,location.href));
  if(manifest?.version)url.searchParams.set('v',String(manifest.version));
@@ -824,7 +876,7 @@ function createExternalModelInteractionHelpers(group,type,model){
   const surface=addBuildHitProxy(group,target.x*.91,.045,target.z*.88,0,.94,0,{placementSurface:'desk'});
   surface.name='external-desk-top-hit';group.userData.externalDeskSurface=surface;
  }
- if(type==='chair'||type==='sofa'){
+ if(BUILD_SEAT_TYPES.includes(type)){
   const existing=state.seats.filter(seat=>seat.group===group);
   const count=type==='sofa'?Math.max(1,existing.length||5):1;
   const seatWidth=type==='sofa'?.62:.62,seatDepth=type==='sofa'?.72:.66;
@@ -873,20 +925,19 @@ function createExternalModelInteractionHelpers(group,type,model){
  }
 }
 async function applyExternalBuildModel(group,type){
- if(!['pc','chair','sofa','atm'].includes(type))return false;
  if(!group||!group.parent||!BUILD_MODEL_TARGETS[type]||!buildModelLoader)return false;
  if(!group.visible)return false;
  if(type==='pc'&&!isYmcraftPcBuildable(group))return false;
  const isFixedAtm=type==='atm'&&group.userData.isClassroomATM&&group.name==='ClassroomATM_GBank';
  if(type!=='pc'&&!String(group.userData.buildableKey||'').startsWith('placed:')&&!isFixedAtm)return false;
- if((type==='chair'||type==='sofa')&&group.userData.placementSurface!=='floor')return false;
+ if(BUILD_SEAT_TYPES.includes(type)&&group.userData.placementSurface!=='floor')return false;
  if(group.userData.externalModelLoading||group.userData.externalModelApplied)return false;
  group.userData.externalModelLoading=true;
  const groupKey=group.userData.buildableKey||group.name||type;
  try{
   const manifest=await getBuildModelManifest();
   if((type==='chair'||type==='sofa')&&Number(manifest?.version||0)<6)return false;
-  if(!manifest||!manifest.models?.[type])return false;
+  if(!manifest||!manifest.models?.[buildModelKey(type)])return false;
   const template=await loadBuildModelTemplate(type,manifest);
   if(!template||!group.parent)return false;
   let pcMountY=0;
@@ -903,7 +954,9 @@ async function applyExternalBuildModel(group,type){
     if(deskInfo)pcMountY=(deskInfo.topY-origin.y)/scaleY+.006;
    }
   }
-  const model=template.clone(true);model.name='AIModel_'+type;fitExternalBuildModel(model,type,pcMountY);
+  const model=template.clone(true);model.name='AIModel_'+type;model.rotation.y+=BUILD_MODEL_OPTIONS[type]?.yaw||0;
+  fitExternalBuildModel(model,type,type==='pc'?pcMountY:buildMountHeight(type));
+  if(BUILD_MODEL_OPTIONS[type]?.passable)model.traverse(node=>{node.userData.nonCollidingDecoration=true;});
   const screenSeed=type==='pc'&&group.userData.buildScreen?.clone?group.userData.buildScreen.clone():null;
   // Replace every legacy child so the old procedural texture cannot remain underneath.
   while(group.children.length)group.remove(group.children[0]);
@@ -911,13 +964,15 @@ async function applyExternalBuildModel(group,type){
   if(screenSeed)group.userData.externalPcScreenSeed=screenSeed;
   createExternalModelInteractionHelpers(group,type,model);
   group.userData.externalModelApplied=true;
-  group.userData.externalModelPath=new URL(manifest.models[type],BUILD_MODEL_MANIFEST_URL).href;
+  group.userData.externalModelPath=new URL(manifest.models[buildModelKey(type)],BUILD_MODEL_MANIFEST_URL).href;
   group.userData.externalModelVersion=String(manifest.version||'');
   group.userData.externalModelLoading=false;
   if(type==='pc')syncBuildableComputerRegistry(group);
-  if(type==='chair'||type==='sofa')refreshBuildableSeats(group);
+  if(BUILD_SEAT_TYPES.includes(type))refreshBuildableSeats(group);
   if(type==='desk')group.userData.placementSurface='floor';
   group.updateMatrixWorld(true);
+  // The GLB arrives after the room colliders were built, so rebuild them for the new shape.
+  if(state.worldRoot)buildWorldColliders(state.worldRoot);
   if(type==='pc'){
    const finalBounds=new THREE.Box3().setFromObject(group),finalSize=finalBounds.getSize(new THREE.Vector3());
    console.info('外部3Dモデル配置完了：pc',{
@@ -936,22 +991,21 @@ async function applyExternalBuildModel(group,type){
   return false;
  }finally{
   group.userData.externalModelLoading=false;
-  if(['pc','chair','sofa','atm'].includes(type)&&!group.userData.externalModelApplied&&group.userData.externalFallbackVisibility){
+  if(!group.userData.externalModelApplied&&group.userData.externalFallbackVisibility){
    group.children.forEach((child,index)=>{child.visible=group.userData.externalFallbackVisibility[index]??true;});
    delete group.userData.externalFallbackVisibility;
   }else if(group.userData.externalModelApplied){delete group.userData.externalFallbackVisibility;}
  }
 }
 function queueExternalBuildModel(group,type){
- if(!['pc','chair','sofa','atm'].includes(type))return;
  if(!group||!BUILD_MODEL_TARGETS[type]||group.userData.externalModelApplied||group.userData.externalModelLoading||group.userData.externalModelQueued)return;
  if(!group.visible)return;
  if(type==='pc'&&!isYmcraftPcBuildable(group))return;
  const isFixedAtm=type==='atm'&&group.userData.isClassroomATM&&group.name==='ClassroomATM_GBank';
  if(type!=='pc'&&!String(group.userData.buildableKey||'').startsWith('placed:')&&!isFixedAtm)return;
- if((type==='chair'||type==='sofa')&&group.userData.placementSurface!=='floor')return;
+ if(BUILD_SEAT_TYPES.includes(type)&&group.userData.placementSurface!=='floor')return;
  group.userData.externalFallbackVisibility=group.children.map(child=>child.visible);
- group.children.forEach(child=>{child.visible=false;});
+ if(['pc','chair','sofa','atm'].includes(type))group.children.forEach(child=>{child.visible=false;});
  group.userData.externalModelQueued=true;
  Promise.resolve().then(()=>{
   group.userData.externalModelQueued=false;
@@ -1816,11 +1870,12 @@ function buildWorldColliders(root){
     const pad=.015;let ownerGroup=null;for(let n=obj.parent;n&&n!==root;n=n.parent){if(n.userData?.buildableKey){ownerGroup=n;break;}}state.colliders.push({minX:box.min.x-pad,maxX:box.max.x+pad,minZ:box.min.z-pad,maxZ:box.max.z+pad,minY:box.min.y,maxY:box.max.y,ownerGroup,object:obj});
   });
 }
-function collidesAt(x,z,radius=getAvatarCollisionRadius()){
+function collidesAt(x,z,radius=getAvatarCollisionRadius(),ignoreGroup=null){
   // Use the candidate position's floor height, not the previous frame's cached height.
   const feet=Math.max(0,Number(getCinemaGroundHeight(x,z))||0)+Math.max(0,Number(state.jumpHeight)||0);
   const bodyHeight=getAvatarCollisionHeight();
   for(const b of state.colliders){
+    if(ignoreGroup&&b.ownerGroup===ignoreGroup)continue;
     if(b.minY>=feet+bodyHeight || b.maxY<=feet+.02)continue;
     const px=Math.max(b.minX,Math.min(x,b.maxX)),pz=Math.max(b.minZ,Math.min(z,b.maxZ));
     const dx=x-px,dz=z-pz;
@@ -1828,7 +1883,7 @@ function collidesAt(x,z,radius=getAvatarCollisionRadius()){
   }
   // Cinema benches are registered with type "cinema", not "chair".
   // Check full seat-bank groups so elevated back rows cannot be walked through.
-  const checkedSeatGroups=new Set();
+  const checkedSeatGroups=new Set(ignoreGroup?[ignoreGroup]:[]);
   for(const group of state.buildables?.values?.()||[]){
     if(!group||group.userData?.buildType!=='chair'||!group.visible||checkedSeatGroups.has(group))continue;
     checkedSeatGroups.add(group);
@@ -1948,14 +2003,14 @@ function isInsideRoom1(x,z){return x>-10034.6&&x<-10001.4&&z>9945.7&&z<9986.4;}
 function isInsideRoom2(x,z){return x>9953.8&&x<10046.2&&z>9964&&z<10037.5;}
 function isInsideTerminal(x,z){return x>-20.5&&x<20.5&&z>-18.5&&z<18.5;}
 function isInsideCinema(x,z){return x>-20.5&&x<20.5&&z>20014.0&&z<20064.5;}
-function canMoveTo(nx,nz,fromX=state.camera.position.x,fromZ=state.camera.position.z){
+function canMoveTo(nx,nz,fromX=state.camera.position.x,fromZ=state.camera.position.z,ignoreGroup=null){
  const allowed=(x,z)=>isInsideRoom1(x,z)||isInsideTerminal(x,z)||isInsideCinema(x,z)||isInsideRoom2(x,z);if(!allowed(nx,nz))return false;
  for(const p of state.roomPortals||[]){const d=p.door,y=Number(d.group.rotation.y)||0,c=Math.cos(y),si=Math.sin(y);
   const lx0=(fromX-d.x)*c-(fromZ-d.z)*si,lz0=(fromX-d.x)*si+(fromZ-d.z)*c;
   const lx1=(nx-d.x)*c-(nz-d.z)*si,lz1=(nx-d.x)*si+(nz-d.z)*c;
   const crosses=(lz0<0&&lz1>=0)||(lz0>0&&lz1<=0);if(crosses&&Math.abs((lx0+lx1)*.5)<1.28&&!d.open)return false;}
  const distance=Math.hypot(nx-fromX,nz-fromZ),samples=Math.max(1,Math.ceil(distance/.12));let previousHeight=getCinemaGroundHeight(fromX,fromZ);
- for(let i=1;i<=samples;i++){const t=i/samples,x=fromX+(nx-fromX)*t,z=fromZ+(nz-fromZ)*t;if(!allowed(x,z))return false;const h=getCinemaGroundHeight(x,z);if(Math.abs(h-previousHeight)>.18)return false;if(collidesAt(x,z,.34))return false;previousHeight=h;}
+ for(let i=1;i<=samples;i++){const t=i/samples,x=fromX+(nx-fromX)*t,z=fromZ+(nz-fromZ)*t;if(!allowed(x,z))return false;const h=getCinemaGroundHeight(x,z);if(Math.abs(h-previousHeight)>.18)return false;if(collidesAt(x,z,.34,ignoreGroup))return false;previousHeight=h;}
  return true;
 }
 async function releaseSeat(){
@@ -2024,7 +2079,8 @@ function updateJump(dt){
   }
   state.camera.position.y=groundY+getAvatarViewHeight()+state.jumpHeight;
 }
-function startJump(){if(state.seatedAt){standUp();return;}if(state.jumpHeight<=0.001){state.jumpVelocity=5.8;}}
+// jumpVelocity is 0 whenever the player is resting on something, so Space also works on top of furniture.
+function startJump(){if(state.seatedAt){standUp();return;}if(state.jumpVelocity===0){state.jumpVelocity=5.8;}}
 async function setSeated(seat){
   if(state.seatPending)return;
   if(state.seatedAt){if(state.seatedAt.id===seat.id){await standUp();return;}toast('先に今の席を立ってください。');return;}
@@ -2044,7 +2100,11 @@ async function standUp(){
   if(!state.seatedAt)return;const old=state.seatedAt,yaw=state.yaw;
   const candidates=[];for(const radius of [1.7,2.05,2.4,2.8,3.2])for(let i=0;i<16;i++){const a=i*Math.PI/8;candidates.push({x:old.x+Math.cos(a)*radius,z:old.z+Math.sin(a)*radius});}
   const origin={x:state.camera.position.x,z:state.camera.position.z};let safe=null;
-  for(const p of candidates){if(canMoveTo(p.x,p.z,origin.x,origin.z)){safe=p;break;}}
+  // The player starts inside their own seat, so that piece of furniture must not block the way out.
+  for(const p of candidates){if(!collidesAt(p.x,p.z,.34)&&canMoveTo(p.x,p.z,origin.x,origin.z,old.group)){safe=p;break;}}
+  // Boxed in by neighbouring furniture: step over it to the nearest free spot on the same floor level.
+  const seatGround=getCinemaGroundHeight(old.x,old.z);
+  if(!safe)safe=candidates.find(p=>roomForPosition(p.x,p.z)===roomForPosition(old.x,old.z)&&(isInsideTerminal(p.x,p.z)||isInsideCinema(p.x,p.z)||isInsideRoom1(p.x,p.z)||isInsideRoom2(p.x,p.z))&&Math.abs(getCinemaGroundHeight(p.x,p.z)-seatGround)<.5&&!collidesAt(p.x,p.z,.34))||null;
   if(!safe){toast('立ち上がる場所が空いていません。周囲を空けてください。');return;}
   const released=await releaseSeat();if(!released)return;state.crouched=false;state.jumpVelocity=0;state.jumpHeight=0;state.cinemaGroundY=getCinemaGroundHeight(safe.x,safe.z);state.camera.position.set(safe.x,state.cinemaGroundY+1.68,safe.z);state.yaw=yaw;state.pitch=0;state.camera.rotation.set(0,yaw,0);state.playerAvatar.visible=false;await trackPresence(true);
 }
@@ -2485,14 +2545,16 @@ const BUILD_CATALOG=[
  {type:'tv',label:'スマートテレビ',icon:'📺',category:'ic'},
  {type:'pc',label:'PC（YMcraft）',icon:'🖥️',category:'ic'},
  {type:'atm',label:'ATM',icon:'🏧',category:'ic'},
- {type:'speaker',label:'スピーカー',icon:'🔊',category:'ic'}
+ {type:'speaker',label:'スピーカー',icon:'🔊',category:'ic'},
+ ...BUILD_EXTRA_ITEMS.map(([type,label,icon,category])=>({type,label,icon,category}))
 ];
 const BUILD_FOOTPRINTS={
  chair:[1.0,1.05],'gaming-chair':[1.15,1.15],'lounge-chair':[1.2,1.2],sofa:[3.75,1.55],
  desk:[3.1,1.6],'gaming-desk':[3.0,1.65],'round-table':[1.9,1.9],'conference-table':[3.8,1.65],counter:[2.8,1.05],bookshelf:[1.65,.62],
  tv:[2.42,.92],pc:[.98,.58],atm:[1.18,.9],plant:[1.72,1.45],'floor-lamp':[.62,.62],speaker:[.95,.72],decoration:[1.08,1.08]
 };
-const BUILD_DESK_PLACEABLE_TYPES=new Set(['pc','tv','plant','decoration']);
+for(const [type,,,,size,options] of BUILD_EXTRA_ITEMS)BUILD_FOOTPRINTS[type]=[size[0],size[2]];
+const BUILD_DESK_PLACEABLE_TYPES=new Set(['pc','tv','plant','decoration',...BUILD_EXTRA_ITEMS.filter(item=>item[5]?.desk).map(item=>item[0])]);
 function renderBuildCatalog(){
  const grid=$('build-item-grid');if(!grid)return;
  const items=state.buildCategory==='all'?BUILD_CATALOG:BUILD_CATALOG.filter(item=>item.category===state.buildCategory);
@@ -2666,6 +2728,12 @@ function addBuildableParts(group,type){
       }
     }
   }
+  else if(BUILD_EXTRA_ITEMS.some(item=>item[0]===type)){
+    const size=BUILD_MODEL_TARGETS[type],passable=Boolean(BUILD_MODEL_OPTIONS[type]?.passable);
+    const height=Math.max(.04,size.y);
+    const ghost=addBox(group,size.x*.8,height,size.z*.8,0,buildMountHeight(type)+height/2,0,new THREE.MeshStandardMaterial({color:0x8fb8ae,transparent:true,opacity:.4,depthWrite:false}),false,false);
+    ghost.userData.nonCollidingDecoration=passable;
+  }
   else if(type==='atm'){addRealisticATMParts(group);}
   else if(type==='decoration'){
     const base=addBox(group,.85,.7,.85,0,.35,0,mat(0xd0a55e,.5,.24));
@@ -2697,7 +2765,7 @@ function styleBuildableChairVariant(group,type){
 }
 function createPlacedBuildable(row){
   const uuid=row.object_key.startsWith('placed:')?row.object_key.slice(7):crypto.randomUUID();let group;
-  if(['chair','gaming-chair','lounge-chair'].includes(row.object_type)){
+  if(['chair','gaming-chair','lounge-chair','arcade-chair'].includes(row.object_type)){
     group=buildChair(state.worldRoot,row.x,row.z,row.rotation_y);
     styleBuildableChairVariant(group,row.object_type);
     const seatId=`classroom-build-${uuid}`;registerChair(group,seatId);state.buildables.delete('builtin:'+seatId);
@@ -2728,7 +2796,7 @@ async function loadWorldObjects(){
     buildWorldColliders(state.worldRoot);state.worldRoot.updateMatrixWorld(true);
     // Re-check fully hydrated saved objects after their final placement/support fields are assigned.
     for(const group of state.buildables.values()){
-      if(((group?.userData?.buildType==='pc'&&isYmcraftPcBuildable(group))||(['chair','sofa','atm'].includes(group?.userData?.buildType)&&String(group.userData.buildableKey||'').startsWith('placed:')))&&group.visible){
+      if(((group?.userData?.buildType==='pc'&&isYmcraftPcBuildable(group))||(group?.userData?.buildType!=='pc'&&BUILD_MODEL_TARGETS[group?.userData?.buildType]&&String(group.userData.buildableKey||'').startsWith('placed:')))&&group.visible){
         queueExternalBuildModel(group,group.userData.buildType);
       }
     }
@@ -2789,7 +2857,7 @@ function validateBuildPlacement(group){
 }
 function placeGroupOnSurface(group,point,surface,supportGroup){
   group.position.x=point.x;group.position.z=point.z;group.userData.placementSurface=surface;group.userData.supportObjectKey=surface==='desk'?supportGroup.userData.buildableKey:null;
-  group.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(group);const localBottom=box.min.y-group.position.y;
+  group.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(group);const localBottom=box.min.y-group.position.y-buildMountHeight(group.userData.buildType)*group.scale.y;
   if(surface==='desk'){const desk=getDeskSurfaceInfo(supportGroup);group.position.y=desk.topY-localBottom;}else group.position.y=-localBottom;
   group.userData.buildRoom=roomForPosition(point.x,point.z);group.updateMatrixWorld(true);refreshBuildableSeats(group);
 }
