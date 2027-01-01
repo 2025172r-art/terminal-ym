@@ -11,6 +11,8 @@
 <link rel="icon" href="https://a.favicon.im/www.classroom.google.com">
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<!-- The GLBs are stored with EXT_meshopt_compression. -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -753,7 +755,7 @@ const BUILD_EXTRA_ITEMS=[
  ['munch-scream','ムンクの叫び','😱','decor',[1.1,1.5,.25],{mount:1.1,passable:true}],
  ['houseplant-2','観葉植物2','🌿','decor',[1.4,1.9,1.4]],
  ['houseplant-3','サボテン','🌵','decor',[.55,.7,.55],{desk:true}],
- ['kokeshi','こけし','🎎','decor',[.4,.75,.4],{desk:true}],
+ ['kokeshi','こけし','🪆','decor',[.4,.75,.4],{desk:true}],
  ['shisa','シーサー','🦁','decor',[.6,.75,.6],{desk:true}],
  ['maneki-neko','金の招き猫','🐈','decor',[.6,.75,.6],{desk:true}],
  ['kitten-ornament','子猫の置物','🐱','decor',[.55,.6,.55],{desk:true}],
@@ -773,7 +775,8 @@ const BUILD_EXTRA_ITEMS=[
  ['okayama-castle','岡山城','🏯','decor',[2.4,1.8,1.8]],
  ['tokyo-tower','東京タワー','🗼','decor',[1.4,3.6,1.4]],
  ['statue-of-liberty','自由の女神','🗽','decor',[1.8,3.4,1.8]],
- ['nara-daibutsu','奈良の大仏','🙏','decor',[2.4,2.8,2.0]]
+ ['nara-daibutsu','奈良の大仏','🙏','decor',[2.4,2.8,2.0]],
+ ['hina-dolls','雛人形','🎎','decor',[1.7,1.3,1.4]]
 ];
 const BUILD_MODEL_OPTIONS={tv:{yaw:Math.PI/2}};
 for(const [type,,,,size,options] of BUILD_EXTRA_ITEMS){
@@ -796,6 +799,26 @@ const BUILD_MODEL_MANIFEST_URL=BUILD_MODEL_ASSET_BASE_URL+'/manifest.json';
 let buildModelManifestPromise=null;
 const buildModelTemplatePromises=new Map();
 const buildModelLoader=(typeof THREE!=='undefined'&&THREE.GLTFLoader)?new THREE.GLTFLoader():null;
+if(buildModelLoader&&typeof MeshoptDecoder!=='undefined')buildModelLoader.setMeshoptDecoder(MeshoptDecoder);
+// Keeps downloaded GLBs in Cache Storage. A HEAD request tells whether the file on the server changed,
+// so replacing a GLB needs no manual version number. Any cache problem falls back to a normal download.
+const BUILD_MODEL_CACHE_NAME='build-models-v1';
+async function fetchBuildModel(url){
+ let cache=null,stored=null,tag='';
+ try{cache=await caches.open(BUILD_MODEL_CACHE_NAME);stored=await cache.match(url);}catch(error){console.info('model cache unavailable',error);}
+ if(cache){
+  try{
+   const head=await fetch(url,{method:'HEAD',cache:'no-cache'});
+   if(head.ok)tag=head.headers.get('etag')||[head.headers.get('last-modified'),head.headers.get('content-length')].filter(Boolean).join('|');
+   if(stored&&tag&&stored.headers.get('x-model-tag')===tag)return stored.arrayBuffer();
+  }catch(error){if(stored)return stored.arrayBuffer();}
+ }
+ const response=await fetch(url,{cache:'no-cache'});
+ if(!response.ok)throw new Error('model '+response.status);
+ const data=await response.arrayBuffer();
+ if(cache&&tag){try{await cache.put(url,new Response(data,{headers:{'x-model-tag':tag}}));}catch(error){console.info('model not cached',error);}}
+ return data;
+}
 function invisibleBuildHitMaterial(){return new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide});}
 function addBuildHitProxy(group,width,height,depth,x,y,z,flags={}){
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),invisibleBuildHitMaterial());
@@ -814,14 +837,13 @@ function loadBuildModelTemplate(type,manifest){
  const relative=manifest?.models?.[buildModelKey(type)];
  if(typeof relative!=='string'||!relative.trim())return Promise.resolve(null);
  const url=new URL(relative,new URL(BUILD_MODEL_MANIFEST_URL,location.href));
- if(manifest?.version)url.searchParams.set('v',String(manifest.version));
  const cacheKey=type+'|'+url.href;
  if(buildModelTemplatePromises.has(cacheKey))return buildModelTemplatePromises.get(cacheKey);
- const pending=new Promise(resolve=>buildModelLoader.load(
-  url.href,
-  gltf=>{
+ const pending=new Promise(resolve=>{
+  const fail=error=>{console.warn('外部3Dモデル読み込み失敗：',type,url.href,error);buildModelTemplatePromises.delete(cacheKey);resolve(null);};
+  fetchBuildModel(url.href).then(data=>buildModelLoader.parse(data,'',gltf=>{
    const scene=gltf.scene||gltf.scenes?.[0]||null;
-   // Preserve every embedded GLB texture and PBR map at its original resolution.
+   // Use every embedded GLB texture and PBR map as stored.
    // Do not downscale, remove, or rewrite color/normal/roughness/metalness maps at runtime.
    if(scene){
     const seen=new Set(),maps=[];
@@ -842,10 +864,8 @@ function loadBuildModelTemplate(type,manifest){
    }
    console.info('外部3Dモデル読み込み成功：',type,url.href);
    resolve(scene);
-  },
-  undefined,
-  error=>{console.warn('外部3Dモデル読み込み失敗：',type,url.href,error);resolve(null);}
- ));
+  },fail)).catch(fail);
+ });
  buildModelTemplatePromises.set(cacheKey,pending);
  return pending;
 }

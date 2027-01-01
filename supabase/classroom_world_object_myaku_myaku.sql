@@ -1,4 +1,4 @@
--- Allow the ミャクミャク buildable to be saved. Run once in the Supabase SQL editor.
+-- Allow the ミャクミャク and 雛人形 buildables to be saved. Applied 2027-01-01.
 -- Only widens the allowed list; existing rows are not touched.
 begin;
 alter table public.classroom_world_objects drop constraint classroom_world_objects_object_type_check;
@@ -9,6 +9,6 @@ alter table public.classroom_world_objects add constraint classroom_world_object
   'terminal-clock','arcade-clock','tanuki-ornament','black-dragon-ornament','gold-dragon','gold-elephant-ornament',
   'daruma-ornament','gold-daruma-ornament','kitten-ornament','munch-scream','mona-lisa','kokeshi','shisa','maneki-neko',
   'moai','santa-decoration','okayama-castle','tokyo-tower','statue-of-liberty','nara-daibutsu','kibori-kuma','thinker',
-  'sphinx','snowman','myaku-myaku'
+  'sphinx','snowman','myaku-myaku','hina-dolls'
 ]::text[]));
 commit;

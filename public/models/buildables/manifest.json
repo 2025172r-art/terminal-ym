@@ -1,5 +1,5 @@
 {
-  "version": "20",
+  "version": "21",
   "format": "glb",
   "coordinateSystem": {
     "up": "+Y",
@@ -50,6 +50,7 @@
     "thinker": "./考える人.glb",
     "sphinx": "./スフィンクス.glb",
     "snowman": "./雪だるま.glb",
-    "myaku-myaku": "./ミャクミャク.glb"
+    "myaku-myaku": "./ミャクミャク.glb",
+    "hina-dolls": "./雛人形.glb"
   }
 }
